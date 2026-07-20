@@ -1,5 +1,5 @@
 import type { Route } from "next";
 
-export const Paths:Record<string, Route> = {
-    home: "/",
-}
+export const PATHS: Record<string, Route> = {
+  HOME: "/",
+};
