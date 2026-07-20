@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppHeader } from "@/components/layout/app-header";
 
 import "@/styles/global.scss";
 import "./globals.css";
-import { AppHeader } from "@/components/layout/nav-menu";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

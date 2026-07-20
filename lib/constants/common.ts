@@ -1,5 +1,5 @@
 import type { Route } from "next";
 
-export const PATHS: Record<string, Route> = {
+export const PATHS = {
   HOME: "/",
-};
+} satisfies Record<string, Route>;
