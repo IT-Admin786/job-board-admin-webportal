@@ -1,16 +1,14 @@
 "use client";
 
-import { Laptop, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
-
-import { Button } from "@/components/common/Button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ButtonVariant } from "@/lib/types/common";
+import { Laptop, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
   const { setTheme } = useTheme();
@@ -19,13 +17,11 @@ export function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant={ButtonVariant.ICON}
           aria-label="Toggle Theme"
-          className="relative p-2 border border-border rounded-lg bg-card text-foreground hover:bg-accent hover:text-accent-foreground"
+          className="relative p-2 border border-border rounded-lg bg-card text-foreground hover:bg-accent hover:!text-accent-foreground"
         >
           <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
         </Button>
       </DropdownMenuTrigger>
 

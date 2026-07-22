@@ -1,4 +1,4 @@
-import CountryList from "./CountryList";
+import { CountryList } from "./country-list";
 
 const page = () => {
   return <CountryList />;

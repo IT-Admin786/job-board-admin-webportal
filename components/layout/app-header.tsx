@@ -1,4 +1,4 @@
-import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -33,7 +33,7 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="h-8 w-8 bg-foreground rounded-full">
+      <div className="p-2 rounded-full">
         <ThemeToggle />
       </div>
     </div>

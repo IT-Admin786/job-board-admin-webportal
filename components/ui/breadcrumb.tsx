@@ -5,7 +5,7 @@ import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 import { Route } from "next";
 import Link, { LinkProps } from "next/link";
 
-import { cn } from "@/lib/utils/index";
+import { cn } from "@/lib/utils";
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (

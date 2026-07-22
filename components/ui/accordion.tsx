@@ -10,7 +10,7 @@ import * as React from "react";
 
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils/index";
+import { cn } from "@/lib/utils";
 
 function Accordion({
   className,

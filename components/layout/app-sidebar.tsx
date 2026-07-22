@@ -34,7 +34,9 @@ export function AppSidebar() {
               value="master management"
               label="Master Management"
               icon={Database}
-              links={[{ name: "Country", href: PATHS.COUNTRY_DETAILS }]}
+              links={[
+                { name: "Country", href: PATHS.MASTER_MANAGEMENT.COUNTRY },
+              ]}
             />
           </SidebarGroup>
         </Accordion>

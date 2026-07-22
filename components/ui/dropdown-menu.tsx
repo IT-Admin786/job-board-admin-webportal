@@ -5,7 +5,7 @@ import * as React from "react";
 
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils/index";
+import { cn } from "@/lib/utils";
 
 function DropdownMenu({
   ...props
