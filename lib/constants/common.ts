@@ -2,4 +2,7 @@ import type { Route } from "next";
 
 export const PATHS = {
   HOME: "/",
-} satisfies Record<string, Route>;
+  MASTER_MANAGEMENT: {
+    COUNTRY: "/master-management/country",
+  },
+} satisfies Record<string, Route | Record<string, Route>>;

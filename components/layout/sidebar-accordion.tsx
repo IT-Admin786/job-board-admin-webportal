@@ -1,12 +1,13 @@
 "use client";
 
+import { Dot, LucideIcon } from "lucide-react";
+import Link from "next/link";
+
 import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Dot, LucideIcon } from "lucide-react";
-import Link from "next/link";
 
 import { SidebarItemLink } from "@/lib/types/layout/layout";
 

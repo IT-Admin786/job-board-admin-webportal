@@ -1,15 +1,16 @@
 "use client";
 
-import * as React from "react";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import {
   AccordionContentProps,
   AccordionItemProps,
   AccordionTriggerProps,
 } from "radix-ui/accordion";
+import * as React from "react";
 
-import { cn } from "@/lib/utils/index";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 function Accordion({
   className,
@@ -86,4 +87,4 @@ function AccordionContent({
   );
 }
 
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

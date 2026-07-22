@@ -1,8 +1,10 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Database } from "lucide-react";
 import Link from "next/link";
 
+import { Accordion } from "@/components/ui/accordion";
+import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -10,11 +12,10 @@ import {
   SidebarGroup,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { SidebarAccordion } from "./sidebar-accordion";
-import { Accordion } from "@/components/ui/accordion";
-import { Separator } from "@/components/ui/separator";
 
 import { PATHS } from "@/lib/constants";
+
+import { SidebarAccordion } from "./sidebar-accordion";
 
 export function AppSidebar() {
   return (
@@ -30,10 +31,12 @@ export function AppSidebar() {
         <Accordion type="single" collapsible>
           <SidebarGroup>
             <SidebarAccordion
-              value="location"
-              label="Location"
-              icon={Globe}
-              links={[{ name: "Country", href: PATHS.HOME }]}
+              value="master management"
+              label="Master Management"
+              icon={Database}
+              links={[
+                { name: "Country", href: PATHS.MASTER_MANAGEMENT.COUNTRY },
+              ]}
             />
           </SidebarGroup>
         </Accordion>
