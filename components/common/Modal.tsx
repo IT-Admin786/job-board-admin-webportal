@@ -15,5 +15,3 @@ export const Modal = ({ isOpen, onClose, children }: ModalProps) => {
     </Dialog>
   );
 };
-
-export { ModalHeader } from "./modal-header";

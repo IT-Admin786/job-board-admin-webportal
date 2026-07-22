@@ -1,15 +1,13 @@
-"use Client";
-
 import * as React from "react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 import { Label } from "@/components/ui/label";
-import { InputWithLabelVariant } from "@/lib/types/common";
+import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 
 interface InputWithLabelProps {
-  labelProps: React.ComponentProps<typeof Label>;
+  labelProps: LabelProps;
   inputProps: React.ComponentProps<"input">;
   variant?: InputWithLabelVariant;
   containerClassName?: string;

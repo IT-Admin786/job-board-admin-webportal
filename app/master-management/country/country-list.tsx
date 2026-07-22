@@ -3,7 +3,6 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import { Modal } from "@/components/common/Modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,9 +25,7 @@ const CountryList = () => {
           </Button>
         </div>
       </div>
-      <Modal isOpen={isOpen} onClose={handleClose}>
-        <CountryModal onClose={handleClose} />
-      </Modal>
+      <CountryModal isOpen={isOpen} onClose={handleClose} />
     </>
   );
 };

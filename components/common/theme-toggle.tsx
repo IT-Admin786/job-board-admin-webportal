@@ -30,6 +30,13 @@ export function ThemeToggle() {
         className="bg-card border-border text-foreground"
       >
         <DropdownMenuItem
+          onClick={() => setTheme("system")}
+          className="cursor-pointer gap-2"
+        >
+          <Laptop className="size-4" />
+          <span>System</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
           onClick={() => setTheme("light")}
           className="cursor-pointer gap-2"
         >
@@ -42,13 +49,6 @@ export function ThemeToggle() {
         >
           <Moon className="size-4" />
           <span>Dark</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme("system")}
-          className="cursor-pointer gap-2"
-        >
-          <Laptop className="size-4" />
-          <span>System</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
