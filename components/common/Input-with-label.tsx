@@ -1,10 +1,9 @@
 import * as React from "react";
 
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-
 import { Label } from "@/components/ui/label";
 import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
+import { cn } from "@/lib/utils";
 
 interface InputWithLabelProps {
   labelProps: LabelProps;

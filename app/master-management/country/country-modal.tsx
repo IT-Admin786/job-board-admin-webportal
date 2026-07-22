@@ -1,4 +1,4 @@
-import InputWithLabel from "@/components/common/Input-with-label";
+import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
