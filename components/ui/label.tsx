@@ -1,7 +1,6 @@
 "use client";
 
 import { Label as LabelPrimitive } from "radix-ui";
-import * as React from "react";
 
 import { LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils/index";
