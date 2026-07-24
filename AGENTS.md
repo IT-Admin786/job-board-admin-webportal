@@ -39,14 +39,14 @@ Follow these guidelines when generating or modifying frontend code for this proj
 3. Extract reusable UI into shared components.
 4. Prefer composition over prop drilling.
 5. Do not create helper functions unless it is the last reasonable option and Do not create helper functions for one-time use.
+6. Do not edit Shadcn UI component files inside the `components/ui` directory unless explicitly requested.
 
 ## Component Creation Thresholds
 
 1. Create a new component when a single file grows beyond ~500 lines (exclude imports, styles, and simple type declarations).
 2. Split a component when it has more than two distinct responsibilities (e.g., presentation + data-fetching + complex state logic).
 3. Consider splitting when the render contains more than three major JSX blocks or deeply nested conditional logic.
-4. Aim for individual components around 100–200 lines for readability and testability; prefer smaller focused pieces.
-5. When splitting, group related subcomponents under a feature folder (e.g., `components/<feature>`).
+4. When splitting, group related subcomponents under a feature folder (e.g., `components/<feature>`).
 
 ## TypeScript Guidelines
 
@@ -54,7 +54,6 @@ Follow these guidelines when generating or modifying frontend code for this proj
 2. Use interfaces for component props.
 3. Reuse existing types whenever possible.
 4. Prefer type inference when it improves readability.
-
 5. Use Tailwind CSS utility classes whenever possible.
 6. Do **not** use arbitrary Tailwind values such as `text-[32px]`, `z-[100]`, `grid-cols-[1fr_2fr]`, `bg-[#fff]`, `text-[#1A1A1A]`, `border-[#E5E7EB]`, `rgb(...)`, or `hsl(...)`,etc.
 
