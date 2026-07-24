@@ -17,7 +17,7 @@ const CountryList = () => {
         <div className="flex justify-between gap-4 md:gap-6 p-4 md:p-8 text-foreground">
           <Input type="text" placeholder="Country Name" className="w-1/2 p-5" />
           <Button
-            className="text-xs p-2 font-semibold bg-foreground !text-card hover:bg-foreground rounded-sm"
+            className="text-xs p-2 font-semibold bg-foreground !text-card cursor-pointer hover:bg-foreground rounded-sm"
             onClick={() => setIsOpen(true)}
           >
             Add Country

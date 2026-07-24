@@ -36,6 +36,7 @@ export function AppSidebar() {
               icon={Database}
               links={[
                 { name: "Country", href: PATHS.MASTER_MANAGEMENT.COUNTRY },
+                { name: "State", href: PATHS.MASTER_MANAGEMENT.STATE },
               ]}
             />
           </SidebarGroup>

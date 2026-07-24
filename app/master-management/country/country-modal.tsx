@@ -95,15 +95,15 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               <Button
                 type="button"
                 onClick={onClose}
-                className="w-1/2 text-sm flex items-center justify-center !bg-destructive !text-destructive-foreground hover:opacity-90 font-medium rounded-lg px-2 py-2.5 !text-center w-20"
+                className="w-1/2 text-sm flex items-center justify-center !bg-chart-2 !text-destructive-foreground hover:opacity-90 font-medium rounded-lg !text-center min-w-20 w-full md:w-auto dark:text-primary"
               >
-                Cancel
+                Save as Draft
               </Button>
               <Button
                 type="submit"
-                className="w-1/2 text-sm flex items-center justify-center !bg-primary !text-primary-foreground hover:opacity-90 font-medium rounded-lg px-1 py-2.5 !text-center w-30"
+                className="w-1/2 text-sm flex items-center justify-center !bg-primary !text-primary-foreground hover:opacity-90 font-medium rounded-lg !text-center min-w-20 w-full md:w-auto"
               >
-                Save Changes
+                Save & Publish
               </Button>
             </div>
           </div>
