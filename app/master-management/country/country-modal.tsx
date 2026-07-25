@@ -2,7 +2,6 @@ import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
-
 import { InputWithLabelVariant } from "@/lib/types/common";
 
 interface CountryDetailsProps {
@@ -95,15 +94,17 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               <Button
                 type="button"
                 onClick={onClose}
-                className="w-1/2 text-sm flex items-center justify-center !bg-destructive !text-destructive-foreground hover:opacity-90 font-medium rounded-lg px-2 py-2.5 !text-center w-20"
+                variant="outline"
+                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
               >
-                Cancel
+                Save as Draft
               </Button>
               <Button
                 type="submit"
-                className="w-1/2 text-sm flex items-center justify-center !bg-primary !text-primary-foreground hover:opacity-90 font-medium rounded-lg px-1 py-2.5 !text-center w-30"
+                variant="default"
+                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
               >
-                Save Changes
+                Save & Publish
               </Button>
             </div>
           </div>

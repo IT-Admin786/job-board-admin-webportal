@@ -1,17 +1,17 @@
 # Overview
 
-Follow these guidelines when generating or modifying frontend code for this project.
+Follow these guidelines when generating or modifying code for this project.
 
 ## Directory Structure
 
 1. Routes are stored in `app`.
-2. Shared UI components are stored in `components`.
-3. Custom hooks are stored in `hooks`.
-4. Shared utilities are stored in `lib`.
-5. `lib/constants` — store application-wide constants (strings, keys, feature flags).
-6. `lib/utils` — pure utility functions and helpers (no side effects).
-7. `lib/api` — API clients, request builders, and network utilities.
-8. `lib/index.ts` — optional barrel file for re-exports of shared utilities.
+2. All components are stored in `components`.
+3. Shadcn UI components are stored in `components/ui`, highly customized common components are stored in `components/common`.
+4. Custom hooks are stored in `hooks`.
+5. Shared utilities are stored in `lib`.
+6. `lib/constants` — store application-wide constants (strings, keys, feature flags).
+7. `lib/utils` — pure utility functions and helpers (no side effects).
+8. `lib/api` — API clients, request builders, and network utilities.
 9. Static assets are stored in `public`.
 10. Global styles and SCSS modules are stored in `styles`.
 
@@ -32,37 +32,13 @@ Follow these guidelines when generating or modifying frontend code for this proj
    3. Everything else (hooks, lib, services, types, constants, styles, etc.).
 4. Do not add section comments between import groups..
 
-## Component Guidelines
+## Common Guidelines
 
-1. Prefer functional components.
-2. Keep components focused on a single responsibility.
-3. Extract reusable UI into shared components.
-4. Prefer composition over prop drilling.
-5. Do not create helper functions unless it is the last reasonable option and Do not create helper functions for one-time use.
-6. Do not edit Shadcn UI component files inside the `components/ui` directory unless explicitly requested.
-
-## Component Creation Thresholds
-
-1. Create a new component when a single file grows beyond ~500 lines (exclude imports, styles, and simple type declarations).
-2. Split a component when it has more than two distinct responsibilities (e.g., presentation + data-fetching + complex state logic).
-3. Consider splitting when the render contains more than three major JSX blocks or deeply nested conditional logic.
-4. When splitting, group related subcomponents under a feature folder (e.g., `components/<feature>`).
-
-## TypeScript Guidelines
-
-1. Avoid using `any`.
+1. Do **not** use `any`.
 2. Use interfaces for component props.
 3. Reuse existing types whenever possible.
 4. Prefer type inference when it improves readability.
 5. Use Tailwind CSS utility classes whenever possible.
 6. Do **not** use arbitrary Tailwind values such as `text-[32px]`, `z-[100]`, `grid-cols-[1fr_2fr]`, `bg-[#fff]`, `text-[#1A1A1A]`, `border-[#E5E7EB]`, `rgb(...)`, or `hsl(...)`,etc.
-
-## Code Quality
-
-1.  Write self-explanatory code instead of relying on comments.
-
-## Next.js Guidelines
-
-1. Prefer Server Components by default.
-2. Use the Next.js `Link` component for internal navigation.
-3. Use the Next.js `Image` component instead of `<img>` unless there is a specific reason not to, and add that `alt` tag is always required for images.
+7. Write self-explanatory code instead of relying on comments.
+8. Whenever creating a new route make sure to include it inside PATHS constants in file: `lib/constants/common.ts` and app-sidebar react component (`components/layout/app-sidebar.tsx`).
