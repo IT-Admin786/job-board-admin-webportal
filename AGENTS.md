@@ -12,8 +12,11 @@ Follow these guidelines when generating or modifying code for this project.
 6. `lib/constants` — store application-wide constants (strings, keys, feature flags).
 7. `lib/utils` — pure utility functions and helpers (no side effects).
 8. `lib/api` — API clients, request builders, and network utilities.
-9. Static assets are stored in `public`.
-10. Global styles and SCSS modules are stored in `styles`.
+9. Store common constants, utils, api in `common/<name>.ts` file inside the respective directory.
+10. Store feature-specific constants in `<feature>/<name>.ts` file inside the respective directory.
+11. Static assets are stored in `public`.
+12. Global styles and SCSS modules are stored in `styles`.
+13. Make sure to include index files in the leaf directories for `components`, `hooks` and `lib` .
 
 ## Naming Conventions
 
