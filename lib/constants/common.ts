@@ -10,3 +10,8 @@ export const PATHS = {
     SIGN_IN: "/sign-in",
   },
 } satisfies PathTree;
+
+export enum SIDEBAR_ACCORDION_VALUES {
+  MASTER_MANAGEMENT = "Master Management",
+  HOME = "Home",
+}

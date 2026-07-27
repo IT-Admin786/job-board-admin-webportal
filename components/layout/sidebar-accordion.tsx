@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/accordion";
 
 import { SidebarItemLink } from "@/lib/types/layout/layout";
+import { cn } from "@/lib/utils";
 
 type SidebarAccordionProps = {
   value: string;
@@ -27,17 +28,25 @@ export function SidebarAccordion({
   const Icon = icon;
   return (
     <AccordionItem value={value}>
-      <AccordionTrigger className="hover:bg-gray-700 px-2 py-1 hover:no-underline flex items-center gap-2">
+      <AccordionTrigger className="hover:bg-muted p-2 hover:no-underline flex items-center gap-2">
         <Icon size={20} /> {label}
       </AccordionTrigger>
-      <AccordionContent className="py-2 h-auto">
+
+      <AccordionContent className="p-2 h-auto space-y-1">
         {links.map((link) => {
           return (
-            <div key={link.href} className="items-center flex">
+            <div
+              key={link.href}
+              className={cn(
+                "rounded-md items-center flex hover:bg-muted",
+                link.isSelected &&
+                  "bg-primary text-primary-foreground hover:bg-primary [&>a]:hover:text-primary-foreground",
+              )}
+            >
               <Dot />
               <Link
                 href={link.href}
-                className="!no-underline hover:bg-gray-700 w-full block py-1 px-2 rounded-lg"
+                className={cn("!no-underline w-full block py-1 px-2")}
               >
                 {link.name}
               </Link>
