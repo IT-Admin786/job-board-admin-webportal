@@ -9,7 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import { SidebarItemLink } from "@/lib/types/layout/layout";
+import { SidebarItemLink } from "@/lib/types/layout";
 import { cn } from "@/lib/utils";
 
 type SidebarAccordionProps = {

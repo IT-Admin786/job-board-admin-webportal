@@ -10,8 +10,18 @@ export function cn(...inputs: ClassValue[]) {
 export function getSidebarAccordionValue(
   pathname?: string,
 ): SIDEBAR_ACCORDION_VALUES {
-  if (pathname?.startsWith("/master-management")) {
-    return SIDEBAR_ACCORDION_VALUES.MASTER_MANAGEMENT;
+  if (pathname === SIDEBAR_ACCORDION_VALUES.HOME) {
+    return SIDEBAR_ACCORDION_VALUES.HOME;
   }
+  const startingPath = pathname?.split("/")[1];
+
+  const value = Object.values(SIDEBAR_ACCORDION_VALUES).find((av) => {
+    return av === startingPath;
+  });
+
+  if (value) {
+    return value;
+  }
+
   return SIDEBAR_ACCORDION_VALUES.HOME;
 }
