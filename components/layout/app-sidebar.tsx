@@ -1,7 +1,9 @@
 "use client";
 
-import { Database } from "lucide-react";
+import { BookOpenText, Component } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { Accordion } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
@@ -12,31 +14,55 @@ import {
   SidebarGroup,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-
-import { PATHS } from "@/lib/constants";
-
 import { SidebarAccordion } from "./sidebar-accordion";
 
+import { PATHS, SIDEBAR_ACCORDION_VALUES } from "@/lib/constants";
+import { getSidebarAccordionValue } from "@/lib/utils";
+
 export function AppSidebar() {
+  const pathname = usePathname();
+  const [value, setValue] = useState<SIDEBAR_ACCORDION_VALUES>(
+    getSidebarAccordionValue(pathname),
+  );
+
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href={PATHS.HOME} className="text-lg font-bold">
-          Job Board
-        </Link>
+        <div className="flex items-center gap-2">
+          <BookOpenText size={26} />
+          <Link
+            href={PATHS.HOME.route}
+            className="text-lg font-bold p-2 hover:underline"
+          >
+            Job Board
+          </Link>
+        </div>
       </SidebarHeader>
 
-      <Separator />
       <SidebarContent>
-        <Accordion type="single" collapsible>
+        <Accordion
+          type="single"
+          collapsible
+          value={value}
+          onValueChange={(value) => setValue(value as SIDEBAR_ACCORDION_VALUES)}
+        >
           <SidebarGroup>
             <SidebarAccordion
-              value="master management"
+              value={SIDEBAR_ACCORDION_VALUES.MASTER_MANAGEMENT}
               label="Master Management"
-              icon={Database}
+              icon={Component}
               links={[
-                { name: "Country", href: PATHS.MASTER_MANAGEMENT.COUNTRY },
-                { name: "State", href: PATHS.MASTER_MANAGEMENT.STATE },
+                {
+                  name: "Country",
+                  href: PATHS.MASTER_MANAGEMENT.COUNTRY.route,
+                  isSelected:
+                    pathname === PATHS.MASTER_MANAGEMENT.COUNTRY.route,
+                },
+                {
+                  name: "State",
+                  href: PATHS.MASTER_MANAGEMENT.STATE.route,
+                  isSelected: pathname === PATHS.MASTER_MANAGEMENT.STATE.route,
+                },
               ]}
             />
           </SidebarGroup>

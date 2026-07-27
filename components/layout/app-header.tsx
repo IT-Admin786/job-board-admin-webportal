@@ -20,11 +20,13 @@ export function AppHeader() {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href={PATHS.HOME}>Home</BreadcrumbLink>
+              <BreadcrumbLink href={PATHS.HOME.route}>Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href={PATHS.HOME}>Add Country</BreadcrumbLink>
+              <BreadcrumbLink href={PATHS.HOME.route}>
+                Add Country
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
