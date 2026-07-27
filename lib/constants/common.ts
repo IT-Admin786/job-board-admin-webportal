@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import { PathTree } from "@/lib/types/common";
 
 export const PATHS = {
   HOME: "/",
@@ -6,4 +6,7 @@ export const PATHS = {
     COUNTRY: "/master-management/country",
     STATE: "/master-management/state",
   },
-} satisfies Record<string, Route | Record<string, Route>>;
+  AUTH: {
+    SIGN_IN: "/sign-in",
+  },
+} satisfies PathTree;
