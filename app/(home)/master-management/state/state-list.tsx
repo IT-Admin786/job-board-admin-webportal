@@ -15,9 +15,9 @@ const StateList = () => {
         <div className="flex justify-between gap-4 md:gap-6 p-4 md:p-8 text-foreground">
           <Input type="text" placeholder="State Name" className="w-1/2 p-5" />
           <Button
-            size="xs"
+            size="lg"
             variant="default"
-            className="font-semibold rounded-sm cursor-pointer"
+            className="font-semibold rounded-sm cursor-pointer h-10"
             onClick={() => setIsOpen(true)}
           >
             Add State
