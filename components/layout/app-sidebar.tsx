@@ -53,7 +53,7 @@ export function AppSidebar() {
                 const links: SidebarItemLink[] = [];
                 let isSingle = false;
 
-                if (typeof value == "string") {
+                if (typeof value === "string") {
                   isSingle = true;
                   links.push({
                     name: PATH_LABELS[key],
