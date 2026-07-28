@@ -10,12 +10,14 @@ interface InputWithLabelProps {
   inputProps: React.ComponentProps<"input">;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
+  require?: boolean;
   error?: string;
 }
 const InputWithLabel = ({
   labelProps,
   inputProps,
   containerClassName,
+  require = false,
   variant = InputWithLabelVariant.COL,
   error,
 }: InputWithLabelProps) => {
@@ -33,19 +35,26 @@ const InputWithLabel = ({
   return (
     <div className={cn(containerClass, containerClassName)}>
       <Label
-        required={inputProps?.required}
+        required={require}
         className={cn("whitespace-nowrap", labelClasses)}
       >
         {labelProps.children}
       </Label>
-      <Input
-        {...inputProps}
+      <div
         className={cn(
-          "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
+          "flex flex-col w-full gap-1",
           variant === InputWithLabelVariant.ROW && "col-span-4",
         )}
-      />
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      >
+        <Input
+          {...inputProps}
+          className={cn(
+            "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
+            variant === InputWithLabelVariant.ROW && "col-span-4",
+          )}
+        />
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
     </div>
   );
 };

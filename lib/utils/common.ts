@@ -25,3 +25,13 @@ export function getSidebarAccordionValue(
 
   return SIDEBAR_ACCORDION_VALUES.HOME;
 }
+
+export const isValidTimeZone = (timeZone: string): boolean => {
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone });
+    return true;
+  } catch {
+    // Also allow raw ISO offsets like +05:30, -08:00, or UTC/GMT prefixes
+    return /^(?:(?:UTC|GMT)?[+-]\d{2}:?\d{2}|UTC|GMT)$/i.test(timeZone);
+  }
+};

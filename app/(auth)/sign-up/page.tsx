@@ -33,22 +33,22 @@ export default function SignUp() {
                 inputProps={{
                   type: "email",
                   placeholder: "Enter Email",
-                  required: true,
                 }}
+                require={true}
               />
               <PasswordInputField
                 labelProps={{ children: "Password", required: true }}
                 inputProps={{
                   placeholder: "Enter Password",
-                  required: true,
                 }}
+                require={true}
               />
               <PasswordInputField
                 labelProps={{ children: "Confirm Password", required: true }}
                 inputProps={{
-                  placeholder: "Confirm Password",
-                  required: true,
+                  placeholder: "Re-Enter Password",
                 }}
+                require={true}
               />
               <Button
                 variant="default"
