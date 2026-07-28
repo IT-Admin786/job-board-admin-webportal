@@ -8,7 +8,7 @@ type ModalHeaderProps = {
   title: string;
   subtitle?: string;
 };
-const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
+export const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
   return (
     <DialogHeader>
       <DialogTitle>{title}</DialogTitle>
@@ -16,5 +16,3 @@ const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
     </DialogHeader>
   );
 };
-
-export { ModalHeader };

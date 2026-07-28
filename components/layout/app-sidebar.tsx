@@ -1,12 +1,12 @@
 "use client";
 
 import { BookOpenText, Component } from "lucide-react";
+import { Route } from "next";
 import Link from "next/link";
-import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { Accordion } from "@/components/ui/accordion";
-import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -14,16 +14,16 @@ import {
   SidebarGroup,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { SidebarAccordion } from "./sidebar-accordion";
 
-import { PATHS, SIDEBAR_ACCORDION_VALUES } from "@/lib/constants";
-import { getSidebarAccordionValue } from "@/lib/utils";
+import { PATH_LABELS, PATHS, SIDEBAR_EXCLUDED_PATHS } from "@/lib/constants";
+import { PathLabelKey } from "@/lib/types";
+import { SidebarItemLink } from "@/lib/types/layout";
+import { getPathTreeEntries } from "@/lib/utils";
+import { SidebarAccordion } from "./sidebar-accordion";
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const [value, setValue] = useState<SIDEBAR_ACCORDION_VALUES>(
-    getSidebarAccordionValue(pathname),
-  );
+  const [value, setValue] = useState<PathLabelKey>("HOME");
 
   return (
     <Sidebar>
@@ -31,7 +31,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-2">
           <BookOpenText size={26} />
           <Link
-            href={PATHS.HOME.route}
+            href={PATHS.HOME}
             className="text-lg font-bold p-2 hover:underline"
           >
             Job Board
@@ -44,32 +44,49 @@ export function AppSidebar() {
           type="single"
           collapsible
           value={value}
-          onValueChange={(value) => setValue(value as SIDEBAR_ACCORDION_VALUES)}
+          onValueChange={(value) => setValue(value as PathLabelKey)}
         >
           <SidebarGroup>
-            <SidebarAccordion
-              value={SIDEBAR_ACCORDION_VALUES.MASTER_MANAGEMENT}
-              label="Master Management"
-              icon={Component}
-              links={[
-                {
-                  name: "Country",
-                  href: PATHS.MASTER_MANAGEMENT.COUNTRY.route,
-                  isSelected:
-                    pathname === PATHS.MASTER_MANAGEMENT.COUNTRY.route,
-                },
-                {
-                  name: "State",
-                  href: PATHS.MASTER_MANAGEMENT.STATE.route,
-                  isSelected: pathname === PATHS.MASTER_MANAGEMENT.STATE.route,
-                },
-              ]}
-            />
+            {getPathTreeEntries(PATHS)
+              .filter(([key]) => !SIDEBAR_EXCLUDED_PATHS.includes(key))
+              .map(([key, value]) => {
+                const links: SidebarItemLink[] = [];
+                let isSingle = false;
+
+                if (typeof value === "string") {
+                  isSingle = true;
+                  links.push({
+                    name: PATH_LABELS[key],
+                    href: value as Route,
+                    isSelected: pathname === value,
+                  });
+                }
+
+                const entries = getPathTreeEntries(value);
+
+                entries.forEach(([key, value]) => {
+                  links.push({
+                    name: PATH_LABELS[key],
+                    href: value as Route,
+                    isSelected: pathname === value,
+                  });
+                });
+
+                return (
+                  <SidebarAccordion
+                    isSingle={isSingle}
+                    key={key}
+                    value={key}
+                    label={PATH_LABELS[key]}
+                    icon={Component}
+                    links={links}
+                  />
+                );
+              })}
           </SidebarGroup>
         </Accordion>
       </SidebarContent>
 
-      <Separator />
       <SidebarFooter>&copy; All rights reserved</SidebarFooter>
     </Sidebar>
   );

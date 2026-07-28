@@ -1,7 +1,8 @@
+import { getCountries } from "@/lib/api/master-management/countries";
 import { CountryList } from "./country-list";
 
-const page = () => {
-  return <CountryList />;
-};
+export default async function Page() {
+  const response = await getCountries();
 
-export default page;
+  return <CountryList countriesData={response.data || []} />;
+}
