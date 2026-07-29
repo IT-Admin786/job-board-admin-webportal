@@ -5,27 +5,11 @@ import {
   CURRENCY_CODE_LENGTH,
   ISO_ALPHA_REGEX,
   ISO2_LENGTH,
-  PHONE_CODE_REGEX,
+  ISO3_LENGTH,
   TIMEZONE_REGEX,
 } from "@/lib/constants";
-import { nameSchema } from "@/lib/schemas/common";
+import { nameSchema, phoneCodeSchema } from "@/lib/schemas/common";
 import { isValidTimeZone } from "@/lib/utils";
-
-const phoneCodeSchema = (options?: SchemaOptions) => {
-  const isRequired = options?.required ?? true;
-
-  const base = z
-    .string()
-    .trim()
-    .min(1, options?.customMessage || "Phone Code is required.")
-    .regex(PHONE_CODE_REGEX, "Invalid phone code format (e.g., +1, +91).");
-
-  if (!isRequired) {
-    return base.optional();
-  }
-
-  return base;
-};
 
 const iso2CodeSchema = (options?: SchemaOptions) => {
   const isRequired = options?.required ?? true;
@@ -37,6 +21,24 @@ const iso2CodeSchema = (options?: SchemaOptions) => {
     .min(1, options?.customMessage || "ISO2 Code is required.")
     .length(ISO2_LENGTH, `ISO2 Code must be exactly ${ISO2_LENGTH} characters.`)
     .regex(ISO_ALPHA_REGEX, "ISO2 Code must contain letters only.");
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
+
+const iso3CodeSchema = (options?: SchemaOptions) => {
+  const isRequired = options?.required ?? true;
+
+  const base = z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(1, options?.customMessage || "ISO3 Code is required.")
+    .length(ISO3_LENGTH, `ISO3 Code must be exactly ${ISO3_LENGTH} characters.`)
+    .regex(ISO_ALPHA_REGEX, "ISO3 Code must contain letters only.");
 
   if (!isRequired) {
     return base.optional();
@@ -66,13 +68,13 @@ const currencyCodeSchema = (options?: SchemaOptions) => {
   return base;
 };
 
-const timeZoneSchema = (options?: SchemaOptions) => {
+const timezoneSchema = (options?: SchemaOptions) => {
   const isRequired = options?.required ?? true;
 
   const base = z
     .string()
     .trim()
-    .min(1, options?.customMessage || "Time Zone is required.")
+    .min(1, options?.customMessage || "Timezone is required.")
     .refine(
       (val) => {
         if (!TIMEZONE_REGEX.test(val)) return false;
@@ -82,7 +84,7 @@ const timeZoneSchema = (options?: SchemaOptions) => {
         return true;
       },
       {
-        message: "Invalid or unsupported time zone.",
+        message: "Invalid or unsupported timezone.",
       },
     );
 
@@ -93,37 +95,22 @@ const timeZoneSchema = (options?: SchemaOptions) => {
   return base;
 };
 
-export const countrySchema = z.object({
-  countryId: z.number(),
-  name: z.string(),
-  iso2Code: z.string(),
-  iso3Code: z.string(),
-  phoneCode: z.string(),
-  currencyCode: z.string(),
+export const getCountryValidationSchema = z.object({
+  name: nameSchema({ customMessage: "Country Name is required." }),
+  iso2Code: iso2CodeSchema(),
+  iso3Code: iso3CodeSchema(),
+  phoneCode: phoneCodeSchema(),
+  currencyCode: currencyCodeSchema(),
+  timezone: timezoneSchema(),
 });
 
-export const countriesDataSchema = z.array(countrySchema);
-
-export type Country = z.infer<typeof countrySchema>;
-export type CountriesData = z.infer<typeof countriesDataSchema>;
+export type CountryFormValues = z.infer<typeof getCountryValidationSchema>;
 
 export const defaultValues = {
   name: "",
+  iso2Code: "",
+  iso3Code: "",
   phoneCode: "",
-  iso2: "",
   currencyCode: "",
-  timeZone: "",
+  timezone: "",
 };
-
-export const getCountryValidationSchema = () =>
-  z.object({
-    name: nameSchema({ customMessage: "Country Name is required." }),
-    phoneCode: phoneCodeSchema(),
-    iso2: iso2CodeSchema(),
-    currencyCode: currencyCodeSchema(),
-    timeZone: timeZoneSchema(),
-  });
-
-export type CountryFormValues = z.infer<
-  ReturnType<typeof getCountryValidationSchema>
->;

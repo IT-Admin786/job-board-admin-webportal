@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { COUNTRY_NAME_MAX_LENGTH, NAME_REGEX } from "@/lib/constants";
+import {
+  COUNTRY_NAME_MAX_LENGTH,
+  NAME_REGEX,
+  PHONE_CODE_REGEX,
+} from "@/lib/constants";
 
 export interface SchemaOptions {
   required?: boolean;
@@ -41,6 +45,22 @@ export const idSchema = (options?: SchemaOptions) => {
     .string()
     .trim()
     .min(1, options?.customMessage || "ID is required.");
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
+
+export const phoneCodeSchema = (options?: SchemaOptions) => {
+  const isRequired = options?.required ?? true;
+
+  const base = z
+    .string()
+    .trim()
+    .min(1, options?.customMessage || "Phone Code is required.")
+    .regex(PHONE_CODE_REGEX, "Invalid phone code format (e.g., +1, +91).");
 
   if (!isRequired) {
     return base.optional();

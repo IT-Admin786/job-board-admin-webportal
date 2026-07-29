@@ -25,7 +25,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
     control,
     formState: { isSubmitting },
   } = useForm<CountryFormValues>({
-    resolver: zodResolver(getCountryValidationSchema()),
+    resolver: zodResolver(getCountryValidationSchema),
     defaultValues,
   });
 
@@ -65,14 +65,14 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               )}
             />
             <Controller
-              name="phoneCode"
+              name="iso2Code"
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "Phone Code" }}
+                  labelProps={{ children: "ISO2 Code" }}
                   inputProps={{
                     ...field,
-                    placeholder: "e.g. +1",
+                    placeholder: "e.g. US",
                     autoComplete: "off",
                   }}
                   required={true}
@@ -82,14 +82,31 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               )}
             />
             <Controller
-              name="iso2"
+              name="iso3Code"
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "ISO2 Code" }}
+                  labelProps={{ children: "ISO3 Code" }}
                   inputProps={{
                     ...field,
-                    placeholder: "e.g. US",
+                    placeholder: "e.g. USA",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
+            />
+            <Controller
+              name="phoneCode"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "Phone Code" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. +1",
                     autoComplete: "off",
                   }}
                   required={true}
@@ -116,7 +133,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               )}
             />
             <Controller
-              name="timeZone"
+              name="timezone"
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
@@ -147,7 +164,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                 variant="default"
                 className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
               >
-                Save & Publish
+                {isSubmitting ? "Saving..." : "Save & Publish"}
               </Button>
             </div>
           </div>

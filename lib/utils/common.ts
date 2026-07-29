@@ -2,7 +2,6 @@ import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 import type { ClassValue } from "clsx";
-import { TIMEZONE_OFFSET_REGEX } from "@/lib/constants";
 import { PathLabelKey, PathTree } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -18,7 +17,7 @@ export const isValidTimeZone = (timeZone: string): boolean => {
     Intl.DateTimeFormat(undefined, { timeZone });
     return true;
   } catch {
-    return TIMEZONE_OFFSET_REGEX.test(timeZone);
+    return false;
   }
 };
 export function isDev() {
