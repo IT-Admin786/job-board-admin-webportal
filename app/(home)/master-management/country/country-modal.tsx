@@ -1,15 +1,17 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
+
 import {
   CountryFormValues,
   defaultValues,
   getCountryValidationSchema,
-} from "@/lib/schemas";
+} from "@/lib/schemas/master-management/country";
 import { InputWithLabelVariant } from "@/lib/types/common";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
 
 interface CountryDetailsProps {
   isOpen: boolean;
@@ -48,7 +50,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
             <Controller
               name="name"
               control={control}
-              rules={{ required: "Country Name is required" }}
               render={({ field, fieldState }) => (
                 <InputWithLabel
                   labelProps={{ children: "Country Name" }}
@@ -57,7 +58,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                     placeholder: "e.g. United States",
                     autoComplete: "off",
                   }}
-                  require={true}
+                  required={true}
                   error={fieldState.error?.message}
                   variant={InputWithLabelVariant.ROW}
                 />
@@ -66,7 +67,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
             <Controller
               name="phoneCode"
               control={control}
-              rules={{ required: "Country Name is required" }}
               render={({ field, fieldState }) => (
                 <InputWithLabel
                   labelProps={{ children: "Phone Code" }}
@@ -75,7 +75,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                     placeholder: "e.g. +1",
                     autoComplete: "off",
                   }}
-                  require={true}
+                  required={true}
                   error={fieldState.error?.message}
                   variant={InputWithLabelVariant.ROW}
                 />
@@ -84,7 +84,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
             <Controller
               name="iso2"
               control={control}
-              rules={{ required: "Country Name is required" }}
               render={({ field, fieldState }) => (
                 <InputWithLabel
                   labelProps={{ children: "ISO2 Code" }}
@@ -93,36 +92,15 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                     placeholder: "e.g. US",
                     autoComplete: "off",
                   }}
-                  require={true}
+                  required={true}
                   error={fieldState.error?.message}
                   variant={InputWithLabelVariant.ROW}
                 />
               )}
             />
-
-            <Controller
-              name="iso3"
-              control={control}
-              rules={{ required: "Country Name is required" }}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  labelProps={{ children: "ISO3 Code" }}
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. USA",
-                    autoComplete: "off",
-                  }}
-                  require={true}
-                  error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
-                />
-              )}
-            />
-
             <Controller
               name="currencyCode"
               control={control}
-              rules={{ required: "Country Name is required" }}
               render={({ field, fieldState }) => (
                 <InputWithLabel
                   labelProps={{ children: "Currency Code" }}
@@ -131,7 +109,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                     placeholder: "e.g. USD",
                     autoComplete: "off",
                   }}
-                  require={true}
+                  required={true}
                   error={fieldState.error?.message}
                   variant={InputWithLabelVariant.ROW}
                 />
@@ -140,7 +118,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
             <Controller
               name="timeZone"
               control={control}
-              rules={{ required: "Country Name is required" }}
               render={({ field, fieldState }) => (
                 <InputWithLabel
                   labelProps={{ children: "Time Zone" }}
@@ -149,13 +126,12 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                     placeholder: "e.g. UTC-5",
                     autoComplete: "off",
                   }}
-                  require={true}
+                  required={true}
                   error={fieldState.error?.message}
                   variant={InputWithLabelVariant.ROW}
                 />
               )}
             />
-            {/* Action Buttons */}
             <div className="flex justify-end gap-3 mt-4 md:col-span-2">
               <Button
                 type="button"

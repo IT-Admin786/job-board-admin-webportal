@@ -5,11 +5,12 @@ import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
+
 import {
   defaultValues,
   getStateValidationSchema,
   StateFormValues,
-} from "@/lib/schemas/state-schema";
+} from "@/lib/schemas/master-management/state";
 import { InputWithLabelVariant } from "@/lib/types/common";
 
 interface StateDetailsProps {
@@ -61,7 +62,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             <InputWithLabel
               inputProps={{ ...field }}
               labelProps={{ children: "State Name" }}
-              require={true}
+              required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />
@@ -76,7 +77,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             <InputWithLabel
               inputProps={{ ...field }}
               labelProps={{ children: "State Code" }}
-              require={true}
+              required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />
@@ -91,7 +92,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             <InputWithLabel
               inputProps={{ ...field }}
               labelProps={{ children: "Country ID" }}
-              require={true}
+              required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />

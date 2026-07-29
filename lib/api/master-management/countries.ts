@@ -1,7 +1,7 @@
 import {
   CountriesData,
   countriesDataSchema,
-} from "@/lib/schemas/master-management/countries/country-schemas";
+} from "@/lib/schemas/master-management/country";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getCountries(): Promise<ApiResponse<CountriesData>> {

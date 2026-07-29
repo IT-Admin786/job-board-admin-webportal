@@ -2,22 +2,23 @@ import * as React from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 interface InputWithLabelProps {
-  labelProps: LabelProps;
-  inputProps: React.ComponentProps<"input">;
+  labelProps: Omit<LabelProps, "required">;
+  inputProps: Omit<React.ComponentProps<"input">, "required">;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
-  require?: boolean;
+  required?: boolean;
   error?: string;
 }
 const InputWithLabel = ({
   labelProps,
   inputProps,
   containerClassName,
-  require = false,
+  required = false,
   variant = InputWithLabelVariant.COL,
   error,
 }: InputWithLabelProps) => {
@@ -35,7 +36,7 @@ const InputWithLabel = ({
   return (
     <div className={cn(containerClass, containerClassName)}>
       <Label
-        required={require}
+        required={required}
         className={cn("whitespace-nowrap", labelClasses)}
       >
         {labelProps.children}

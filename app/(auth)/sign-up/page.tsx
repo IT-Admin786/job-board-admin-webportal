@@ -28,31 +28,31 @@ export default function SignUp() {
               <InputWithLabel
                 labelProps={{
                   children: "Email",
-                  required: true,
                 }}
                 inputProps={{
                   type: "email",
                   placeholder: "Enter Email",
                 }}
-                require={true}
+                required={true}
               />
               <PasswordInputField
-                labelProps={{ children: "Password", required: true }}
+                labelProps={{ children: "Password" }}
                 inputProps={{
                   placeholder: "Enter Password",
                 }}
-                require={true}
+                required={true}
               />
               <PasswordInputField
-                labelProps={{ children: "Confirm Password", required: true }}
+                labelProps={{ children: "Confirm Password" }}
                 inputProps={{
                   placeholder: "Re-Enter Password",
                 }}
-                require={true}
+                required={true}
               />
               <Button
+                size="lg"
                 variant="default"
-                className="w-full mt-4 h-10"
+                className="w-full mt-4"
                 type="submit"
               >
                 Sign up

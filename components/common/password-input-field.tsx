@@ -3,13 +3,14 @@ import * as React from "react";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
+
 import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 interface PasswordInputFieldProps {
-  labelProps: LabelProps;
-  inputProps?: React.ComponentProps<"input">;
-  require?: boolean;
+  labelProps: Omit<LabelProps, "required">;
+  inputProps?: Omit<React.ComponentProps<"input">, "required">;
+  required?: boolean;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
   error?: string;
@@ -19,7 +20,7 @@ const PasswordInputField = ({
   labelProps,
   inputProps,
   containerClassName,
-  require,
+  required,
   variant = InputWithLabelVariant.COL,
   error,
 }: PasswordInputFieldProps) => {
@@ -32,7 +33,7 @@ const PasswordInputField = ({
         containerClassName={containerClassName}
         variant={variant}
         error={error}
-        require={require}
+        required={required}
         inputProps={{
           ...inputProps,
           type: showPassword ? "text" : (inputProps?.type ?? "password"),
