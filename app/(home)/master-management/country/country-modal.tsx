@@ -1,7 +1,16 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
+
+import {
+  countryDefaultValues,
+  CountryFormValues,
+  countrySchema,
+} from "@/lib/schemas/master-management/country";
 import { InputWithLabelVariant } from "@/lib/types/common";
 
 interface CountryDetailsProps {
@@ -10,8 +19,19 @@ interface CountryDetailsProps {
 }
 
 const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const {
+    handleSubmit,
+    reset,
+    control,
+    formState: { isSubmitting },
+  } = useForm<CountryFormValues>({
+    resolver: zodResolver(countrySchema),
+    defaultValues: countryDefaultValues,
+  });
+
+  const onSubmit = (data: CountryFormValues) => {
+    console.log("Form submitted successfully:", data);
+    reset();
     onClose();
   };
 
@@ -22,74 +42,96 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
           title="Add Country"
           subtitle="Create new country here. Click save when you're done."
         />
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-6">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-4 mt-6"
+        >
           <div className="flex flex-col gap-6">
-            <InputWithLabel
-              labelProps={{
-                children: "Country Name",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
+            <Controller
+              name="name"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "Country Name" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. United States",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
             />
-            <InputWithLabel
-              labelProps={{
-                children: "Phone Code",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
+            <Controller
+              name="iso2Code"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "ISO2 Code" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. US",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
             />
-
-            <InputWithLabel
-              labelProps={{
-                children: "ISO2 Code",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
+            <Controller
+              name="iso3Code"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "ISO3 Code" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. USA",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
             />
-
-            <InputWithLabel
-              labelProps={{
-                children: "ISO3 Code",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
+            <Controller
+              name="phoneCode"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "Phone Code" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. +1",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
             />
-
-            <InputWithLabel
-              labelProps={{
-                children: "Currency Code",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
+            <Controller
+              name="currencyCode"
+              control={control}
+              render={({ field, fieldState }) => (
+                <InputWithLabel
+                  labelProps={{ children: "Currency Code" }}
+                  inputProps={{
+                    ...field,
+                    placeholder: "e.g. USD",
+                    autoComplete: "off",
+                  }}
+                  required={true}
+                  error={fieldState.error?.message}
+                  variant={InputWithLabelVariant.ROW}
+                />
+              )}
             />
-
-            <InputWithLabel
-              labelProps={{
-                children: "Time Zone",
-                required: true,
-              }}
-              inputProps={{
-                required: true,
-              }}
-              variant={InputWithLabelVariant.ROW}
-            />
-
-            {/* Action Buttons */}
             <div className="flex justify-end gap-3 mt-4 md:col-span-2">
               <Button
                 type="button"
@@ -101,10 +143,11 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               </Button>
               <Button
                 type="submit"
+                disabled={isSubmitting}
                 variant="default"
                 className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
               >
-                Save & Publish
+                {isSubmitting ? "Saving..." : "Save & Publish"}
               </Button>
             </div>
           </div>

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import {
   CountriesData,
   Country,
-} from "@/lib/schemas/master-management/countries/country-schemas";
+} from "@/lib/schemas/master-management/country";
 import { CountryModal } from "./country-modal";
 
 const columns: ColumnDef<Country>[] = [
@@ -53,12 +53,7 @@ const CountryList = ({ countriesData }: CountryListProps) => {
       <div className="p-4 md:p-8 text-foreground bg-background">
         <div className="flex justify-between gap-4 md:gap-6 p-4 md:p-8 text-foreground">
           <Input type="text" placeholder="Country Name" className="w-1/2 p-5" />
-          <Button
-            size="xs"
-            variant="default"
-            className="font-semibold rounded-sm cursor-pointer"
-            onClick={() => setIsOpen(true)}
-          >
+          <Button size="lg" variant="default" onClick={() => setIsOpen(true)}>
             Add Country
             <Plus className="size-4" />
           </Button>

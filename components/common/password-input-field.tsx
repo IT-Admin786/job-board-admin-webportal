@@ -1,0 +1,66 @@
+import { Eye, EyeOff } from "lucide-react";
+import * as React from "react";
+
+import InputWithLabel from "@/components/common/input-with-label";
+import { Button } from "@/components/ui/button";
+
+import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
+import { cn } from "@/lib/utils";
+
+interface PasswordInputFieldProps {
+  labelProps: Omit<LabelProps, "required">;
+  inputProps?: Omit<React.ComponentProps<"input">, "required">;
+  required?: boolean;
+  variant?: InputWithLabelVariant;
+  containerClassName?: string;
+  error?: string;
+}
+
+const PasswordInputField = ({
+  labelProps,
+  inputProps,
+  containerClassName,
+  required,
+  variant = InputWithLabelVariant.COL,
+  error,
+}: PasswordInputFieldProps) => {
+  const [showPassword, setShowPassword] = React.useState(false);
+
+  return (
+    <div className="relative w-full">
+      <InputWithLabel
+        labelProps={labelProps}
+        containerClassName={containerClassName}
+        variant={variant}
+        error={error}
+        required={required}
+        inputProps={{
+          ...inputProps,
+          type: showPassword ? "text" : (inputProps?.type ?? "password"),
+          className: cn("pr-12", inputProps?.className),
+        }}
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={showPassword ? "Hide password" : "Show password"}
+        onClick={() => setShowPassword((prev) => !prev)}
+        className={cn(
+          "absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
+          variant === InputWithLabelVariant.ROW
+            ? "top-1/2 -translate-y-1/2"
+            : "top-6",
+        )}
+      >
+        {showPassword ? (
+          <EyeOff className="h-4 w-4" />
+        ) : (
+          <Eye className="h-4 w-4" />
+        )}
+      </Button>
+    </div>
+  );
+};
+
+export { PasswordInputField };

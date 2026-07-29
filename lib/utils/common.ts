@@ -15,7 +15,6 @@ export function getPathTreeEntries(tree: PathTree) {
 export function isDev() {
   return process.env.NODE_ENV === "development";
 }
-
 export const debugLog = {
   info: (...args: unknown[]) => isDev() && console.log(...args),
   warn: (...args: unknown[]) => isDev() && console.warn(...args),

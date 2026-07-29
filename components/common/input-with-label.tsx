@@ -2,20 +2,23 @@ import * as React from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
 import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 interface InputWithLabelProps {
-  labelProps: LabelProps;
-  inputProps: React.ComponentProps<"input">;
+  labelProps: Omit<LabelProps, "required">;
+  inputProps: Omit<React.ComponentProps<"input">, "required">;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
+  required?: boolean;
   error?: string;
 }
 const InputWithLabel = ({
   labelProps,
   inputProps,
   containerClassName,
+  required = false,
   variant = InputWithLabelVariant.COL,
   error,
 }: InputWithLabelProps) => {
@@ -33,19 +36,26 @@ const InputWithLabel = ({
   return (
     <div className={cn(containerClass, containerClassName)}>
       <Label
-        required={inputProps?.required}
+        required={required}
         className={cn("whitespace-nowrap", labelClasses)}
       >
         {labelProps.children}
       </Label>
-      <Input
-        {...inputProps}
+      <div
         className={cn(
-          "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
+          "flex flex-col w-full gap-1",
           variant === InputWithLabelVariant.ROW && "col-span-4",
         )}
-      />
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      >
+        <Input
+          {...inputProps}
+          className={cn(
+            "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
+            variant === InputWithLabelVariant.ROW && "col-span-4",
+          )}
+        />
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
     </div>
   );
 };
