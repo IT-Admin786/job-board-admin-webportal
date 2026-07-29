@@ -7,8 +7,8 @@ import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
 
 import {
-  defaultValues,
   getStateValidationSchema,
+  stateDefaultValues,
   StateFormValues,
 } from "@/lib/schemas/master-management/state";
 import { InputWithLabelVariant } from "@/lib/types/common";
@@ -26,7 +26,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     formState: { isSubmitting },
   } = useForm<StateFormValues>({
     resolver: zodResolver(getStateValidationSchema()),
-    defaultValues,
+    defaultValues: stateDefaultValues,
   });
 
   const onSubmit = async (data: StateFormValues) => {

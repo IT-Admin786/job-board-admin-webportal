@@ -9,10 +9,13 @@ import { CommonTable } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import { CountryFormValues } from "@/lib/schemas/master-management/country";
+import {
+  CountriesData,
+  Country,
+} from "@/lib/schemas/master-management/country";
 import { CountryModal } from "./country-modal";
 
-const columns: ColumnDef<CountryFormValues>[] = [
+const columns: ColumnDef<Country>[] = [
   {
     accessorKey: "name",
     header: "Name",
@@ -33,19 +36,15 @@ const columns: ColumnDef<CountryFormValues>[] = [
     accessorKey: "currencyCode",
     header: "Currency Code",
   },
-  {
-    accessorKey: "timezone",
-    header: "Timezone",
-  },
 ];
 type CountryListProps = {
-  countriesData: CountryFormValues[];
+  countriesData: CountriesData;
 };
 
 const CountryList = ({ countriesData }: CountryListProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const table = useTable<CountryFormValues>(countriesData, columns);
+  const table = useTable<Country>(countriesData, columns);
 
   const handleClose = () => setIsOpen(false);
 
@@ -61,7 +60,7 @@ const CountryList = ({ countriesData }: CountryListProps) => {
         </div>
 
         <div className="overflow-hidden rounded-md border">
-          <CommonTable<CountryFormValues> table={table} />
+          <CommonTable<Country> table={table} />
         </div>
       </div>
       <CountryModal isOpen={isOpen} onClose={handleClose} />

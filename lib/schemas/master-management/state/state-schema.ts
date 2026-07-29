@@ -28,7 +28,7 @@ const stateCodeSchema = (options?: SchemaOptions) => {
   return base;
 };
 
-export const defaultValues = {
+export const stateDefaultValues = {
   stateName: "",
   stateCode: "",
   countryId: "",

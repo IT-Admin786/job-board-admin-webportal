@@ -12,14 +12,6 @@ export function getPathTreeEntries(tree: PathTree) {
   return Object.entries(tree) as [PathLabelKey, PathTree][];
 }
 
-export const isValidTimeZone = (timeZone: string): boolean => {
-  try {
-    Intl.DateTimeFormat(undefined, { timeZone });
-    return true;
-  } catch {
-    return false;
-  }
-};
 export function isDev() {
   return process.env.NODE_ENV === "development";
 }

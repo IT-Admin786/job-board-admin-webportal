@@ -7,9 +7,9 @@ import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
 
 import {
+  countryDefaultValues,
   CountryFormValues,
-  defaultValues,
-  getCountryValidationSchema,
+  countrySchema,
 } from "@/lib/schemas/master-management/country";
 import { InputWithLabelVariant } from "@/lib/types/common";
 
@@ -25,8 +25,8 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
     control,
     formState: { isSubmitting },
   } = useForm<CountryFormValues>({
-    resolver: zodResolver(getCountryValidationSchema),
-    defaultValues,
+    resolver: zodResolver(countrySchema),
+    defaultValues: countryDefaultValues,
   });
 
   const onSubmit = (data: CountryFormValues) => {
@@ -124,23 +124,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   inputProps={{
                     ...field,
                     placeholder: "e.g. USD",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
-                />
-              )}
-            />
-            <Controller
-              name="timezone"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  labelProps={{ children: "Time Zone" }}
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. UTC-5",
                     autoComplete: "off",
                   }}
                   required={true}
