@@ -1,29 +1,15 @@
-import { clsx, type ClassValue } from "clsx";
+import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-import { SIDEBAR_ACCORDION_VALUES } from "@/lib/constants";
+import type { ClassValue } from "clsx";
+import { PathLabelKey, PathTree } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function getSidebarAccordionValue(
-  pathname?: string,
-): SIDEBAR_ACCORDION_VALUES {
-  if (pathname === SIDEBAR_ACCORDION_VALUES.HOME) {
-    return SIDEBAR_ACCORDION_VALUES.HOME;
-  }
-  const startingPath = pathname?.split("/")[1];
-
-  const value = Object.values(SIDEBAR_ACCORDION_VALUES).find((av) => {
-    return av === startingPath;
-  });
-
-  if (value) {
-    return value;
-  }
-
-  return SIDEBAR_ACCORDION_VALUES.HOME;
+export function getPathTreeEntries(tree: PathTree) {
+  return Object.entries(tree) as [PathLabelKey, PathTree][];
 }
 
 export const isValidTimeZone = (timeZone: string): boolean => {
@@ -34,4 +20,12 @@ export const isValidTimeZone = (timeZone: string): boolean => {
     // Also allow raw ISO offsets like +05:30, -08:00, or UTC/GMT prefixes
     return /^(?:(?:UTC|GMT)?[+-]\d{2}:?\d{2}|UTC|GMT)$/i.test(timeZone);
   }
+};
+export function isDev() {
+  return process.env.NODE_ENV === "development";
+}
+export const debugLog = {
+  info: (...args: unknown[]) => isDev() && console.log(...args),
+  warn: (...args: unknown[]) => isDev() && console.warn(...args),
+  error: (...args: unknown[]) => isDev() && console.error(...args),
 };

@@ -28,12 +28,7 @@ Follow these guidelines when generating or modifying code for this project.
 ## Import Patterns
 
 1. Use alias imports (`@/*`) for all imports except files in the same directory or a child (sub) directory.
-2. Group imports into **exactly three blocks**.
-3. Import order must be:
-   1. Built-in packages and third-party libraries.
-   2. Components.
-   3. Everything else (hooks, lib, services, types, constants, styles, etc.).
-4. Do not add section comments between import groups..
+2. Do not add section comments between import groups..
 
 ## Common Guidelines
 

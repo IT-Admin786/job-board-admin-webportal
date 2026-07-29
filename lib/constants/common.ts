@@ -1,29 +1,23 @@
-import { PathTree } from "@/lib/types/common";
+import { PathLabelKey, PathTree } from "@/lib/types/common";
+
+export const PATH_LABELS = {
+  MASTER_MANAGEMENT: "Master Management",
+  HOME: "Home",
+  COUNTRY: "Country",
+  STATE: "State",
+  AUTH: "Auth",
+  SIGN_IN: "Sign In",
+} as const;
 
 export const PATHS = {
-  HOME: {
-    label: "Home",
-    route: "/",
-  },
+  HOME: "/",
   MASTER_MANAGEMENT: {
-    COUNTRY: {
-      label: "Country",
-      route: "/master-management/country",
-    },
-    STATE: {
-      label: "State",
-      route: "/master-management/state",
-    },
+    COUNTRY: "/master-management/country",
+    STATE: "/master-management/state",
   },
   AUTH: {
-    SIGN_IN: {
-      label: "Sign In",
-      route: "/sign-in",
-    },
+    SIGN_IN: "/sign-in",
   },
 } satisfies PathTree;
 
-export enum SIDEBAR_ACCORDION_VALUES {
-  MASTER_MANAGEMENT = "/master-management",
-  HOME = "/",
-}
+export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = ["AUTH"];
