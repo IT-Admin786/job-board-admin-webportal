@@ -1,20 +1,8 @@
-import * as React from "react";
-
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
+import { InputFieldProps, InputWithLabelVariant } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
-
-interface InputWithLabelProps {
-  label: React.ReactNode;
-  labelProps?: Omit<LabelProps, "required" | "children">;
-  inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
-  variant?: InputWithLabelVariant;
-  containerClassName?: string;
-  required?: boolean;
-  error?: string;
-}
 
 const InputWithLabel = ({
   label,
@@ -24,7 +12,7 @@ const InputWithLabel = ({
   required = false,
   variant = InputWithLabelVariant.COL,
   error,
-}: InputWithLabelProps) => {
+}: InputFieldProps) => {
   const containerClass =
     variant === InputWithLabelVariant.ROW
       ? "grid grid-cols-6 gap-2 items-center justify-center"
