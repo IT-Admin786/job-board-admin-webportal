@@ -25,14 +25,18 @@ export default function SignUp() {
   const {
     handleSubmit,
     control,
+    reset,
     formState: { isSubmitting },
   } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefaultValues,
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   const onSubmit = (data: SignUpFormValues) => {
     debugLog.info(data);
+    reset();
   };
 
   return (
