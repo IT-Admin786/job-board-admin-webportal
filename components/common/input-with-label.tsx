@@ -7,14 +7,17 @@ import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 interface InputWithLabelProps {
-  labelProps: Omit<LabelProps, "required">;
-  inputProps: Omit<React.ComponentProps<"input">, "required">;
+  label: React.ReactNode;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
   required?: boolean;
   error?: string;
 }
+
 const InputWithLabel = ({
+  label,
   labelProps,
   inputProps,
   containerClassName,
@@ -36,10 +39,11 @@ const InputWithLabel = ({
   return (
     <div className={cn(containerClass, containerClassName)}>
       <Label
+        {...labelProps}
         required={required}
-        className={cn("whitespace-nowrap", labelClasses)}
+        className={cn("whitespace-nowrap", labelClasses, labelProps?.className)}
       >
-        {labelProps.children}
+        {label}
       </Label>
       <div
         className={cn(
@@ -48,11 +52,11 @@ const InputWithLabel = ({
         )}
       >
         <Input
-          {...inputProps}
           className={cn(
             "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
             variant === InputWithLabelVariant.ROW && "col-span-4",
           )}
+          {...inputProps}
         />
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>

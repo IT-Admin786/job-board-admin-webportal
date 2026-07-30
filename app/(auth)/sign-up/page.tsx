@@ -18,31 +18,23 @@ import {
   signUpDefaultValues,
   SignUpFormValues,
   signUpSchema,
-} from "@/lib/schemas";
+} from "@/lib/schemas/auth";
 import { debugLog } from "@/lib/utils";
 
 export default function SignUp() {
   const {
     handleSubmit,
     control,
-    setError,
     formState: { isSubmitting },
   } = useForm<SignUpFormValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: signUpDefaultValues,
   });
+
   const onSubmit = (data: SignUpFormValues) => {
-    if (
-      data.password &&
-      data.confirmPassword &&
-      data.password !== data.confirmPassword
-    ) {
-      return setError("confirmPassword", {
-        message: "Passwords do not match",
-      });
-    }
     debugLog.info(data);
   };
+
   return (
     <>
       <div className="flex flex-col h-9/10 pt-20 w-sm mx-auto gap-6">
@@ -64,9 +56,7 @@ export default function SignUp() {
                 control={control}
                 render={({ field, fieldState }) => (
                   <InputWithLabel
-                    labelProps={{
-                      children: "Email",
-                    }}
+                    label="Email"
                     inputProps={{
                       ...field,
                       type: "email",
@@ -83,7 +73,7 @@ export default function SignUp() {
                 control={control}
                 render={({ field, fieldState }) => (
                   <PasswordInputField
-                    labelProps={{ children: "Password" }}
+                    label="Password"
                     inputProps={{
                       ...field,
                       placeholder: "Enter Password",
@@ -99,7 +89,7 @@ export default function SignUp() {
                 control={control}
                 render={({ field, fieldState }) => (
                   <PasswordInputField
-                    labelProps={{ children: "Confirm Password" }}
+                    label="Confirm Password"
                     inputProps={{
                       ...field,
                       placeholder: "Re-Enter Password",

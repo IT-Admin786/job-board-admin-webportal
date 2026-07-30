@@ -8,8 +8,9 @@ import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 interface PasswordInputFieldProps {
-  labelProps: Omit<LabelProps, "required">;
-  inputProps?: Omit<React.ComponentProps<"input">, "required">;
+  label: React.ReactNode;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  inputProps?: Omit<React.ComponentProps<"input">, "required" | "children">;
   required?: boolean;
   variant?: InputWithLabelVariant;
   containerClassName?: string;
@@ -17,6 +18,7 @@ interface PasswordInputFieldProps {
 }
 
 const PasswordInputField = ({
+  label,
   labelProps,
   inputProps,
   containerClassName,
@@ -29,6 +31,7 @@ const PasswordInputField = ({
   return (
     <div className="relative w-full">
       <InputWithLabel
+        label={label}
         labelProps={labelProps}
         containerClassName={containerClassName}
         variant={variant}
@@ -54,9 +57,9 @@ const PasswordInputField = ({
         )}
       >
         {showPassword ? (
-          <Eye className="h-4 w-4" />
+          <Eye className="size-4" />
         ) : (
-          <EyeOff className="h-4 w-4" />
+          <EyeOff className="size-4" />
         )}
       </Button>
     </div>

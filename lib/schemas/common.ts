@@ -93,13 +93,8 @@ export const passwordSchema = z
   )
   .regex(PASSWORD_NUMBER_REGEX, "Password must contain at least one number");
 
-export const strictPasswordSchema = z
-  .string()
-  .min(1, "Password is required")
+export const strictPasswordSchema = passwordSchema
   .min(10, "Password must be at least 10 characters long")
-  .regex(PASSWORD_UPPERCASE_REGEX, "Must contain at least one uppercase letter")
-  .regex(PASSWORD_LOWERCASE_REGEX, "Must contain at least one lowercase letter")
-  .regex(PASSWORD_NUMBER_REGEX, "Must contain at least one number")
   .regex(
     PASSWORD_SPECIAL_CHAR_REGEX,
     "Must contain at least one special character (@$!%*?&)",
