@@ -1,5 +1,6 @@
 import { flexRender, RowData, Table as TableType } from "@tanstack/react-table";
 
+import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
   TableBody,
@@ -58,11 +59,19 @@ export function CommonTable<T extends RowData>({
               colSpan={table.getAllColumns().length}
               className="h-24 text-center"
             >
-              {isLoading ? "Loading..." : "No results"}
+              {isLoading ? <CommonTableLoadingState /> : "No results"}
             </TableCell>
           </TableRow>
         )}
       </TableBody>
     </Table>
+  );
+}
+
+function CommonTableLoadingState() {
+  return (
+    <div className="w-full h-full flex gap-2 items-center justify-center">
+      <Spinner className="size-6" />
+    </div>
   );
 }

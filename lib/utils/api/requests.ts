@@ -10,8 +10,17 @@ export function customFetch(
   method: string,
   body?: Record<string, unknown>,
   headers?: Header,
+  query?: Record<string, string>,
 ) {
-  return fetch(`${apiUrl}/${apiVer}${path}`, {
+  const url = new URL(`${apiUrl}/${apiVer}${path}`);
+
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      url.searchParams.set(key, String(value));
+    }
+  });
+
+  return fetch(url, {
     method: method,
     ...headers,
     credentials: "include",
