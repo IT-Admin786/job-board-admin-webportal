@@ -52,7 +52,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "Country Name" }}
+                  label="Country Name"
                   inputProps={{
                     ...field,
                     placeholder: "e.g. United States",
@@ -69,7 +69,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "ISO2 Code" }}
+                  label="ISO2 Code"
                   inputProps={{
                     ...field,
                     placeholder: "e.g. US",
@@ -86,7 +86,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "ISO3 Code" }}
+                  label="ISO3 Code"
                   inputProps={{
                     ...field,
                     placeholder: "e.g. USA",
@@ -103,7 +103,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "Phone Code" }}
+                  label="Phone Code"
                   inputProps={{
                     ...field,
                     placeholder: "e.g. +1",
@@ -120,7 +120,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
               control={control}
               render={({ field, fieldState }) => (
                 <InputWithLabel
-                  labelProps={{ children: "Currency Code" }}
+                  label="Currency Code"
                   inputProps={{
                     ...field,
                     placeholder: "e.g. USD",

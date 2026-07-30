@@ -11,6 +11,16 @@ export interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
 }
 
+export interface InputFieldProps {
+  label: React.ReactNode;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
+  variant?: InputWithLabelVariant;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}
+
 export type PathLabelKey = keyof typeof PATH_LABELS;
 
 export type PathTree = Partial<{

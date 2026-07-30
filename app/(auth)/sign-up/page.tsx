@@ -1,5 +1,8 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+
 import InputWithLabel from "@/components/common/input-with-label";
 import { PasswordInputField } from "@/components/common/password-input-field";
 import { Button } from "@/components/ui/button";
@@ -11,7 +14,31 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import {
+  signUpDefaultValues,
+  SignUpFormValues,
+  signUpSchema,
+} from "@/lib/schemas/auth";
+import { debugLog } from "@/lib/utils";
+
 export default function SignUp() {
+  const {
+    handleSubmit,
+    control,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<SignUpFormValues>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: signUpDefaultValues,
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
+  });
+
+  const onSubmit = (data: SignUpFormValues) => {
+    debugLog.info(data);
+    reset();
+  };
+
   return (
     <>
       <div className="flex flex-col h-9/10 pt-20 w-sm mx-auto gap-6">
@@ -24,38 +51,67 @@ export default function SignUp() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form className="flex flex-col gap-2">
-              <InputWithLabel
-                labelProps={{
-                  children: "Email",
-                }}
-                inputProps={{
-                  type: "email",
-                  placeholder: "Enter Email",
-                }}
-                required={true}
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="flex flex-col gap-2"
+            >
+              <Controller
+                name="email"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <InputWithLabel
+                    label="Email"
+                    inputProps={{
+                      ...field,
+                      type: "email",
+                      placeholder: "Enter Email",
+                      autoComplete: "off",
+                    }}
+                    error={fieldState.error?.message}
+                    required={true}
+                  />
+                )}
               />
-              <PasswordInputField
-                labelProps={{ children: "Password" }}
-                inputProps={{
-                  placeholder: "Enter Password",
-                }}
-                required={true}
+              <Controller
+                name="password"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <PasswordInputField
+                    label="Password"
+                    inputProps={{
+                      ...field,
+                      placeholder: "Enter Password",
+                      autoComplete: "off",
+                    }}
+                    error={fieldState.error?.message}
+                    required={true}
+                  />
+                )}
               />
-              <PasswordInputField
-                labelProps={{ children: "Confirm Password" }}
-                inputProps={{
-                  placeholder: "Re-Enter Password",
-                }}
-                required={true}
+              <Controller
+                name="confirmPassword"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <PasswordInputField
+                    label="Confirm Password"
+                    inputProps={{
+                      ...field,
+                      placeholder: "Re-Enter Password",
+                      autoComplete: "off",
+                    }}
+                    error={fieldState.error?.message}
+                    required={true}
+                  />
+                )}
               />
               <Button
                 size="lg"
                 variant="default"
                 className="w-full mt-4"
                 type="submit"
+                disabled={isSubmitting}
               >
-                Sign up
+                {isSubmitting ? "Signing up..." : "Sign up"}
               </Button>
             </form>
           </CardContent>

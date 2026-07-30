@@ -54,52 +54,45 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* State Name */}
         <Controller
           name="stateName"
           control={control}
           render={({ field, fieldState }) => (
             <InputWithLabel
+              label="State Name"
               inputProps={{ ...field }}
-              labelProps={{ children: "State Name" }}
               required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />
           )}
         />
-
-        {/* State Code */}
         <Controller
           name="stateCode"
           control={control}
           render={({ field, fieldState }) => (
             <InputWithLabel
+              label="State Code"
               inputProps={{ ...field }}
-              labelProps={{ children: "State Code" }}
               required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />
           )}
         />
-
-        {/* Country ID */}
         <Controller
           name="countryId"
           control={control}
           render={({ field, fieldState }) => (
             <InputWithLabel
+              label="Country ID"
               inputProps={{ ...field }}
-              labelProps={{ children: "Country ID" }}
               required={true}
               variant={InputWithLabelVariant.ROW}
               error={fieldState.error?.message}
             />
           )}
         />
-
-        {/* Action Buttons */}
         <div className="flex justify-end gap-3 mt-4 md:col-span-2">
           <Button
             type="button"

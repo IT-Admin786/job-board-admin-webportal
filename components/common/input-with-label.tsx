@@ -1,27 +1,18 @@
-import * as React from "react";
-
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { InputWithLabelVariant, LabelProps } from "@/lib/types/common";
+import { InputFieldProps, InputWithLabelVariant } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
-interface InputWithLabelProps {
-  labelProps: Omit<LabelProps, "required">;
-  inputProps: Omit<React.ComponentProps<"input">, "required">;
-  variant?: InputWithLabelVariant;
-  containerClassName?: string;
-  required?: boolean;
-  error?: string;
-}
 const InputWithLabel = ({
+  label,
   labelProps,
   inputProps,
   containerClassName,
   required = false,
   variant = InputWithLabelVariant.COL,
   error,
-}: InputWithLabelProps) => {
+}: InputFieldProps) => {
   const containerClass =
     variant === InputWithLabelVariant.ROW
       ? "grid grid-cols-6 gap-2 items-center justify-center"
@@ -36,10 +27,11 @@ const InputWithLabel = ({
   return (
     <div className={cn(containerClass, containerClassName)}>
       <Label
+        {...labelProps}
         required={required}
-        className={cn("whitespace-nowrap", labelClasses)}
+        className={cn("whitespace-nowrap", labelClasses, labelProps?.className)}
       >
-        {labelProps.children}
+        {label}
       </Label>
       <div
         className={cn(
@@ -48,11 +40,11 @@ const InputWithLabel = ({
         )}
       >
         <Input
-          {...inputProps}
           className={cn(
             "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
             variant === InputWithLabelVariant.ROW && "col-span-4",
           )}
+          {...inputProps}
         />
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>

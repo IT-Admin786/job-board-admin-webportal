@@ -3,6 +3,11 @@ import { z } from "zod";
 import {
   COUNTRY_NAME_MAX_LENGTH,
   NAME_REGEX,
+  PASSWORD_LOWERCASE_REGEX,
+  PASSWORD_NO_SPACE_REGEX,
+  PASSWORD_NUMBER_REGEX,
+  PASSWORD_SPECIAL_CHAR_REGEX,
+  PASSWORD_UPPERCASE_REGEX,
   PHONE_CODE_REGEX,
 } from "@/lib/constants";
 
@@ -68,3 +73,32 @@ export const phoneCodeSchema = (options?: SchemaOptions) => {
 
   return base;
 };
+
+export const emailSchema = z
+  .string()
+  .min(1, "Email is required")
+  .email("Please enter a valid email address");
+
+export const passwordSchema = z
+  .string()
+  .min(1, "Password is required")
+  .min(8, "Password must be at least 8 characters long")
+  .regex(
+    PASSWORD_UPPERCASE_REGEX,
+    "Password must contain at least one uppercase letter",
+  )
+  .regex(
+    PASSWORD_LOWERCASE_REGEX,
+    "Password must contain at least one lowercase letter",
+  )
+  .regex(PASSWORD_NUMBER_REGEX, "Password must contain at least one number");
+
+export const strictPasswordSchema = passwordSchema
+  .min(10, "Password must be at least 10 characters long")
+  .regex(
+    PASSWORD_SPECIAL_CHAR_REGEX,
+    "Must contain at least one special character (@$!%*?&)",
+  )
+  .refine((val) => !PASSWORD_NO_SPACE_REGEX.test(val), {
+    message: "Password cannot contain spaces",
+  });
