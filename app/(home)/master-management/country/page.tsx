@@ -1,8 +1,21 @@
 import { getCountries } from "@/lib/api/master-management/countries";
-import { CountryList } from "./country-list";
+import { CountryListHeader } from "./country-list-header";
+import { CountryListTable } from "./country-list-table";
 
-export default async function Page() {
-  const response = await getCountries();
+interface PageProps {
+  searchParams: Promise<{
+    search: string;
+  }>;
+}
 
-  return <CountryList countriesData={response.data || []} />;
+export default async function Page({ searchParams }: PageProps) {
+  const { search } = await searchParams;
+  const response = await getCountries({ search });
+
+  return (
+    <div className="p-4 border-t text-foreground bg-background">
+      <CountryListHeader />
+      <CountryListTable countriesData={response.data || []} />
+    </div>
+  );
 }

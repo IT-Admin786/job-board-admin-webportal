@@ -4,9 +4,18 @@ import {
 } from "@/lib/schemas/master-management/country";
 import serverApi from "@/lib/utils/api/server-requests";
 
-export async function getCountries(): Promise<ApiResponse<CountriesData>> {
+interface getCountriesProps {
+  search?: string;
+}
+
+export async function getCountries({
+  search,
+}: getCountriesProps): Promise<ApiResponse<CountriesData>> {
   try {
-    const response = await serverApi({ path: "/countries" });
+    const response = await serverApi({
+      path: "/countries",
+      query: { search: search ?? "" },
+    });
 
     return {
       ...response,
