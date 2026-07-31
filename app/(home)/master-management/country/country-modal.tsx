@@ -1,4 +1,7 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 
 import InputWithLabel from "@/components/common/input-with-label";
@@ -6,6 +9,7 @@ import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
 
+import { createCountry } from "@/lib/api/master-management/countries";
 import {
   countryDefaultValues,
   CountryFormValues,
@@ -19,20 +23,31 @@ interface CountryDetailsProps {
 }
 
 const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
+  const router = useRouter();
   const {
     handleSubmit,
     reset,
     control,
-    formState: { isSubmitting },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<CountryFormValues>({
     resolver: zodResolver(countrySchema),
     defaultValues: countryDefaultValues,
   });
 
-  const onSubmit = (data: CountryFormValues) => {
-    console.log("Form submitted successfully:", data);
+  const onSubmit = async (data: CountryFormValues) => {
+    const response = await createCountry(data);
+
+    if (!response.success) {
+      setError("root", {
+        message: response.message || "Failed to create country.",
+      });
+      return;
+    }
+
     reset();
     onClose();
+    router.refresh();
   };
 
   return (
@@ -46,6 +61,9 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4 mt-6"
         >
+          {errors.root?.message ? (
+            <p className="text-sm text-destructive">{errors.root.message}</p>
+          ) : null}
           <div className="flex flex-col gap-6">
             <Controller
               name="name"

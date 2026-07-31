@@ -1,16 +1,20 @@
+"use server";
+
 import {
   CountriesData,
   countriesDataSchema,
+  CountryFormValues,
 } from "@/lib/schemas/master-management/country";
+import { RequestMethod } from "@/lib/types/api";
 import serverApi from "@/lib/utils/api/server-requests";
 
-interface getCountriesProps {
+interface GetCountriesProps {
   search?: string;
 }
 
 export async function getCountries({
   search,
-}: getCountriesProps): Promise<ApiResponse<CountriesData>> {
+}: GetCountriesProps): Promise<ApiResponse<CountriesData>> {
   try {
     const response = await serverApi({
       path: "/countries",
@@ -26,6 +30,23 @@ export async function getCountries({
       success: false,
       message: "Something went wrong",
       data: [],
+    };
+  }
+}
+
+export async function createCountry(
+  payload: CountryFormValues,
+): Promise<ApiResponse> {
+  try {
+    return await serverApi({
+      path: "/countries",
+      method: RequestMethod.POST,
+      body: payload,
+    });
+  } catch {
+    return {
+      success: false,
+      message: "Something went wrong",
     };
   }
 }

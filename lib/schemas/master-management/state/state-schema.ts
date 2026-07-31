@@ -28,19 +28,28 @@ const stateCodeSchema = (options?: SchemaOptions) => {
   return base;
 };
 
-export const stateDefaultValues = {
-  stateName: "",
-  stateCode: "",
+export const stateSchema = z.object({
+  name: nameSchema({ customMessage: "State Name is required." }),
+  code: stateCodeSchema(),
+  countryId: idSchema({ customMessage: "Country ID is required." }),
+});
+
+export type StateFormValues = z.infer<typeof stateSchema>;
+
+export const stateDefaultValues: StateFormValues = {
+  name: "",
+  code: "",
   countryId: "",
 };
 
-export const getStateValidationSchema = () =>
+export const statesDataSchema = z.array(
   z.object({
-    stateName: nameSchema({ customMessage: "State Name is required." }),
-    stateCode: stateCodeSchema(),
-    countryId: idSchema(),
-  });
+    stateId: z.number(),
+    name: z.string(),
+    code: z.string(),
+    countryId: z.number(),
+  }),
+);
 
-export type StateFormValues = z.infer<
-  ReturnType<typeof getStateValidationSchema>
->;
+export type State = z.infer<typeof statesDataSchema>[number];
+export type StatesData = z.infer<typeof statesDataSchema>;
