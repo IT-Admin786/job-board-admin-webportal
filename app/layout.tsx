@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import "@/styles/global.scss";
 import "./globals.css";
 
+import { Toaster } from "sonner";
+
 import Providers from "./providers";
 
 const geistSans = Geist({
@@ -44,6 +46,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             {children}
+            <Toaster />
           </ThemeProvider>
         </Providers>
       </body>

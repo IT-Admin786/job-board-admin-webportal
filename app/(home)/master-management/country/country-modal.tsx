@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
@@ -23,31 +24,31 @@ interface CountryDetailsProps {
 }
 
 const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const {
     handleSubmit,
     reset,
     control,
-    setError,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<CountryFormValues>({
     resolver: zodResolver(countrySchema),
     defaultValues: countryDefaultValues,
   });
 
   const onSubmit = async (data: CountryFormValues) => {
-    const response = await createCountry(data);
-
-    if (!response.success) {
-      setError("root", {
-        message: response.message || "Failed to create country.",
-      });
-      return;
+    try {
+      const response = await createCountry(data);
+      if (!response.success) {
+        toast.error(response.message || "Failed to save country");
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["countries"] });
+      toast.success(response.message || "Country saved successfully");
+      reset();
+      onClose();
+    } catch {
+      toast.error("Failed to save country");
     }
-
-    reset();
-    onClose();
-    router.refresh();
   };
 
   return (
@@ -61,9 +62,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-col gap-4 mt-6"
         >
-          {errors.root?.message ? (
-            <p className="text-sm text-destructive">{errors.root.message}</p>
-          ) : null}
           <div className="flex flex-col gap-6">
             <Controller
               name="name"

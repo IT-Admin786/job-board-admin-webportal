@@ -1,21 +1,33 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+
 import { getStates } from "@/lib/api/master-management/states";
 import { StateListHeader } from "./state-list-header";
 import { StateListTable } from "./state-list-table";
 
-interface PageProps {
-  searchParams: Promise<{
-    search: string;
-  }>;
-}
+function StatePage() {
+  const search = useSearchParams().get("search") ?? "";
 
-export default async function Page({ searchParams }: PageProps) {
-  const { search } = await searchParams;
-  const response = await getStates({ search });
+  const { data: states = [] } = useQuery({
+    queryKey: ["states", search],
+    queryFn: async () => (await getStates({ search })).data ?? [],
+  });
 
   return (
     <>
       <StateListHeader />
-      <StateListTable statesData={response.data || []} />
+      <StateListTable statesData={states} />
     </>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <StatePage />
+    </Suspense>
   );
 }

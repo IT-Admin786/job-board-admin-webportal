@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
@@ -21,14 +21,13 @@ import { Label } from "@/components/ui/label";
 
 import { getCountries } from "@/lib/api/master-management/countries";
 import { createState } from "@/lib/api/master-management/states";
-import { CountriesData } from "@/lib/schemas/master-management/country";
 import {
   stateDefaultValues,
   StateFormValues,
   stateSchema,
 } from "@/lib/schemas/master-management/state";
 import { InputWithLabelVariant } from "@/lib/types/common";
-import { cn, debugLog } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface StateDetailsProps {
   isOpen: boolean;
@@ -36,9 +35,13 @@ interface StateDetailsProps {
 }
 
 const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
-  const router = useRouter();
-  const [countries, setCountries] = useState<CountriesData>([]);
-  const [isLoadingCountries, setIsLoadingCountries] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data: countries = [], isLoading: isLoadingCountries } = useQuery({
+    queryKey: ["countries"],
+    queryFn: async () => (await getCountries({})).data ?? [],
+    enabled: isOpen,
+  });
 
   const {
     handleSubmit,
@@ -50,38 +53,19 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     defaultValues: stateDefaultValues,
   });
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const loadCountries = async () => {
-      setIsLoadingCountries(true);
-
-      try {
-        const response = await getCountries({});
-        setCountries(response.data ?? []);
-      } catch (error) {
-        debugLog.error("Failed to load countries:", error);
-        setCountries([]);
-      } finally {
-        setIsLoadingCountries(false);
-      }
-    };
-
-    void loadCountries();
-  }, [isOpen]);
-
   const onSubmit = async (data: StateFormValues) => {
     try {
-      debugLog.info("Form Submitted:", data);
-      const response = createState(data);
-      debugLog.info(response);
+      const response = await createState(data);
+      if (!response.success) {
+        toast.error(response.message || "Failed to save state");
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["states"] });
+      toast.success(response.message || "State saved successfully");
       reset();
-      router.refresh();
       onClose();
-    } catch (error) {
-      debugLog.error("Failed to save state:", error);
+    } catch {
+      toast.error("Failed to save state");
     }
   };
 
@@ -98,7 +82,6 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
           subtitle="Create new state here. Click save when you're done."
         />
       </div>
-
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Controller
           name="name"
