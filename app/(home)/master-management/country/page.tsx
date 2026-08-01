@@ -1,33 +1,21 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-
 import { getCountries } from "@/lib/api/master-management/countries";
 import { CountryListHeader } from "./country-list-header";
 import { CountryListTable } from "./country-list-table";
 
-function CountryPage() {
-  const search = useSearchParams().get("search") ?? "";
+interface PageProps {
+  searchParams: Promise<{
+    search: string;
+  }>;
+}
 
-  const { data: countries = [] } = useQuery({
-    queryKey: ["countries", search],
-    queryFn: async () => (await getCountries({ search })).data ?? [],
-  });
+export default async function Page({ searchParams }: PageProps) {
+  const { search } = await searchParams;
+  const response = await getCountries({ search });
 
   return (
     <div className="p-4 border-t text-foreground bg-background">
       <CountryListHeader />
-      <CountryListTable countriesData={countries} />
+      <CountryListTable countriesData={response.data || []} />
     </div>
-  );
-}
-
-export default function Page() {
-  return (
-    <Suspense>
-      <CountryPage />
-    </Suspense>
   );
 }

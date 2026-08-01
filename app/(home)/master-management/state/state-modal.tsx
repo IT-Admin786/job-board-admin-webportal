@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -35,11 +36,14 @@ interface StateDetailsProps {
 }
 
 const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
-  const queryClient = useQueryClient();
+  const router = useRouter();
 
   const { data: countries = [], isLoading: isLoadingCountries } = useQuery({
     queryKey: ["countries"],
-    queryFn: async () => (await getCountries({})).data ?? [],
+    queryFn: async () => {
+      const response = await getCountries({});
+      return response.data ?? [];
+    },
     enabled: isOpen,
   });
 
@@ -56,14 +60,16 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
   const onSubmit = async (data: StateFormValues) => {
     try {
       const response = await createState(data);
+
       if (!response.success) {
-        toast.error(response.message || "Failed to save state");
+        toast.error(response.message || "Failed to create state");
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: ["states"] });
-      toast.success(response.message || "State saved successfully");
+
       reset();
       onClose();
+      router.refresh();
+      toast.success(response.message || "State saved successfully");
     } catch {
       toast.error("Failed to save state");
     }

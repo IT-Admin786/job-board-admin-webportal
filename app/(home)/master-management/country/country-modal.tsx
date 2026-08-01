@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -24,7 +25,9 @@ interface CountryDetailsProps {
 }
 
 const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
+  const router = useRouter();
   const queryClient = useQueryClient();
+
   const {
     handleSubmit,
     reset,
@@ -38,21 +41,29 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
   const onSubmit = async (data: CountryFormValues) => {
     try {
       const response = await createCountry(data);
+
       if (!response.success) {
-        toast.error(response.message || "Failed to save country");
+        toast.error(response.message || "Failed to create country");
         return;
       }
+
       await queryClient.invalidateQueries({ queryKey: ["countries"] });
-      toast.success(response.message || "Country saved successfully");
       reset();
       onClose();
+      router.refresh();
+      toast.success(response.message || "Country saved successfully");
     } catch {
       toast.error("Failed to save country");
     }
   };
 
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
+    <Modal isOpen={isOpen} onClose={handleClose}>
       <div className="w-full">
         <ModalHeader
           title="Add Country"
@@ -151,8 +162,9 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
             <div className="flex justify-end gap-3 mt-4 md:col-span-2">
               <Button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 variant="outline"
+                disabled={isSubmitting}
                 className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
               >
                 Save as Draft
