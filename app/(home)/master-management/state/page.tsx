@@ -1,6 +1,7 @@
+import { StateListHeader } from "@/app/(home)/master-management/state/state-list-header";
+import { StateListTable } from "@/app/(home)/master-management/state/state-list-table";
+
 import { getStates } from "@/lib/api/master-management/states";
-import { StateListHeader } from "./state-list-header";
-import { StateListTable } from "./state-list-table";
 
 interface PageProps {
   searchParams: Promise<{

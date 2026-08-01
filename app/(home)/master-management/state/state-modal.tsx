@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ChevronDownIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 
-import { getCountries } from "@/lib/api/master-management/countries";
+import { getCountries } from "@/lib/api/master-management/countries/countries";
 import { createState } from "@/lib/api/master-management/states";
 import {
   stateDefaultValues,
@@ -55,11 +55,17 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
   } = useForm<StateFormValues>({
     resolver: zodResolver(stateSchema),
     defaultValues: stateDefaultValues,
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
+  });
+
+  const { mutateAsync: createStateMutation, isPending } = useMutation({
+    mutationFn: createState,
   });
 
   const onSubmit = async (data: StateFormValues) => {
     try {
-      const response = await createState(data);
+      const response = await createStateMutation(data);
 
       if (!response.success) {
         toast.error(response.message || "Failed to create state");
@@ -79,6 +85,8 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     reset();
     onClose();
   };
+
+  const isSaving = isSubmitting || isPending;
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose}>
@@ -187,7 +195,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             type="button"
             onClick={handleClose}
             variant="outline"
-            disabled={isSubmitting}
+            disabled={isSaving}
             className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
           >
             Save as Draft
@@ -195,10 +203,10 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
           <Button
             type="submit"
             variant="default"
-            disabled={isSubmitting}
+            disabled={isSaving}
             className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
           >
-            {isSubmitting ? "Saving..." : "Save & Publish"}
+            {isSaving ? "Saving..." : "Save & Publish"}
           </Button>
         </div>
       </form>

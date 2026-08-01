@@ -6,8 +6,7 @@ import { useState } from "react";
 
 import { SearchBox } from "@/components/common/search-box";
 import { Button } from "@/components/ui/button";
-
-import { StateModal } from "./state-modal";
+import { StateModal } from "@/app/(home)/master-management/state/state-modal";
 
 const StateListHeader = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);

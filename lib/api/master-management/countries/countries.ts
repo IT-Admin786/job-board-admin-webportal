@@ -3,9 +3,7 @@
 import {
   CountriesData,
   countriesDataSchema,
-  CountryFormValues,
 } from "@/lib/schemas/master-management/country";
-import { RequestMethod } from "@/lib/types/api";
 import serverApi from "@/lib/utils/api/server-requests";
 
 interface GetCountriesProps {
@@ -30,23 +28,6 @@ export async function getCountries({
       success: false,
       message: "Something went wrong",
       data: [],
-    };
-  }
-}
-
-export async function createCountry(
-  payload: CountryFormValues,
-): Promise<ApiResponse> {
-  try {
-    return await serverApi({
-      path: "/countries",
-      method: RequestMethod.POST,
-      body: payload,
-    });
-  } catch {
-    return {
-      success: false,
-      message: "Something went wrong",
     };
   }
 }
