@@ -1,25 +1,27 @@
+"use server";
+
 import {
-  CountriesData,
-  countriesDataSchema,
-} from "@/lib/schemas/master-management/country";
+  StatesData,
+  statesDataSchema,
+} from "@/lib/schemas/master-management/state";
 import serverApi from "@/lib/utils/api/server-requests";
 
-interface getCountriesProps {
+interface GetStatesProps {
   search?: string;
 }
 
-export async function getCountries({
+export async function getStates({
   search,
-}: getCountriesProps): Promise<ApiResponse<CountriesData>> {
+}: GetStatesProps): Promise<ApiResponse<StatesData>> {
   try {
     const response = await serverApi({
-      path: "/countries",
+      path: "/states",
       query: { search: search ?? "" },
     });
 
     return {
       ...response,
-      data: response.data ? countriesDataSchema.parse(response.data) : [],
+      data: response.data ? statesDataSchema.parse(response.data) : [],
     };
   } catch {
     return {

@@ -1,6 +1,7 @@
-import { getCountries } from "@/lib/api/master-management/countries";
-import { CountryListHeader } from "./country-list-header";
-import { CountryListTable } from "./country-list-table";
+import { CountryListHeader } from "@/app/(home)/master-management/country/country-list-header";
+import { CountryListTable } from "@/app/(home)/master-management/country/country-list-table";
+
+import { getCountries } from "@/lib/api/master-management/countries/countries";
 
 interface PageProps {
   searchParams: Promise<{
