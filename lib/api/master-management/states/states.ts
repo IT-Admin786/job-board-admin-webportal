@@ -13,8 +13,6 @@ interface GetStatesProps {
 export async function getStates({
   search,
 }: GetStatesProps): Promise<ApiResponse<StatesData>> {
-  "use server";
-
   try {
     const response = await serverApi({
       path: "/states",

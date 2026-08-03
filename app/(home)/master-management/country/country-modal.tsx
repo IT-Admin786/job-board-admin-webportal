@@ -44,21 +44,17 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
   });
 
   const onSubmit = async (data: CountryFormValues) => {
-    try {
-      const response = await createCountryMutation(data);
+    const response = await createCountryMutation(data);
 
-      if (!response.success) {
-        toast.error(response.message || "Failed to create country");
-        return;
-      }
-
-      reset();
-      handleClose();
-      router.refresh();
-      toast.success(response.message || "Country saved successfully");
-    } catch {
-      toast.error("Failed to save country");
+    if (!response.success) {
+      toast.error(response.message || "Failed to create country");
+      return;
     }
+
+    reset();
+    handleClose();
+    router.refresh();
+    toast.success(response.message || "Country saved successfully");
   };
 
   const handleClose = () => {

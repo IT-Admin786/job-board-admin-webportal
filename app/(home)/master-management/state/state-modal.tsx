@@ -59,34 +59,27 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     reValidateMode: "onSubmit",
   });
 
-  const { mutateAsync: createStateMutation, isPending } = useMutation({
+  const { mutateAsync: createStateMutation } = useMutation({
     mutationFn: createState,
   });
 
   const onSubmit = async (data: StateFormValues) => {
-    try {
-      const response = await createStateMutation(data);
+    const response = await createStateMutation(data);
 
-      if (!response.success) {
-        toast.error(response.message || "Failed to create state");
-        return;
-      }
-
-      reset();
-      onClose();
-      router.refresh();
-      toast.success(response.message || "State saved successfully");
-    } catch {
-      toast.error("Failed to save state");
+    if (!response.success) {
+      toast.error(response.message || "Failed to create state");
+      return;
     }
+    reset();
+    onClose();
+    router.refresh();
+    toast.success(response.message || "State saved successfully");
   };
 
   const handleClose = () => {
     reset();
     onClose();
   };
-
-  const isSaving = isSubmitting || isPending;
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose}>
@@ -195,7 +188,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             type="button"
             onClick={handleClose}
             variant="outline"
-            disabled={isSaving}
+            disabled={isSubmitting}
             className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
           >
             Save as Draft
@@ -203,10 +196,10 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
           <Button
             type="submit"
             variant="default"
-            disabled={isSaving}
+            disabled={isSubmitting}
             className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
           >
-            {isSaving ? "Saving..." : "Save & Publish"}
+            {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
         </div>
       </form>

@@ -6,13 +6,13 @@ import {
 } from "@/lib/schemas/master-management/country";
 import serverApi from "@/lib/utils/api/server-requests";
 
-interface GetCountriesProps {
+interface GetCountriesParams {
   search?: string;
 }
 
 export async function getCountries({
   search,
-}: GetCountriesProps): Promise<ApiResponse<CountriesData>> {
+}: GetCountriesParams): Promise<ApiResponse<CountriesData>> {
   try {
     const response = await serverApi({
       path: "/countries",
