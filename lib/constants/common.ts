@@ -7,6 +7,8 @@ export const PATH_LABELS = {
   STATE: "State",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
+  SYSTEM_CONFIG: "System Config",
+  LANGUAGE: "Language",
 } as const;
 
 export const PATHS = {
@@ -14,6 +16,7 @@ export const PATHS = {
   MASTER_MANAGEMENT: {
     COUNTRY: "/master-management/country",
     STATE: "/master-management/state",
+    LANGUAGE: "/master-management/language",
   },
   AUTH: {
     SIGN_IN: "/sign-in",
