@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 
 import { createRole, updateRole } from "@/lib/api/auth/roles/role-client";
-import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   ApiRole,
   Role,
@@ -23,7 +24,6 @@ import {
 } from "@/lib/schemas/auth/role/role";
 import { ModalPropsWithoutChildren } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
-import { revalPath } from "@/lib/utils/api/revalidate";
 
 type RoleModalProps = ModalPropsWithoutChildren & {
   defaultValues?: ApiRole;
@@ -41,6 +41,7 @@ export function RoleModal({ defaultValues, ...props }: RoleModalProps) {
   });
   const isEdit = defaultValues !== undefined;
   const operation = isEdit ? "Update" : "Create";
+  const router = useRouter();
 
   const { mutateAsync: createRoleMutation } = useMutation({
     mutationFn: createRole,
@@ -79,7 +80,7 @@ export function RoleModal({ defaultValues, ...props }: RoleModalProps) {
     if (success) {
       toast.success(message);
       onClose();
-      revalPath(PATHS.AUTH.ROLE);
+      router.refresh();
     } else {
       toast.error(message);
     }

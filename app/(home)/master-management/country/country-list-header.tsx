@@ -1,38 +1,25 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { SearchBox } from "@/components/common/search-box";
 import { Button } from "@/components/ui/button";
 
+import { useQueryParams } from "@/hooks/use-search-params";
 import { CountryModal } from "./country-modal";
 
 export function CountryListHeader() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { setParams } = useQueryParams();
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const handleClose = () => setIsOpen(false);
-
-  const handleSearch = (query: string) => {
-    const params = new URLSearchParams(searchParams);
-
-    if (query) {
-      params.set("search", query);
-    } else {
-      params.delete("search");
-    }
-
-    router.replace(`?${params.toString()}`);
-  };
 
   return (
     <>
       <div className="flex justify-between gap-4 md:gap-6 pb-4 text-foreground">
         {/* Search box */}
-        <SearchBox onSearch={handleSearch} />
+        <SearchBox onSearch={(query) => setParams({ search: query })} />
 
         {/* New Add Button */}
         <Button

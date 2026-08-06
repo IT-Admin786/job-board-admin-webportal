@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,14 +14,15 @@ import {
 } from "@/components/common";
 import { TableHeader } from "@/components/common/table-header";
 import { Badge } from "@/components/ui/badge";
+import { RoleModal } from "@/app/(home)/auth/role/role-modal";
 
 import { deleteRole } from "@/lib/api/auth/roles/role-client";
 import { ApiRole } from "@/lib/schemas/auth/role/role";
 import { ActionOption } from "@/lib/types";
 import { RoleApiResponse } from "@/lib/types/api/role";
 import { getApiMessage } from "@/lib/utils";
+import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
-import { RoleModal } from "./role-modal";
 
 interface RoleListProps {
   response: RoleApiResponse;
@@ -32,7 +33,7 @@ export function RoleList({ response }: RoleListProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const { searchParams, setParams } = useQueryParams();
   const total = response.total;
 
   const page = searchParams.get("page");
@@ -74,25 +75,13 @@ export function RoleList({ response }: RoleListProps) {
     setSelectedRole(undefined);
   };
 
-  const handleSearch = (query: string) => {
-    const params = new URLSearchParams(searchParams);
-
-    if (query) {
-      params.set("search", query);
-    } else {
-      params.delete("search");
-    }
-
-    router.replace(`?${params.toString()}`);
-  };
-
   return (
     <div className="space-y-4">
       <TableHeader
         subtitle="Manage roles here"
         addLabel="Create Role"
         onAdd={() => setIsOpen(true)}
-        onSearch={handleSearch}
+        onSearch={(query) => setParams({ search: query })}
       />
 
       <CommonTable<ApiRole> table={table} errorMessage={errorMessage} />
