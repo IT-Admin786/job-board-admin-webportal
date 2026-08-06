@@ -1,0 +1,55 @@
+"use client";
+
+import { Plus } from "lucide-react";
+import { usePathname } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
+
+import { PATH_LABELS, PATHS } from "@/lib/constants";
+import { getPathLabelKeyFromPath } from "@/lib/utils";
+import { SearchBox } from "./search-box";
+
+type TableHeaderProps = {
+  subtitle?: string;
+  onAdd?: () => void;
+  onSearch?: (query: string) => void;
+  searchPlaceholder?: string;
+  children?: React.ReactNode;
+  addLabel?: string;
+};
+
+export function TableHeader({
+  subtitle,
+  onAdd,
+  addLabel,
+  children,
+  onSearch,
+}: TableHeaderProps) {
+  const pathname = usePathname();
+  const key = getPathLabelKeyFromPath(pathname);
+  let title = "No Title";
+
+  if (pathname !== PATHS.HOME && key !== "HOME") {
+    title = PATH_LABELS[key];
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-end gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">{title}</h1>
+          {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
+        </div>
+
+        <Button className="font-semibold cursor-pointer" onClick={onAdd}>
+          {addLabel ? addLabel : "Create"}
+          <Plus className="size-4" />
+        </Button>
+      </div>
+      <div className="flex justify-between items-end gap-4">
+        {onSearch && <SearchBox onSearch={onSearch} />}
+        {children}
+      </div>
+    </div>
+  );
+}

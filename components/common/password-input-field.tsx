@@ -1,10 +1,12 @@
+import { VariantProps } from "class-variance-authority";
 import { Eye, EyeOff } from "lucide-react";
 import * as React from "react";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
 
-import { InputFieldProps, InputWithLabelVariant } from "@/lib/types/common";
+import { FIELD_VARIANTS } from "@/lib/constants";
+import { InputFieldProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 const PasswordInputField = ({
@@ -13,9 +15,9 @@ const PasswordInputField = ({
   inputProps,
   containerClassName,
   required,
-  variant = InputWithLabelVariant.COL,
   error,
-}: InputFieldProps) => {
+  orientation,
+}: InputFieldProps & VariantProps<typeof FIELD_VARIANTS>) => {
   const [showPassword, setShowPassword] = React.useState(false);
 
   return (
@@ -24,7 +26,7 @@ const PasswordInputField = ({
         label={label}
         labelProps={labelProps}
         containerClassName={containerClassName}
-        variant={variant}
+        orientation={orientation}
         error={error}
         required={required}
         inputProps={{
@@ -41,9 +43,7 @@ const PasswordInputField = ({
         onClick={() => setShowPassword((prev) => !prev)}
         className={cn(
           "absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
-          variant === InputWithLabelVariant.ROW
-            ? "top-1/2 -translate-y-1/2"
-            : "top-6",
+          orientation === "horizontal" ? "top-1/2 -translate-y-1/2" : "top-6",
         )}
       >
         {showPassword ? (

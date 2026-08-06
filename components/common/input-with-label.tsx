@@ -1,7 +1,8 @@
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import { InputFieldProps, InputWithLabelVariant } from "@/lib/types/common";
+import { InputFieldProps } from "@/lib/types/common";
 import { cn } from "@/lib/utils";
 
 const InputWithLabel = ({
@@ -10,45 +11,26 @@ const InputWithLabel = ({
   inputProps,
   containerClassName,
   required = false,
-  variant = InputWithLabelVariant.COL,
+  orientation,
   error,
 }: InputFieldProps) => {
-  const containerClass =
-    variant === InputWithLabelVariant.ROW
-      ? "grid grid-cols-6 gap-2 items-center justify-center"
-      : "flex flex-col gap-1";
-
-  const labelClasses = cn(
-    variant === InputWithLabelVariant.ROW
-      ? "col-span-2 text-md font-semibold"
-      : "text-md font-semibold",
-  );
-
   return (
-    <div className={cn(containerClass, containerClassName)}>
+    <Field orientation={orientation} className={containerClassName}>
       <Label
         {...labelProps}
         required={required}
-        className={cn("whitespace-nowrap", labelClasses, labelProps?.className)}
+        className={cn("whitespace-nowrap", labelProps?.className)}
       >
         {label}
       </Label>
-      <div
+      <Input
         className={cn(
-          "flex flex-col w-full gap-1",
-          variant === InputWithLabelVariant.ROW && "col-span-4",
+          "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
         )}
-      >
-        <Input
-          className={cn(
-            "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
-            variant === InputWithLabelVariant.ROW && "col-span-4",
-          )}
-          {...inputProps}
-        />
-        {error && <p className="text-xs text-red-500">{error}</p>}
-      </div>
-    </div>
+        error={error}
+        {...inputProps}
+      />
+    </Field>
   );
 };
 

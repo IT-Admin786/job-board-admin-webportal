@@ -1,9 +1,8 @@
-import { env } from "@/env";
-
 import { Header, RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
+import { env } from "@/env";
 
-export function customFetch(
+export async function customFetch(
   apiUrl: string,
   apiVer: string,
   path: string,
@@ -34,12 +33,26 @@ export async function api<TBody extends Record<string, unknown>>({
   unwrapResponse = true,
   body,
 }: RequestOptions<TBody>) {
-  const { API_URL, API_VER } = env;
+  const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
 
   try {
     // log the api route being requested: debugLog.info(API_URL + API_VER + url);
 
-    const response = await customFetch(API_URL, API_VER, path, method, body);
+    const headers: Header = {
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+    };
+
+    const response = await customFetch(
+      NEXT_PUBLIC_API_URL,
+      NEXT_PUBLIC_API_VER,
+      path,
+      method,
+      body,
+      headers,
+    );
 
     if (unwrapResponse) {
       return await response.json();

@@ -33,9 +33,7 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="p-2 rounded-full">
-        <ThemeToggle />
-      </div>
+      <ThemeToggle />
     </div>
   );
 }

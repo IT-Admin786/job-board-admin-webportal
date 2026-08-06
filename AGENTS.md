@@ -27,7 +27,7 @@ Follow these guidelines when generating or modifying code for this project.
 
 ## Import Patterns
 
-1. Use alias imports (`@/*`) for all imports except files in the same directory or a child (sub) directory.
+1. Use only alias imports (`@/*`) for internal dependencies.
 2. Do not add section comments between import groups..
 
 ## Common Guidelines
