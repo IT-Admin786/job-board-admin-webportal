@@ -98,7 +98,7 @@ export function getApiMessage(response: ApiResponse<unknown>): string {
 export function getPaginationRange(
   currentPage: number,
   totalPages: number,
-  siblingCount = 2,
+  siblingCount = 5,
 ): number[] {
   const range: number[] = [];
 

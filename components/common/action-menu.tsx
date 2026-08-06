@@ -33,7 +33,7 @@ export function ActionMenu({ options }: ActionMenuProps) {
             onClick={option.onClick}
             className="cursor-pointer"
           >
-            <option.icon className="size-4" />
+            {option.icon && <option.icon className="size-4" />}
             <span>{option.label}</span>
           </DropdownMenuItem>
         ))}

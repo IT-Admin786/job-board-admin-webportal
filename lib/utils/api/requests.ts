@@ -32,6 +32,7 @@ export async function api<TBody extends Record<string, unknown>>({
   method = RequestMethod.GET,
   unwrapResponse = true,
   body,
+  customHeaders,
 }: RequestOptions<TBody>) {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
 
@@ -43,6 +44,7 @@ export async function api<TBody extends Record<string, unknown>>({
         "Content-Type": "application/json",
       },
       credentials: "include",
+      ...customHeaders,
     };
 
     const response = await customFetch(

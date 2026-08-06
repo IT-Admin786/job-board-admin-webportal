@@ -3,11 +3,11 @@
 import { Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { SearchBox } from "@/components/common/search-box";
 import { Button } from "@/components/ui/button";
 
 import { PATH_LABELS, PATHS } from "@/lib/constants";
 import { getPathLabelKeyFromPath } from "@/lib/utils";
-import { SearchBox } from "./search-box";
 
 type TableHeaderProps = {
   subtitle?: string;
@@ -42,7 +42,7 @@ export function TableHeader({
         </div>
 
         <Button className="font-semibold cursor-pointer" onClick={onAdd}>
-          {addLabel ? addLabel : "Create"}
+          {addLabel || "Create"}
           <Plus className="size-4" />
         </Button>
       </div>

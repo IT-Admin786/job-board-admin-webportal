@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-
 import {
   Pagination,
   PaginationContent,
@@ -23,6 +21,7 @@ import {
 import { DEFAULT_PAGE_LIMIT, PAGE_LIMIT_OPTIONS } from "@/lib/constants";
 import { CommonPaginationProps } from "@/lib/types";
 import { getPaginationRange } from "@/lib/utils";
+import { useQueryParams } from "@/hooks/use-search-params";
 
 export function CommonPagination({
   total,
@@ -31,24 +30,23 @@ export function CommonPagination({
   pageSizeOptions = PAGE_LIMIT_OPTIONS,
   disabled,
 }: CommonPaginationProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { setParams } = useQueryParams();
 
   const pageSize = Number(limit) || DEFAULT_PAGE_LIMIT;
   const currentPage = Number(page) || 1;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const totalPages = Math.max(1, Math.ceil((total ?? 0) / pageSize));
 
   const range = getPaginationRange(currentPage, totalPages);
   const isFirstPage = currentPage <= 1;
   const isLastPage = currentPage >= totalPages;
 
   function navigate(nextPage: number, nextLimit: number) {
-    const params = new URLSearchParams(searchParams);
+    const params = {
+      page: String(nextPage),
+      limit: String(nextLimit),
+    };
 
-    params.set("page", String(nextPage));
-    params.set("limit", String(nextLimit));
-
-    router.replace(`?${params.toString()}`);
+    setParams(params);
   }
 
   function handlePageChange(nextPage: number) {

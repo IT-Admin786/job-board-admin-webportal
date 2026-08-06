@@ -4,7 +4,7 @@ export function useQueryParams<T extends Record<string, string>>() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const params = {
+  return {
     searchParams,
     setParams(params: T) {
       const query = new URLSearchParams(searchParams);
@@ -20,6 +20,4 @@ export function useQueryParams<T extends Record<string, string>>() {
       router.replace(`?${query.toString()}`);
     },
   };
-
-  return params;
 }

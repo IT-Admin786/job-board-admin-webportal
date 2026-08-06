@@ -14,7 +14,7 @@ import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 
-import { createRole, updateRole } from "@/lib/api/auth/roles/role-client";
+import { createRole, updateRole } from "@/lib/api/auth/roles";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   ApiRole,
@@ -59,9 +59,10 @@ export function RoleModal({ defaultValues, ...props }: RoleModalProps) {
   const onSubmit = async (payload: Role) => {
     let success = false;
     let message = DEFAULT_API_ERROR_MESSAGE;
+    const status = payload.deactivated;
 
     if (payload.deactivated !== undefined) {
-      payload.deactivated = !payload.deactivated;
+      payload.deactivated = !status;
     }
 
     if (isEdit) {
@@ -99,7 +100,7 @@ export function RoleModal({ defaultValues, ...props }: RoleModalProps) {
     <Modal {...props} onClose={onClose}>
       <ModalHeader
         title={`${operation} Role`}
-        subtitle={`${operation} new role`}
+        subtitle={`${operation} ${!isEdit ? "new" : ""} role`}
       />
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>

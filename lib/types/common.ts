@@ -56,14 +56,14 @@ export enum TextareaWithLabelVariant {
 
 export interface ActionOption {
   label: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   onClick: () => void;
   variant?: "default" | "destructive";
   disabled?: boolean;
 }
 
 export interface CommonPaginationProps {
-  total: number;
+  total?: number;
   page?: string | null;
   limit?: string | null;
   pageSizeOptions?: number[];

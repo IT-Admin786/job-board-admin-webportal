@@ -1,5 +1,6 @@
-import { roleApiDataSchema } from "@/lib/schemas/auth/role";
-import { RoleApiResponse } from "@/lib/types/api/role";
+"use server";
+
+import { ApiRole, roleApiDataSchema } from "@/lib/schemas/auth/role";
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
@@ -9,7 +10,9 @@ type GetRoleParams = {
   limit?: string;
 };
 
-export async function getRoles(query: GetRoleParams): Promise<RoleApiResponse> {
+export async function getRoles(
+  query: GetRoleParams,
+): Promise<ApiPaginationResponse<ApiRole[]>> {
   try {
     const response = await serverApi({ path: "/roles", query });
 
@@ -18,6 +21,6 @@ export async function getRoles(query: GetRoleParams): Promise<RoleApiResponse> {
       data: response?.data ? roleApiDataSchema.parse(response.data) : [],
     };
   } catch (e) {
-    return { ...handleApiError(e), total: 0 };
+    return handleApiError(e);
   }
 }

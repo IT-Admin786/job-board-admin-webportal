@@ -3,3 +3,7 @@ interface ApiResponse<T = undefined> {
   message: string | string[];
   data?: T;
 }
+
+interface ApiPaginationResponse<T = undefined> extends ApiResponse<T> {
+  total?: number;
+}

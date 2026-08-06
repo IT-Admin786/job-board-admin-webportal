@@ -1,24 +1,12 @@
-import { cva, VariantProps } from "class-variance-authority";
+import { VariantProps } from "class-variance-authority";
 
-import { FieldError } from "@/components/ui/field";
+import { Field, FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import { cn } from "@/lib/utils";
+import { FIELD_VARIANTS } from "@/lib/constants";
 
-const textAreaVariants = cva("group/textarea-with-label flex gap-4", {
-  variants: {
-    variant: {
-      row: "flex-row",
-      col: "flex-col",
-    },
-  },
-  defaultVariants: {
-    variant: "col",
-  },
-});
-
-interface TextareaWithLabelProps extends VariantProps<typeof textAreaVariants> {
+interface TextareaWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
   textareaProps: React.ComponentProps<"textarea">;
   labelProps?: React.ComponentProps<"label">;
   label: string;
@@ -31,14 +19,14 @@ export function TextareaWithLabel({
   textareaProps,
   label,
   labelProps,
-  variant,
+  orientation,
   className,
 }: TextareaWithLabelProps) {
   return (
-    <div className={cn(textAreaVariants({ variant, className }))}>
+    <Field orientation={orientation} className={className}>
       <Label {...labelProps}>{label}</Label>
       <Textarea {...textareaProps} />
       {error && <FieldError>{error}</FieldError>}
-    </div>
+    </Field>
   );
 }

@@ -6,7 +6,7 @@ import {
 
 type ModalHeaderProps = {
   title: React.ReactNode;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
 };
 export const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
   return (

@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { AlertTriangle } from "lucide-react";
 
+import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +14,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import { ModalHeader } from "./modal-header";
 
 const confirmModalVariant = cva("flex items-center gap-2", {
   variants: {
@@ -34,24 +34,25 @@ export interface ConfirmModalProps
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
+  isLoading?: boolean;
 }
 
 export const ConfirmModal = ({
   isOpen,
   onClose,
   trigger,
-  isDissmissable = true,
   title,
   subtitle,
   variant = "default",
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
+  isLoading,
   onConfirm,
 }: ConfirmModalProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent isDissmissable={isDissmissable}>
+      <DialogContent isDissmissable={!isLoading}>
         <ModalHeader
           title={
             <div className={confirmModalVariant({ variant })}>
@@ -63,10 +64,10 @@ export const ConfirmModal = ({
         />
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button loading={isLoading} variant="outline" onClick={onClose}>
             {cancelLabel}
           </Button>
-          <Button variant={variant} onClick={onConfirm}>
+          <Button variant={variant} loading={isLoading} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </DialogFooter>

@@ -11,27 +11,27 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  TableHeader,
 } from "@/components/common";
-import { TableHeader } from "@/components/common/table-header";
 import { Badge } from "@/components/ui/badge";
 import { RoleModal } from "@/app/(home)/auth/role/role-modal";
 
-import { deleteRole } from "@/lib/api/auth/roles/role-client";
-import { ApiRole } from "@/lib/schemas/auth/role/role";
+import { deleteRole } from "@/lib/api/auth/roles";
+import { ApiRole } from "@/lib/schemas/auth/role";
 import { ActionOption } from "@/lib/types";
-import { RoleApiResponse } from "@/lib/types/api/role";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 interface RoleListProps {
-  response: RoleApiResponse;
+  response: ApiPaginationResponse<ApiRole[]>;
 }
 
 export function RoleList({ response }: RoleListProps) {
   const [selectedRole, setSelectedRole] = useState<ApiRole>();
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
   const total = response.total;
@@ -52,6 +52,7 @@ export function RoleList({ response }: RoleListProps) {
   };
 
   const onDeleteConfirm = async () => {
+    setIsDeleteLoading(true);
     if (selectedRole) {
       const response = await deleteRole(selectedRole);
 
@@ -63,6 +64,7 @@ export function RoleList({ response }: RoleListProps) {
         toast.error(response.message);
       }
     }
+    setIsDeleteLoading(false);
   };
 
   const columns = getRoleColumns(onEdit, onDelete);
@@ -101,6 +103,7 @@ export function RoleList({ response }: RoleListProps) {
         onClose={handleOnClose}
         onConfirm={onDeleteConfirm}
         variant="destructive"
+        isLoading={isDeleteLoading}
       />
     </div>
   );
