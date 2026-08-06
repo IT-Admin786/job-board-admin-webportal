@@ -17,7 +17,6 @@ import {
   CountryFormValues,
   countrySchema,
 } from "@/lib/schemas/master-management/country";
-import { InputWithLabelVariant } from "@/lib/types/common";
 
 interface CountryDetailsProps {
   isOpen: boolean;
@@ -89,7 +88,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   }}
                   required={true}
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -106,7 +105,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   }}
                   required={true}
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -123,7 +122,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   }}
                   required={true}
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -140,7 +139,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   }}
                   required={true}
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -157,7 +156,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                   }}
                   required={true}
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />

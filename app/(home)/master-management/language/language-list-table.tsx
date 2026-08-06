@@ -1,11 +1,11 @@
 "use client";
 
-import { useTable } from "@/hooks/use-table";
 import { ColumnDef } from "@tanstack/react-table";
 
 import { CommonTable } from "@/components/common";
 
 import { LanguageFormValues } from "@/lib/schemas/master-management/language/language-schema";
+import { useTable } from "@/hooks/use-table";
 
 const columns: ColumnDef<LanguageFormValues>[] = [
   {
@@ -20,9 +20,6 @@ type LanguageListTableProps = {
 
 export function LanguageListTable({ languagesData }: LanguageListTableProps) {
   const table = useTable<LanguageFormValues>(languagesData, columns);
-  return (
-    <div className="overflow-hidden rounded-md border">
-      <CommonTable table={table} />
-    </div>
-  );
+
+  return <CommonTable<LanguageFormValues> table={table} />;
 }

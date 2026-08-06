@@ -31,6 +31,7 @@ This skill is used to create a **new React component**. The component can be a *
 4. Prefer Server Components by default.
 5. Use the Next.js `Link` component for internal navigation.
 6. Use the Next.js `Image` component instead of `<img>` unless there is a specific reason not to, and add a mandatory `alt` attribute with value.
+7. Always use `cva` to create component variants.
 
 ## Creating a Feature Component
 

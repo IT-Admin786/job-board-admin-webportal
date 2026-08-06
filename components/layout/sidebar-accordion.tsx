@@ -31,14 +31,14 @@ export function SidebarAccordion({
 }: SidebarAccordionProps) {
   const Icon = icon;
   const router = useRouter();
+  const isSingleAndSelected = isSingle && links[0].isSelected;
   return (
-    <AccordionItem value={value}>
+    <AccordionItem value={value} className="border-none">
       <AccordionTrigger
         className={cn(
           "hover:bg-muted p-2 hover:no-underline flex items-center gap-2",
           isSingle && "justify-start cursor-pointer",
-          isSingle &&
-            links[0].isSelected &&
+          isSingleAndSelected &&
             "bg-primary text-primary-foreground hover:bg-primary",
         )}
         isDropdownIconHidden={isSingle}

@@ -3,7 +3,7 @@ import z from "zod";
 import { nameSchema } from "@/lib/schemas/common";
 
 export const LanguageSchema = z.object({
-  name: nameSchema({ customMessage: "Language Name is required." }),
+  name: nameSchema({ name: "Language Name" }),
 });
 
 export const LanguageDataSchema = z.array(
