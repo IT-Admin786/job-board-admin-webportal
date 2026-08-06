@@ -1,0 +1,21 @@
+export type Header = {
+  headers: Record<string, string>;
+  credentials: RequestCredentials | undefined;
+};
+
+export enum RequestMethod {
+  GET = "GET",
+  POST = "POST",
+  PUT = "PUT",
+  DELETE = "DELETE",
+  PATCH = "PATCH",
+}
+
+export type RequestOptions<T extends Record<string, unknown>> = {
+  path: string;
+  method?: RequestMethod;
+  customHeaders?: Record<string, string>;
+  unwrapResponse?: boolean;
+  body?: T;
+  query?: Record<string, string>;
+};

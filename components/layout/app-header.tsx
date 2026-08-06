@@ -1,4 +1,4 @@
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -7,6 +7,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 import { PATHS } from "@/lib/constants";
 
@@ -32,7 +33,7 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <div className="h-8 w-8 bg-foreground rounded-full"></div>
+      <ThemeToggle />
     </div>
   );
 }

@@ -1,0 +1,115 @@
+import { z } from "zod";
+
+import {
+  COUNTRY_NAME_MAX_LENGTH,
+  NAME_REGEX,
+  PASSWORD_LOWERCASE_REGEX,
+  PASSWORD_NO_SPACE_REGEX,
+  PASSWORD_NUMBER_REGEX,
+  PASSWORD_SPECIAL_CHAR_REGEX,
+  PASSWORD_UPPERCASE_REGEX,
+  PHONE_CODE_REGEX,
+} from "@/lib/constants";
+import { CommonSchemaOptions } from "@/lib/types";
+import { getSchemaFieldName } from "@/lib/utils";
+
+/**
+ * Validates a Name field
+ * Supports international letters, spaces, hyphens, and apostrophes.
+ */
+export const nameSchema = (options?: CommonSchemaOptions) => {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const base = z
+    .string()
+    .trim()
+    .min(1, `${fieldName} is required.`)
+    .max(
+      COUNTRY_NAME_MAX_LENGTH,
+      `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
+    )
+    .regex(NAME_REGEX, `${fieldName} contains invalid characters.`);
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
+
+/**
+ * Validates an ID field
+ */
+export const idSchema = (options?: CommonSchemaOptions) => {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const base = z.string().trim().min(1, `${fieldName} is required.`);
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
+
+export const phoneCodeSchema = (options?: CommonSchemaOptions) => {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const base = z
+    .string()
+    .trim()
+    .min(1, `${fieldName} is required.`)
+    .regex(PHONE_CODE_REGEX, `Invalid ${fieldName} format (e.g., +1, +91).`);
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
+
+export const emailSchema = z
+  .email("Please enter a valid email address")
+  .min(1, "Email is required");
+
+export function descriptionSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const baseSchema = z
+    .string()
+    .trim()
+    .max(1000, `${fieldName} cannot exceed 1000 characters`);
+
+  if (!options?.required) {
+    return baseSchema.optional();
+  }
+
+  return baseSchema;
+}
+
+export const passwordSchema = z
+  .string()
+  .min(1, "Password is required")
+  .min(8, "Password must be at least 8 characters long")
+  .regex(
+    PASSWORD_UPPERCASE_REGEX,
+    "Password must contain at least one uppercase letter",
+  )
+  .regex(
+    PASSWORD_LOWERCASE_REGEX,
+    "Password must contain at least one lowercase letter",
+  )
+  .regex(PASSWORD_NUMBER_REGEX, "Password must contain at least one number");
+
+export const strictPasswordSchema = passwordSchema
+  .min(10, "Password must be at least 10 characters long")
+  .regex(
+    PASSWORD_SPECIAL_CHAR_REGEX,
+    "Must contain at least one special character (@$!%*?&)",
+  )
+  .refine((val) => !PASSWORD_NO_SPACE_REGEX.test(val), {
+    message: "Password cannot contain spaces",
+  });

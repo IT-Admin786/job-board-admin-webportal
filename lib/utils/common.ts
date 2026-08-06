@@ -1,6 +1,116 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx } from "clsx";
+import type { ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { ZodError } from "zod";
+
+import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { PathLabelKey, PathTree } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
+}
+
+export function getPathTreeEntries(tree: PathTree) {
+  return Object.entries(tree) as [PathLabelKey, PathTree][];
+}
+
+export function isDev() {
+  return process.env.NODE_ENV === "development";
+}
+export const debugLog = {
+  info: (...args: unknown[]) => isDev() && console.log(...args),
+  warn: (...args: unknown[]) => isDev() && console.warn(...args),
+  error: (...args: unknown[]) => isDev() && console.error(...args),
+};
+
+export function getPathLabelHeaderKeyFromPath(path: string): PathLabelKey {
+  const entries = getPathTreeEntries(PATHS);
+  let key: PathLabelKey = "HOME";
+
+  entries.forEach(([pathKey, value]) => {
+    if (typeof value === "string") {
+      if (path.startsWith(value)) {
+        key = pathKey;
+      }
+    } else {
+      const entries = getPathTreeEntries(value);
+
+      entries.forEach(([, value]) => {
+        if (typeof value === "string" && path.startsWith(value)) {
+          key = pathKey;
+        }
+      });
+    }
+  });
+
+  return key;
+}
+
+export function getPathLabelKeyFromPath(path: string): PathLabelKey {
+  const entries = getPathTreeEntries(PATHS);
+  let key: PathLabelKey = "HOME";
+
+  entries.forEach(([pathKey, value]) => {
+    if (typeof value === "string") {
+      if (path.startsWith(value)) {
+        key = pathKey;
+      }
+    } else {
+      const entries = getPathTreeEntries(value);
+
+      entries.forEach(([subPathKey, value]) => {
+        if (typeof value === "string" && path.startsWith(value)) {
+          key = subPathKey;
+        }
+      });
+    }
+  });
+
+  return key;
+}
+
+export function getSchemaFieldName(fieldName?: string) {
+  return fieldName ?? "This Field";
+}
+
+export function handleApiError(e: unknown) {
+  let message = DEFAULT_API_ERROR_MESSAGE;
+
+  debugLog.error(e);
+  if (e instanceof ZodError) {
+    message = "Internal Server Error";
+  }
+
+  return {
+    success: false,
+    message: message,
+  };
+}
+
+export function getApiMessage(response: ApiResponse<unknown>): string {
+  if (Array.isArray(response.message)) {
+    return response.message?.[0] || DEFAULT_API_ERROR_MESSAGE;
+  }
+
+  return response.message;
+}
+
+export function getPaginationRange(
+  currentPage: number,
+  totalPages: number,
+  siblingCount = 5,
+): number[] {
+  const range: number[] = [];
+
+  for (
+    let page = currentPage - siblingCount;
+    page <= currentPage + siblingCount;
+    page++
+  ) {
+    if (page >= 1 && page <= totalPages) {
+      range.push(page);
+    }
+  }
+
+  return range;
 }
