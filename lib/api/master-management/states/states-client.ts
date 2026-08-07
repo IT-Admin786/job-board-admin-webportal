@@ -4,15 +4,15 @@ import { api } from "@/lib/utils/api/requests";
 
 export async function createState(
   payload: StateFormValues,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<StateFormValues>> {
   try {
-    return await api({
+    return await api<StateFormValues>({
       path: "/states",
       method: RequestMethod.POST,
       body: {
         name: payload.name,
         code: payload.code,
-        countryId: Number(payload.countryId),
+        countryId: payload.countryId,
       },
     });
   } catch {

@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { FormDropdownSelect } from "@/components/common/FormDropdownSelect";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
+import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
 
 import { createCity } from "@/lib/api/master-management/city";
@@ -69,7 +69,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
     enabled: isOpen,
   });
   return (
-    <Modal isOpen={isOpen} onClose={handleClose}>
+    <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
       <div className="w-full">
         <ModalHeader
           title="Add city"
@@ -87,6 +87,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
                 ...field,
                 autoComplete: "off",
                 placeholder: "Enter city name",
+                disabled: isSubmitting,
               }}
               required={true}
               orientation="horizontal"
@@ -104,6 +105,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
                 ...field,
                 autoComplete: "off",
                 placeholder: "Enter city code",
+                disabled: isSubmitting,
               }}
               required={true}
               orientation="horizontal"
@@ -115,7 +117,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
           name="stateId"
           control={control}
           render={({ field, fieldState }) => (
-            <FormDropdownSelect
+            <SelectWithLabel
               label="State"
               value={field.value}
               onChange={field.onChange}
@@ -130,22 +132,8 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
             />
           )}
         />
-        <div className="flex justify-end gap-3 mt-4 md:col-span-2">
-          <Button
-            type="button"
-            onClick={handleClose}
-            variant="outline"
-            disabled={isSubmitting}
-            className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-          >
-            Save as Draft
-          </Button>
-          <Button
-            type="submit"
-            variant="default"
-            disabled={isSubmitting}
-            className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-          >
+        <div className="flex justify-end">
+          <Button type="submit" variant="default" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
         </div>
