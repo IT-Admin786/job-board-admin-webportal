@@ -1,6 +1,5 @@
 import { getLanguages } from "@/lib/api/master-management/languages/languages";
-import { LanguageListHeader } from "./language-list-header";
-import { LanguageListTable } from "./language-list-table";
+import { LanguageList } from "./language-list";
 
 interface PageProps {
   searchParams: Promise<{
@@ -12,8 +11,7 @@ const page = async ({ searchParams }: PageProps) => {
   const response = await getLanguages({ search });
   return (
     <div className="p-4 border-t text-foreground bg-background">
-      <LanguageListHeader />
-      <LanguageListTable languagesData={response.data || []} />
+      <LanguageList languagesData={response.data || []} />
     </div>
   );
 };

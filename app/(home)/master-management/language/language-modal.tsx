@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 
 import { createLanguage } from "@/lib/api/master-management/languages";
 import {
-  LanguageDefaultValues,
+  languageDefaultValues,
   LanguageFormValues,
-  LanguageSchema,
+  languageSchema,
 } from "@/lib/schemas/master-management/language/language-schema";
 
 type LanguageModalProps = {
@@ -29,8 +29,8 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
     handleSubmit,
     formState: { isSubmitting },
   } = useForm<LanguageFormValues>({
-    resolver: zodResolver(LanguageSchema),
-    defaultValues: LanguageDefaultValues,
+    resolver: zodResolver(languageSchema),
+    defaultValues: languageDefaultValues,
   });
 
   const { mutateAsync: createLanguageMutation } = useMutation({
@@ -58,7 +58,11 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={handleClose}>
+      <Modal
+        isOpen={isOpen}
+        onClose={handleClose}
+        isDissmissable={!isSubmitting}
+      >
         <ModalHeader title="Language" subtitle="Manage supported languages" />
         <form
           className="flex flex-col gap-4 mt-6"
@@ -73,6 +77,7 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
                   ...field,
                   placeholder: "Enter Language Name",
                   autoComplete: "off",
+                  disabled: isSubmitting,
                 }}
                 label="Language Name"
                 required
@@ -85,17 +90,11 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
               type="button"
               onClick={handleClose}
               variant="outline"
-              disabled={isSubmitting}
-              className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
+              loading={isSubmitting}
             >
               Save as Draft
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              variant="default"
-              className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-            >
+            <Button type="submit" loading={isSubmitting}>
               {isSubmitting ? "Saving..." : "Save & Publish"}
             </Button>
           </div>

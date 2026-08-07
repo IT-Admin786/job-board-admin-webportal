@@ -1,5 +1,5 @@
 import {
-  LanguageDataSchema,
+  languageDataSchema,
   LanguagesData,
 } from "@/lib/schemas/master-management/language/language-schema";
 import { debugLog } from "@/lib/utils";
@@ -19,7 +19,7 @@ export async function getLanguages({
     });
     return {
       ...response,
-      data: response.data ? LanguageDataSchema.parse(response.data) : [],
+      data: response.data ? languageDataSchema.parse(response.data) : [],
     };
   } catch (error) {
     debugLog.error(error);

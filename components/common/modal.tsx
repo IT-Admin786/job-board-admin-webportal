@@ -10,9 +10,14 @@ export const Modal = ({
   children,
   trigger,
   isDissmissable,
+  ...props
 }: ModalProps) => {
   return (
-    <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open: boolean) => !open && onClose()}
+      {...props}
+    >
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
         isDissmissable={isDissmissable}

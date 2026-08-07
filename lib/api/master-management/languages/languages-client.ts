@@ -4,7 +4,7 @@ import { api } from "@/lib/utils/api/requests";
 
 export async function createLanguage(
   payload: LanguageFormValues,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<LanguageFormValues>> {
   try {
     return await api({
       path: "/languages",
