@@ -1,86 +1,78 @@
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 
+import { SelectOption, SelectWithLabelProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-export interface SelectOption {
-  id: string | number;
-  label: string;
-}
-
-export interface SelectWithLabelProps {
-  label: string;
-  value?: string | number;
-  onChange: (value: string) => void;
-  options: SelectOption[];
-  isLoading?: boolean;
-  isRequired?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
-  errorMessage?: string;
-  className?: string;
-}
 
 export const SelectWithLabel = ({
   label,
   value,
   onChange,
   options,
-  isLoading = false,
   isRequired = false,
+  isLoading = false,
   placeholder = "Select option",
   loadingText = "Loading...",
   emptyText = "No options found",
-  errorMessage,
+  error,
   className,
 }: SelectWithLabelProps) => {
+  const selectedOption =
+    value !== undefined && value !== ""
+      ? (options.find((option) => String(option.id) === String(value)) ?? null)
+      : null;
+
   return (
-    <div
+    <Field
       className={cn(
         "grid grid-cols-6 gap-2 items-center justify-center",
         className,
       )}
     >
-      <Label
+      <FieldLabel
         required={isRequired}
         className="col-span-2 whitespace-nowrap text-md font-semibold"
       >
         {label}
-      </Label>
+      </FieldLabel>
 
       <div className="flex flex-col w-full gap-1 col-span-4">
-        <Select
-          value={value !== undefined ? String(value) : ""}
-          onValueChange={onChange}
+        <Combobox
+          items={options}
+          value={selectedOption}
+          onValueChange={(option) => {
+            onChange(option ? String(option.id) : "");
+          }}
+          itemToStringLabel={(option) => option.label}
+          isItemEqualToValue={(a, b) => String(a.id) === String(b.id)}
           disabled={isLoading}
         >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder={isLoading ? loadingText : placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.length === 0 ? (
-              <p className="px-1.5 py-1 text-sm text-muted-foreground">
-                {emptyText}
-              </p>
-            ) : (
-              options.map((option) => (
-                <SelectItem key={option.id} value={String(option.id)}>
+          <ComboboxInput
+            placeholder={isLoading ? loadingText : placeholder}
+            disabled={isLoading}
+            className="w-full"
+          />
+          <ComboboxContent>
+            <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+            <ComboboxList className="custom-scrollbar max-h-72">
+              {(option: SelectOption) => (
+                <ComboboxItem key={option.id} value={option}>
                   {option.label}
-                </SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
 
-        {errorMessage && <p className="text-xs text-red-500">{errorMessage}</p>}
+        {error ? <FieldError>{error}</FieldError> : null}
       </div>
-    </div>
+    </Field>
   );
 };

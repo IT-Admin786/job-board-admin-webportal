@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/index";
 import { FieldError } from "./field";
 
 type InputProps = React.ComponentProps<"input"> & {

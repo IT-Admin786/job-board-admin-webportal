@@ -69,3 +69,22 @@ export interface CommonPaginationProps {
   pageSizeOptions?: number[];
   disabled?: boolean;
 }
+
+export interface SelectOption {
+  id: string | number;
+  label: string;
+}
+
+export interface SelectWithLabelProps {
+  label: string;
+  value?: string | number;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  isRequired?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+  error?: string;
+  className?: string;
+}

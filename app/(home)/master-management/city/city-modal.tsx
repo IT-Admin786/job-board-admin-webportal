@@ -128,7 +128,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
               isLoading={isLoadingStates}
               isRequired={true}
               placeholder="Select state"
-              errorMessage={fieldState.error?.message}
+              error={fieldState.error?.message}
             />
           )}
         />

@@ -39,12 +39,12 @@ export function StateList({ statesData }: StateListTableProps) {
   return (
     <div>
       <TableHeader
-        subtitle="Manage supported languages"
-        addLabel="Add Language"
+        subtitle="Manage States here"
+        addLabel="Add State"
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
       />
-      <CommonTable<State> table={table} />;
+      <CommonTable<State> table={table} />
       <StateModal isOpen={isOpen} onClose={handleClose} />
     </div>
   );

@@ -133,7 +133,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
               placeholder="Select country"
               loadingText="Loading countries..."
               emptyText="No countries found"
-              errorMessage={fieldState.error?.message}
+              error={fieldState.error?.message}
             />
           )}
         />
