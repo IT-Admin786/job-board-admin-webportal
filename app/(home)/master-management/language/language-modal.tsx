@@ -85,19 +85,9 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
               />
             )}
           />
-          <div className="flex justify-end gap-3 mt-4 md:col-span-2">
-            <Button
-              type="button"
-              onClick={handleClose}
-              variant="outline"
-              loading={isSubmitting}
-            >
-              Save as Draft
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {isSubmitting ? "Saving..." : "Save & Publish"}
-            </Button>
-          </div>
+          <Button type="submit" loading={isSubmitting}>
+            {isSubmitting ? "Saving..." : "Save & Publish"}
+          </Button>
         </form>
       </Modal>
     </>

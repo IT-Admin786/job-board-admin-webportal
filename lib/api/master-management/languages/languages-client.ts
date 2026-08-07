@@ -6,7 +6,7 @@ export async function createLanguage(
   payload: LanguageFormValues,
 ): Promise<ApiResponse<LanguageFormValues>> {
   try {
-    return await api({
+    return await api<LanguageFormValues>({
       path: "/languages",
       method: RequestMethod.POST,
       body: payload,

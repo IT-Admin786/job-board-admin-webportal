@@ -10,7 +10,7 @@ const page = async ({ searchParams }: PageProps) => {
   const { search } = await searchParams;
   const response = await getLanguages({ search });
   return (
-    <div className="p-4 border-t text-foreground bg-background">
+    <div className="border-t text-foreground bg-background">
       <LanguageList languagesData={response.data || []} />
     </div>
   );
