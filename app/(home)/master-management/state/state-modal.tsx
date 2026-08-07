@@ -19,7 +19,6 @@ import {
   StateFormValues,
   stateSchema,
 } from "@/lib/schemas/master-management/state";
-import { InputWithLabelVariant } from "@/lib/types/common";
 
 interface StateDetailsProps {
   isOpen: boolean;
@@ -93,7 +92,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
                 placeholder: "Enter state name",
               }}
               required={true}
-              variant={InputWithLabelVariant.ROW}
+              orientation="horizontal"
               error={fieldState.error?.message}
             />
           )}
@@ -110,7 +109,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
                 placeholder: "Enter state code",
               }}
               required={true}
-              variant={InputWithLabelVariant.ROW}
+              orientation="horizontal"
               error={fieldState.error?.message}
             />
           )}

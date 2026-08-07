@@ -1,6 +1,5 @@
 "use client";
 
-import { useDebounce } from "@/hooks/use-debounce";
 import { Search, X } from "lucide-react";
 import * as React from "react";
 
@@ -9,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
 import { cn } from "@/lib/utils";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface SearchBoxProps {
   placeholder?: string;

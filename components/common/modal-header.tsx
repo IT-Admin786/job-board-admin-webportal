@@ -5,13 +5,13 @@ import {
 } from "@/components/ui/dialog";
 
 type ModalHeaderProps = {
-  title: string;
-  subtitle?: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
 };
 export const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
   return (
     <DialogHeader>
-      <DialogTitle>{title}</DialogTitle>
+      <DialogTitle className="max-w-9/10">{title}</DialogTitle>
       {subtitle && <DialogDescription>{subtitle}</DialogDescription>}
     </DialogHeader>
   );

@@ -1,11 +1,11 @@
 "use client";
 
-import { useTable } from "@/hooks/use-table";
 import { ColumnDef } from "@tanstack/react-table";
 
 import { CommonTable } from "@/components/common";
 
 import { CountriesData, Country } from "@/lib/schemas";
+import { useTable } from "@/hooks/use-table";
 
 const columns: ColumnDef<Country>[] = [
   {
@@ -37,9 +37,5 @@ type CountryListTableProps = {
 export function CountryListTable({ countriesData }: CountryListTableProps) {
   const table = useTable<Country>(countriesData, columns);
 
-  return (
-    <div className="overflow-hidden rounded-md border">
-      <CommonTable<Country> table={table} />
-    </div>
-  );
+  return <CommonTable<Country> table={table} />;
 }

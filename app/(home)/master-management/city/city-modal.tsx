@@ -1,6 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { FormDropdownSelect } from "@/components/common/FormDropdownSelect";
 import InputWithLabel from "@/components/common/input-with-label";
@@ -8,14 +10,13 @@ import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
 
+import { createCity } from "@/lib/api/master-management/city";
 import { getStates } from "@/lib/api/master-management/states/states";
 import {
   cityDefaultValues,
   CityFormValues,
   citySchema,
 } from "@/lib/schemas/master-management/city/city-schema";
-import { InputWithLabelVariant } from "@/lib/types/common";
-import { debugLog } from "@/lib/utils/common";
 
 interface CityDetailsProps {
   isOpen: boolean;
@@ -23,6 +24,8 @@ interface CityDetailsProps {
 }
 
 const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
+  const router = useRouter();
+
   const {
     handleSubmit,
     reset,
@@ -34,9 +37,25 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
+
+  const { mutateAsync: createCityMutation } = useMutation({
+    mutationFn: createCity,
+  });
+
   const onSubmit = async (data: CityFormValues) => {
-    debugLog.info("City form data", data);
+    const response = await createCityMutation(data);
+
+    if (!response.success) {
+      toast.error(response.message || "Failed to create city");
+      return;
+    }
+
+    reset();
+    handleClose();
+    router.refresh();
+    toast.success(response.message || "City saved successfully");
   };
+
   const handleClose = () => {
     reset();
     onClose();
@@ -70,7 +89,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
                 placeholder: "Enter city name",
               }}
               required={true}
-              variant={InputWithLabelVariant.ROW}
+              orientation="horizontal"
               error={fieldState.error?.message}
             />
           )}
@@ -87,7 +106,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
                 placeholder: "Enter city code",
               }}
               required={true}
-              variant={InputWithLabelVariant.ROW}
+              orientation="horizontal"
               error={fieldState.error?.message}
             />
           )}

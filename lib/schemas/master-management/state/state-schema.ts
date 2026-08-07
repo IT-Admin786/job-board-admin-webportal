@@ -1,17 +1,14 @@
 import { z } from "zod";
 
-import type { SchemaOptions } from "@/lib/schemas/common";
 import { STATE_CODE_MAX_LENGTH, STATE_CODE_REGEX } from "@/lib/constants";
 import { idSchema, nameSchema } from "@/lib/schemas/common";
 
-const stateCodeSchema = (options?: SchemaOptions) => {
-  const isRequired = options?.required ?? true;
-
+const stateCodeSchema = () => {
   const base = z
     .string()
     .trim()
     .toUpperCase()
-    .min(1, options?.customMessage || "State Code is required.")
+    .min(1, "State Code is required.")
     .max(
       STATE_CODE_MAX_LENGTH,
       `State Code cannot exceed ${STATE_CODE_MAX_LENGTH} characters.`,
@@ -21,17 +18,13 @@ const stateCodeSchema = (options?: SchemaOptions) => {
       "State Code can only contain letters, numbers, hyphens, and underscores.",
     );
 
-  if (!isRequired) {
-    return base.optional();
-  }
-
   return base;
 };
 
 export const stateSchema = z.object({
-  name: nameSchema({ customMessage: "State Name is required." }),
+  name: nameSchema({ name: "State Name" }),
   code: stateCodeSchema(),
-  countryId: idSchema({ customMessage: "Country ID is required." }),
+  countryId: idSchema({ name: "Country" }),
 });
 
 export type StateFormValues = z.infer<typeof stateSchema>;

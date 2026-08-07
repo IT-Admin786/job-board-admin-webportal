@@ -3,9 +3,9 @@ import z from "zod";
 import { idSchema, nameSchema } from "@/lib/schemas/common";
 
 export const citySchema = z.object({
-  name: nameSchema({ customMessage: "City Name is required." }),
+  name: nameSchema({ name: "City Name" }),
   code: z.string().trim().min(1, "City Code is required."),
-  stateId: idSchema({ customMessage: "State is required." }),
+  stateId: idSchema({ name: "State" }),
 });
 
 export const cityDataSchema = z.array(

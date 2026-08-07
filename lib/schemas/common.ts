@@ -10,28 +10,26 @@ import {
   PASSWORD_UPPERCASE_REGEX,
   PHONE_CODE_REGEX,
 } from "@/lib/constants";
-
-export interface SchemaOptions {
-  required?: boolean;
-  customMessage?: string;
-}
+import { CommonSchemaOptions } from "@/lib/types";
+import { getSchemaFieldName } from "@/lib/utils";
 
 /**
  * Validates a Name field
  * Supports international letters, spaces, hyphens, and apostrophes.
  */
-export const nameSchema = (options?: SchemaOptions) => {
+export const nameSchema = (options?: CommonSchemaOptions) => {
   const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
 
   const base = z
     .string()
     .trim()
-    .min(1, options?.customMessage || "Name is required.")
+    .min(1, `${fieldName} is required.`)
     .max(
       COUNTRY_NAME_MAX_LENGTH,
-      `Name cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
+      `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
-    .regex(NAME_REGEX, "Name contains invalid characters.");
+    .regex(NAME_REGEX, `${fieldName} contains invalid characters.`);
 
   if (!isRequired) {
     return base.optional();
@@ -43,13 +41,11 @@ export const nameSchema = (options?: SchemaOptions) => {
 /**
  * Validates an ID field
  */
-export const idSchema = (options?: SchemaOptions) => {
+export const idSchema = (options?: CommonSchemaOptions) => {
   const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
 
-  const base = z
-    .string()
-    .trim()
-    .min(1, options?.customMessage || "ID is required.");
+  const base = z.string().trim().min(1, `${fieldName} is required.`);
 
   if (!isRequired) {
     return base.optional();
@@ -58,14 +54,15 @@ export const idSchema = (options?: SchemaOptions) => {
   return base;
 };
 
-export const phoneCodeSchema = (options?: SchemaOptions) => {
+export const phoneCodeSchema = (options?: CommonSchemaOptions) => {
   const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
 
   const base = z
     .string()
     .trim()
-    .min(1, options?.customMessage || "Phone Code is required.")
-    .regex(PHONE_CODE_REGEX, "Invalid phone code format (e.g., +1, +91).");
+    .min(1, `${fieldName} is required.`)
+    .regex(PHONE_CODE_REGEX, `Invalid ${fieldName} format (e.g., +1, +91).`);
 
   if (!isRequired) {
     return base.optional();
@@ -75,9 +72,23 @@ export const phoneCodeSchema = (options?: SchemaOptions) => {
 };
 
 export const emailSchema = z
-  .string()
-  .min(1, "Email is required")
-  .email("Please enter a valid email address");
+  .email("Please enter a valid email address")
+  .min(1, "Email is required");
+
+export function descriptionSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const baseSchema = z
+    .string()
+    .trim()
+    .max(1000, `${fieldName} cannot exceed 1000 characters`);
+
+  if (!options?.required) {
+    return baseSchema.optional();
+  }
+
+  return baseSchema;
+}
 
 export const passwordSchema = z
   .string()
