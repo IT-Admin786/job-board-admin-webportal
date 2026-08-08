@@ -122,18 +122,20 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
           render={({ field, fieldState }) => (
             <SelectWithLabel
               label="Country"
-              isRequired
-              value={field.value}
-              onChange={field.onChange}
-              options={countries.map((c) => ({
-                id: c.countryId,
-                label: c.name ?? "",
-              }))}
-              isLoading={isLoadingCountries}
-              placeholder="Select country"
-              loadingText="Loading countries..."
-              emptyText="No countries found"
+              required
               error={fieldState.error?.message}
+              comboboxProps={{
+                value: field.value,
+                onChange: field.onChange,
+                options: countries.map((c) => ({
+                  value: c.countryId,
+                  label: c.name ?? "",
+                })),
+                isLoading: isLoadingCountries,
+                placeholder: "Select country",
+                loadingText: "Loading countries...",
+                emptyText: "No countries found",
+              }}
             />
           )}
         />

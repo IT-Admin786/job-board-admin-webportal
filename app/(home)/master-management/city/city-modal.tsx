@@ -119,16 +119,18 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
           render={({ field, fieldState }) => (
             <SelectWithLabel
               label="State"
-              value={field.value}
-              onChange={field.onChange}
-              options={statesData.map((c) => ({
-                id: c.stateId,
-                label: c.name ?? "",
-              }))}
-              isLoading={isLoadingStates}
-              isRequired={true}
-              placeholder="Select state"
+              required={true}
               error={fieldState.error?.message}
+              comboboxProps={{
+                value: field.value,
+                onChange: field.onChange,
+                options: statesData.map((c) => ({
+                  value: c.stateId,
+                  label: c.name ?? "",
+                })),
+                isLoading: isLoadingStates,
+                placeholder: "Select state",
+              }}
             />
           )}
         />

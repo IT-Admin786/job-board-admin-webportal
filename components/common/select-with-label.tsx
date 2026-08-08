@@ -13,31 +13,36 @@ import { cn } from "@/lib/utils";
 
 export const SelectWithLabel = ({
   label,
-  value,
-  onChange,
-  options,
-  isRequired = false,
-  isLoading = false,
-  placeholder = "Select option",
-  loadingText = "Loading...",
-  emptyText = "No options found",
+  comboboxProps,
+  containerClassName,
+  required = false,
   error,
-  className,
 }: SelectWithLabelProps) => {
+  const {
+    value,
+    onChange,
+    options,
+    isLoading = false,
+    placeholder = "Select option",
+    loadingText = "Loading...",
+    emptyText = "No options found",
+  } = comboboxProps;
+
   const selectedOption =
     value !== undefined && value !== ""
-      ? (options.find((option) => String(option.id) === String(value)) ?? null)
+      ? (options.find((option) => String(option.value) === String(value)) ??
+        null)
       : null;
 
   return (
     <Field
       className={cn(
         "grid grid-cols-6 gap-2 items-center justify-center",
-        className,
+        containerClassName,
       )}
     >
       <FieldLabel
-        required={isRequired}
+        required={required}
         className="col-span-2 whitespace-nowrap text-md font-semibold"
       >
         {label}
@@ -46,12 +51,13 @@ export const SelectWithLabel = ({
       <div className="flex flex-col w-full gap-1 col-span-4">
         <Combobox
           items={options}
+          modal={true}
           value={selectedOption}
           onValueChange={(option) => {
-            onChange(option ? String(option.id) : "");
+            onChange(option ? String(option.value) : "");
           }}
           itemToStringLabel={(option) => option.label}
-          isItemEqualToValue={(a, b) => String(a.id) === String(b.id)}
+          isItemEqualToValue={(a, b) => String(a.value) === String(b.value)}
           disabled={isLoading}
         >
           <ComboboxInput
@@ -63,7 +69,7 @@ export const SelectWithLabel = ({
             <ComboboxEmpty>{emptyText}</ComboboxEmpty>
             <ComboboxList className="custom-scrollbar max-h-72">
               {(option: SelectOption) => (
-                <ComboboxItem key={option.id} value={option}>
+                <ComboboxItem key={option.value} value={option}>
                   {option.label}
                 </ComboboxItem>
               )}

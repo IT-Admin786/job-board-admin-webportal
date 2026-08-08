@@ -60,7 +60,9 @@ function DialogContent({
 }) {
   const shouldIgnoreOutside = (target: EventTarget | null) =>
     Boolean(
-      (target as HTMLElement | null)?.closest("[data-slot='combobox-content']"),
+      (target as HTMLElement | null)?.closest(
+        "[data-radix-popper-content-wrapper]",
+      ),
     );
 
   const preventOutside = (event: Event) => {

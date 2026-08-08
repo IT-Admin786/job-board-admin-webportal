@@ -71,20 +71,25 @@ export interface CommonPaginationProps {
 }
 
 export interface SelectOption {
-  id: string | number;
+  value: string | number;
   label: string;
 }
 
-export interface SelectWithLabelProps {
-  label: string;
+export interface ComboboxProps {
   value?: string | number;
   onChange: (value: string) => void;
   options: SelectOption[];
   isLoading?: boolean;
-  isRequired?: boolean;
   placeholder?: string;
   loadingText?: string;
   emptyText?: string;
+}
+
+export interface SelectWithLabelProps {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: ComboboxProps;
+  containerClassName?: string;
+  required?: boolean;
   error?: string;
-  className?: string;
 }
