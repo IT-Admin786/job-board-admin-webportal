@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
+import { ModalFooter } from "@/components/common/modal-footer";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
@@ -119,6 +120,7 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
               label="State"
               required={true}
               error={fieldState.error?.message}
+              orientation="horizontal"
               comboboxProps={{
                 value: field.value,
                 onChange: field.onChange,
@@ -132,11 +134,11 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
             />
           )}
         />
-        <div className="flex justify-end">
+        <ModalFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
-        </div>
+        </ModalFooter>
       </form>
     </Modal>
   );

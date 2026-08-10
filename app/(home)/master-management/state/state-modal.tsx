@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
+import { ModalFooter } from "@/components/common/modal-footer";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
@@ -123,6 +124,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             <SelectWithLabel
               label="Country"
               required
+              orientation="horizontal"
               error={fieldState.error?.message}
               comboboxProps={{
                 value: field.value,
@@ -135,15 +137,16 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
                 placeholder: "Select country",
                 loadingText: "Loading countries...",
                 emptyText: "No countries found",
+                multiple: true,
               }}
             />
           )}
         />
-        <div className="flex justify-end">
-          <Button type="submit" loading={isSubmitting}>
+        <ModalFooter>
+          <Button type="submit" variant="default" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
-        </div>
+        </ModalFooter>
       </form>
     </Modal>
   );

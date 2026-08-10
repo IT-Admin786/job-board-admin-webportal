@@ -76,9 +76,10 @@ export interface SelectOption {
 }
 
 export interface ComboboxProps {
-  value?: string | number;
-  onChange: (value: string) => void;
+  value?: string | number | Array<string | number>;
+  onChange: (value: string | string[]) => void;
   options: SelectOption[];
+  multiple?: boolean;
   isLoading?: boolean;
   placeholder?: string;
   loadingText?: string;
@@ -89,6 +90,7 @@ export interface SelectWithLabelProps {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: ComboboxProps;
+  orientation?: "horizontal" | "vertical";
   containerClassName?: string;
   required?: boolean;
   error?: string;
