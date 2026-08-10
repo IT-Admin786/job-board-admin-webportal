@@ -3,6 +3,9 @@ import { LucideIcon } from "lucide-react";
 import { Route } from "next";
 import { AccordionTriggerProps } from "radix-ui/accordion";
 import { SwitchProps as RadixSwitchProps } from "radix-ui/switch";
+import { DayPickerProps } from "react-day-picker";
+
+import { Button } from "@/components/ui/button";
 
 import { FIELD_VARIANTS, PATH_ICONS, PATH_LABELS } from "@/lib/constants";
 
@@ -69,3 +72,7 @@ export interface CommonPaginationProps {
   pageSizeOptions?: number[];
   disabled?: boolean;
 }
+
+export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
+  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+};

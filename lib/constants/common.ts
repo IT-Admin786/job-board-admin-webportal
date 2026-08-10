@@ -12,6 +12,9 @@ export const PATH_LABELS = {
   AUTH: "Auth",
   SIGN_IN: "Sign In",
   ROLE: "Role",
+  CONTACT_UPDATE: "Contact Edit",
+  CONTACT_CREATE: "Contact Create",
+  CONTACT_LIST: "Contact",
 } as const;
 
 export const PATHS = {
@@ -25,6 +28,9 @@ export const PATHS = {
   },
   AUTH: {
     ROLE: "/auth/role",
+    CONTACT_CREATE: "/auth/contact/create",
+    CONTACT_UPDATE: "/auth/contact/:id/update",
+    CONTACT_LIST: "/auth/contact",
   },
 } satisfies PathTree;
 
@@ -32,10 +38,14 @@ export const PATH_ICONS = {
   AUTH: LockKeyhole,
 } satisfies PathIcon;
 
-export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = ["STAFF_AUTH"];
+export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
+  "STAFF_AUTH",
+  "CONTACT_UPDATE",
+  "CONTACT_CREATE",
+];
 
 export const FIELD_VARIANTS = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive col-span-12 md:col-span-6 lg:col-span-4",
   {
     variants: {
       orientation: {
@@ -51,6 +61,16 @@ export const FIELD_VARIANTS = cva(
     },
   },
 );
+
+export enum DateFormat {
+  DATE = "dd/MM/yyyy",
+  DATE_TIME = "dd/MM/yyyy hh:mm a",
+  TIME = "hh:mm a",
+  DATE_IN_Y_M_D = "yyyy-MM-dd",
+  ISO_DATE = "yyyy-MM-ddTHH:mm:ss.SSSZ",
+  MONTH_YEAR = "MMM yyyy",
+  LONG_DATE = "dd MMMM yyyy",
+}
 
 export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong";
 

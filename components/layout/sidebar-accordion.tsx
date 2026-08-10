@@ -20,6 +20,7 @@ type SidebarAccordionProps = {
   icon: LucideIcon;
   links: SidebarItemLink[];
   isSingle: boolean;
+  isSelected?: boolean;
 };
 
 export function SidebarAccordion({
@@ -28,6 +29,7 @@ export function SidebarAccordion({
   links,
   label,
   isSingle,
+  isSelected,
 }: SidebarAccordionProps) {
   const Icon = icon;
   const router = useRouter();
@@ -37,6 +39,7 @@ export function SidebarAccordion({
       <AccordionTrigger
         className={cn(
           "hover:bg-muted p-2 hover:no-underline flex items-center gap-2",
+          isSelected && "bg-secondary text-secondary-foreground",
           isSingle && "justify-start cursor-pointer",
           isSingleAndSelected &&
             "bg-primary text-primary-foreground hover:bg-primary",

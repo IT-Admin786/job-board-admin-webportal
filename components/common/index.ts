@@ -1,4 +1,5 @@
 export * from "./action-menu";
+export * from "./avatar-image-input";
 export * from "./common-pagination";
 export * from "./common-table";
 export * from "./confirm-modal";

@@ -16,7 +16,8 @@ Follow these guidelines when generating or modifying code for this project.
 10. Store feature-specific constants in `<feature>/<name>.ts` file inside the respective directory.
 11. Static assets are stored in `public`.
 12. Global styles and SCSS modules are stored in `styles`.
-13. Make sure to include index files in the leaf directories for `components`, `hooks` and `lib` .
+13. Make sure to include index files on the first level of the `components`, `hooks`, `schemas`, `lib` directories for e.g. `@/lib/first-level/index.ts`.
+14. Make sure to use the sidebar structure for the sub folder structures.
 
 ## Naming Conventions
 
