@@ -58,15 +58,12 @@ function DialogContent({
   showCloseButton?: boolean;
   isDissmissable?: boolean;
 }) {
-  const shouldIgnoreOutside = (target: EventTarget | null) =>
-    Boolean(
-      (target as HTMLElement | null)?.closest(
-        "[data-radix-popper-content-wrapper]",
-      ),
+  const preventOutside = (event: Event) => {
+    const isIgnoredTarget = (event.target as HTMLElement | null)?.closest(
+      "[data-radix-popper-content-wrapper]",
     );
 
-  const preventOutside = (event: Event) => {
-    if (!isDissmissable || shouldIgnoreOutside(event.target as Node)) {
+    if (!isDissmissable || isIgnoredTarget) {
       event.preventDefault();
     }
   };
