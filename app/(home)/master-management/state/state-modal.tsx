@@ -137,7 +137,6 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
                 placeholder: "Select country",
                 loadingText: "Loading countries...",
                 emptyText: "No countries found",
-                multiple: true,
               }}
             />
           )}
