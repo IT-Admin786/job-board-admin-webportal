@@ -49,8 +49,6 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
       toast.error(response.message || "Failed to create city");
       return;
     }
-
-    reset();
     handleClose();
     router.refresh();
     toast.success(response.message || "City saved successfully");
