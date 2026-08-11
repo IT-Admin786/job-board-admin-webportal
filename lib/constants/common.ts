@@ -11,6 +11,8 @@ export const PATH_LABELS = {
   STAFF_AUTH: "Staff Auth",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
+  SYSTEM_CONFIG: "System Config",
+  LANGUAGE: "Language",
   ROLE: "Role",
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
@@ -22,6 +24,7 @@ export const PATHS = {
   MASTER_MANAGEMENT: {
     COUNTRY: "/master-management/country",
     STATE: "/master-management/state",
+    LANGUAGE: "/master-management/language",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
