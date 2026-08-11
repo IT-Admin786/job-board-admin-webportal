@@ -1,5 +1,4 @@
-import { StateListHeader } from "@/app/(home)/master-management/state/state-list-header";
-import { StateListTable } from "@/app/(home)/master-management/state/state-list-table";
+import { StateList } from "@/app/(home)/master-management/state/state-list";
 
 import { getStates } from "@/lib/api/master-management/states";
 
@@ -15,8 +14,7 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <>
-      <StateListHeader />
-      <StateListTable statesData={response.data || []} />
+      <StateList statesData={response.data || []} />
     </>
   );
 }

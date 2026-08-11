@@ -8,6 +8,7 @@ export const PATH_LABELS = {
   HOME: "Home",
   COUNTRY: "Country",
   STATE: "State",
+  CITY: "City",
   STAFF_AUTH: "Staff Auth",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
@@ -21,6 +22,7 @@ export const PATHS = {
   MASTER_MANAGEMENT: {
     COUNTRY: "/master-management/country",
     STATE: "/master-management/state",
+    CITY: "/master-management/city",
     LANGUAGE: "/master-management/language",
   },
   STAFF_AUTH: {
