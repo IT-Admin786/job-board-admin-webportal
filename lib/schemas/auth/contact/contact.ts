@@ -10,12 +10,7 @@ import {
   phoneCodeSchema,
   urlSchema,
 } from "@/lib/schemas/common";
-
-export const GENDER_OPTIONS = [
-  { value: "MALE", label: "Male" },
-  { value: "FEMALE", label: "Female" },
-  { value: "PREFER_NOT_TO_SAY", label: "Prefer not to say" },
-] as const;
+import { Gender } from "@/lib/types";
 
 const optionalEmailSchema = z.literal("").or(emailSchema).optional();
 const optionalPhoneCodeSchema = (name: string) =>
@@ -42,13 +37,14 @@ export const contactSchema = z.object({
   alternateMobile: optionalMobileNumberSchema("Alternate Mobile Number"),
   workMobileCountryCode: optionalPhoneCodeSchema("Work Mobile Country Code"),
   workMobile: optionalMobileNumberSchema("Work Mobile Number"),
-  gender: z.enum(["MALE", "FEMALE", "PREFER_NOT_TO_SAY"]).optional(),
-  dob: z.string().optional(),
+  gender: z.enum(Gender).optional().nullable(),
+  dob: z.string().optional().nullable(),
   creditsBeyondDegree: z.coerce
     .number({ message: "Credits Beyond Degree must be a number" })
-    .optional(),
+    .optional()
+    .nullable(),
   roleId: idSchema({ name: "Role" }),
-  status: z.boolean().optional(),
+  status: z.boolean().optional().nullable(),
   password: passwordSchema.optional(),
 });
 
@@ -80,7 +76,7 @@ export const contactDefaultValues: Contact = {
 export const createContactSchema = contactSchema
   .extend({
     password: passwordSchema,
-    deactivated: z.boolean().optional(),
+    deactivated: z.boolean().optional().nullable(),
   })
   .omit({ status: true });
 
@@ -150,7 +146,7 @@ export const contactApiSchema = contactSchema
       .transform((value) => value ?? ""),
     workMobileVerifiedAt: z.coerce.date().nullable().optional(),
     gender: z
-      .enum(["MALE", "FEMALE", "PREFER_NOT_TO_SAY"])
+      .enum(Gender)
       .nullable()
       .optional()
       .transform((value) => value ?? undefined),

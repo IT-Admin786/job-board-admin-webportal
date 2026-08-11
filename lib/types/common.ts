@@ -13,6 +13,12 @@ export interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
 }
 
+export enum StatusEnum {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  ALL = "all",
+}
+
 export type SwitchProps = RadixSwitchProps;
 
 export interface InputFieldProps extends VariantProps<typeof FIELD_VARIANTS> {
@@ -76,3 +82,14 @@ export interface CommonPaginationProps {
 export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 };
+
+export type GenderOptions = {
+  value: Gender;
+  label: string;
+};
+
+export enum Gender {
+  MALE = "MALE",
+  FEMALE = "FEMALE",
+  PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
+}

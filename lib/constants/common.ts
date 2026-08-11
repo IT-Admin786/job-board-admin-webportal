@@ -1,7 +1,12 @@
 import { cva } from "class-variance-authority";
 import { LockKeyhole } from "lucide-react";
 
-import { PathIcon, PathLabelKey, PathTree } from "@/lib/types/common";
+import {
+  PathIcon,
+  PathLabelKey,
+  PathTree,
+  StatusEnum,
+} from "@/lib/types/common";
 
 export const PATH_LABELS = {
   MASTER_MANAGEMENT: "Master Management",
@@ -80,3 +85,9 @@ export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong";
 export const DEFAULT_PAGE_LIMIT = 10;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
+
+export const STATUS_OPTIONS: { value: StatusEnum; label: string }[] = [
+  { value: StatusEnum.ACTIVE, label: "Active" },
+  { value: StatusEnum.INACTIVE, label: "Inactive" },
+  { value: StatusEnum.ALL, label: "All" },
+];

@@ -48,7 +48,7 @@ export function DatePicker({
             className="flex-col gap-4 font-normal"
             loading={isLoading}
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between w-full">
               {selected ? (
                 safeDateFormat(selected, DateFormat.DATE)
               ) : (

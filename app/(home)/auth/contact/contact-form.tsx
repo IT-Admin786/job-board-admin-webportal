@@ -33,14 +33,15 @@ import { Switch } from "@/components/ui/switch";
 import { createContact, updateContact } from "@/lib/api/auth/contacts";
 import { getRoles } from "@/lib/api/auth/roles";
 import { DateFormat, DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { GENDER_OPTIONS } from "@/lib/constants/contact";
 import {
   ApiContact,
   Contact,
   contactDefaultValues,
   contactSchema,
   createContactSchema,
-  GENDER_OPTIONS,
 } from "@/lib/schemas/auth/contact";
+import { Gender } from "@/lib/types";
 import { getApiMessage, safeDateFormat } from "@/lib/utils";
 
 interface ContactFormProps {
@@ -139,7 +140,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
                     <Switch
                       className="w-auto"
                       disabled={isSubmitting}
-                      checked={field.value}
+                      checked={field.value ?? undefined}
                       onCheckedChange={field.onChange}
                     />
                   )}
@@ -240,7 +241,9 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
                     <div className="w-full space-y-1">
                       <Select
                         value={field.value ?? ""}
-                        onValueChange={field.onChange}
+                        onValueChange={(gender) => {
+                          field.onChange(gender as Gender);
+                        }}
                         disabled={isSubmitting}
                       >
                         <SelectTrigger className="w-full">

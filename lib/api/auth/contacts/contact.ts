@@ -12,6 +12,7 @@ type GetContactsParams = {
   search?: string;
   page?: string;
   limit?: string;
+  status?: string;
 };
 
 export async function getContacts(

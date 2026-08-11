@@ -106,8 +106,8 @@ export function getApiMessage(response: ApiResponse<unknown>): string {
 export function safeDateFormat(
   date: Date | string | number | null | undefined,
   dateFormat: DateFormat = DateFormat.DATE,
-  fallback = "-",
-): string {
+  fallback: string | null = "-",
+): string | null {
   if (date === null || date === undefined || date === "") {
     return fallback;
   }

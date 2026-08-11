@@ -14,11 +14,19 @@ import {
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
+import { Field, FieldLabel } from "@/components/ui/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 import { deleteContact } from "@/lib/api/auth/contacts";
-import { PATHS } from "@/lib/constants";
+import { PATHS, STATUS_OPTIONS } from "@/lib/constants";
 import { ApiContact } from "@/lib/schemas/auth/contact";
-import { ActionOption } from "@/lib/types";
+import { ActionOption, StatusEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { getContactUpdateLink } from "@/lib/utils/auth/contact";
 import { useQueryParams } from "@/hooks/use-search-params";
@@ -82,8 +90,28 @@ export function ContactList({ response }: ContactListProps) {
         addLabel="Create Contact"
         onAdd={() => router.push(PATHS.AUTH.CONTACT_CREATE)}
         onSearch={(query) => setParams({ search: query })}
-      />
+      >
+        <Field orientation="horizontal" className="w-auto">
+          <FieldLabel>Status</FieldLabel>
 
+          <Select
+            defaultValue={StatusEnum.ACTIVE}
+            value={searchParams.get("status") ?? undefined}
+            onValueChange={(value) => setParams({ status: value })}
+          >
+            <SelectTrigger className="max-w-fit">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </TableHeader>
       <CommonTable<ApiContact> table={table} errorMessage={errorMessage} />
 
       <CommonPagination total={total} page={page} limit={limit} />

@@ -8,11 +8,24 @@ export async function createContact(
   contact: Contact,
 ): Promise<ApiResponse<Contact>> {
   try {
-    const { avatar: _avatar, status: _deactivated, ...payload } = contact;
-    const response = await api<Partial<Omit<Contact, "avatar">>>({
+    const {
+      avatar: _avatar,
+      status: deactivated,
+      password,
+      ...payload
+    } = contact;
+
+    if (!password) {
+      return {
+        success: false,
+        message: "Password is required",
+      };
+    }
+
+    const response = await api<CreateContact>({
       path: "/contacts",
       method: RequestMethod.POST,
-      body: payload,
+      body: { ...payload, deactivated, password },
     });
     return response;
   } catch (e) {
@@ -46,7 +59,7 @@ export async function deleteContact(
   contact: ApiContact,
 ): Promise<ApiResponse<ApiContact>> {
   try {
-    const response = await api<Contact>({
+    const response = await api({
       path: `/contacts/${contact.contactId}`,
       method: RequestMethod.DELETE,
     });

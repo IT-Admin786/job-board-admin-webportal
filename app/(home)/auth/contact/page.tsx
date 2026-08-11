@@ -7,12 +7,13 @@ interface PageProps {
     search?: string;
     page?: string;
     limit?: string;
+    status?: string;
   }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { page, limit, search } = await searchParams;
-  const response = await getContacts({ page, limit, search });
+  const { page, limit, search, status } = await searchParams;
+  const response = await getContacts({ page, limit, search, status });
 
   return <ContactList response={response} />;
 }
