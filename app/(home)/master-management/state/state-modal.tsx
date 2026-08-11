@@ -8,10 +8,10 @@ import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
-import { ModalFooter } from "@/components/common/modal-footer";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 
 import { getCountries } from "@/lib/api/master-management/countries/countries";
 import { createState } from "@/lib/api/master-management/states";
@@ -74,12 +74,10 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
-      <div className="w-full">
-        <ModalHeader
-          title="Add State"
-          subtitle="Create new state here. Click save when you're done."
-        />
-      </div>
+      <ModalHeader
+        title="Add State"
+        subtitle="Create new state here. Click save when you're done."
+      />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Controller
           name="name"
@@ -141,11 +139,11 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
             />
           )}
         />
-        <ModalFooter>
+        <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
-        </ModalFooter>
+        </DialogFooter>
       </form>
     </Modal>
   );

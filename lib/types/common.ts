@@ -76,21 +76,40 @@ export interface SelectOption {
 }
 
 export interface ComboboxProps {
-  value?: string | number | Array<string | number>;
-  onChange: (value: string | string[]) => void;
+  value?: string | number;
+  onChange: (value: string) => void;
   options: SelectOption[];
-  multiple?: boolean;
   isLoading?: boolean;
   placeholder?: string;
   loadingText?: string;
   emptyText?: string;
 }
 
-export interface SelectWithLabelProps {
+export interface MultiSelectComboboxProps {
+  value?: Array<string | number>;
+  onChange: (value: string[]) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+}
+
+export interface SelectWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: ComboboxProps;
-  orientation?: "horizontal" | "vertical";
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}
+
+export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: MultiSelectComboboxProps;
   containerClassName?: string;
   required?: boolean;
   error?: string;

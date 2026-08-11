@@ -6,10 +6,10 @@ import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
-import { ModalFooter } from "@/components/common/modal-footer";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 
 import { createCity } from "@/lib/api/master-management/city";
 import { getStates } from "@/lib/api/master-management/states/states";
@@ -69,12 +69,10 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
   });
   return (
     <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
-      <div className="w-full">
-        <ModalHeader
-          title="Add city"
-          subtitle="Create new city here. Click save when you're done."
-        />
-      </div>
+      <ModalHeader
+        title="Add city"
+        subtitle="Create new city here. Click save when you're done."
+      />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Controller
           name="name"
@@ -134,11 +132,11 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
             />
           )}
         />
-        <ModalFooter>
+        <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
-        </ModalFooter>
+        </DialogFooter>
       </form>
     </Modal>
   );

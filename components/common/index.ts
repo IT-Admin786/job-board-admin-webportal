@@ -5,5 +5,7 @@ export * from "./confirm-modal";
 export * from "./input-with-label";
 export * from "./modal-header";
 export * from "./modal";
+export * from "./multi-select";
+export * from "./select-with-label";
 export * from "./theme-toggle";
 export * from "./table-header";
