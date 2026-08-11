@@ -93,3 +93,48 @@ export enum Gender {
   FEMALE = "FEMALE",
   PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
 }
+
+export interface SelectOption {
+  value: string | number;
+  label: string;
+}
+
+export interface ComboboxProps {
+  value?: string | number;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+}
+
+export interface MultiSelectComboboxProps {
+  value?: Array<string | number>;
+  onChange: (value: string[]) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+}
+
+export interface SelectWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: ComboboxProps;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}
+
+export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: MultiSelectComboboxProps;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}

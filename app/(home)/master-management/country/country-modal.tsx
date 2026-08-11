@@ -49,8 +49,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
       toast.error(response.message || "Failed to create country");
       return;
     }
-
-    reset();
     handleClose();
     router.refresh();
     toast.success(response.message || "Country saved successfully");
