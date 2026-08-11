@@ -10,6 +10,7 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxValue,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
 import { Field, FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { MultiSelectProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const MultiSelect = ({
+export const MultiSelectWithLabel = ({
   label,
   labelProps,
   comboboxProps,
@@ -27,7 +28,7 @@ export const MultiSelect = ({
   error,
 }: MultiSelectProps) => {
   const {
-    value = [],
+    value,
     onChange: setValue,
     options,
     isLoading = false,
@@ -36,12 +37,11 @@ export const MultiSelect = ({
     emptyText = "No options found",
   } = comboboxProps;
 
+  const anchor = useComboboxAnchor();
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const labels = Object.fromEntries(
-    options.map((option) => [String(option.value), option.label]),
+  const selectedValue = options.filter((option) =>
+    value?.some((item) => item == option.value),
   );
-  const items = Object.keys(labels);
-  const selected = value.map(String);
 
   return (
     <Field orientation={orientation} className={containerClassName}>
@@ -54,30 +54,34 @@ export const MultiSelect = ({
       </Label>
       <div>
         <Combobox
-          items={items}
+          items={options}
           multiple
           modal
-          value={selected}
-          onValueChange={setValue}
+          value={selectedValue}
+          onValueChange={(next) =>
+            setValue(next.map((option) => String(option.value)))
+          }
+          itemToStringValue={(option) => option.label}
+          isItemEqualToValue={(a, b) => String(a.value) === String(b.value)}
           disabled={isLoading}
         >
-          <ComboboxChips>
+          <ComboboxChips ref={anchor}>
             <ComboboxValue>
-              {selected.map((item) => (
-                <ComboboxChip key={item}>{labels[item]}</ComboboxChip>
+              {selectedValue.map((option) => (
+                <ComboboxChip key={option.value}>{option.label}</ComboboxChip>
               ))}
             </ComboboxValue>
             <ComboboxChipsInput
-              placeholder={inputPlaceholder}
+              placeholder={selectedValue.length ? undefined : inputPlaceholder}
               disabled={isLoading}
             />
           </ComboboxChips>
-          <ComboboxContent>
+          <ComboboxContent anchor={anchor}>
             <ComboboxEmpty>{emptyText}</ComboboxEmpty>
             <ComboboxList className="custom-scrollbar max-h-72">
-              {(item: string) => (
-                <ComboboxItem key={item} value={item}>
-                  {labels[item]}
+              {(option) => (
+                <ComboboxItem key={option.value} value={option}>
+                  {option.label}
                 </ComboboxItem>
               )}
             </ComboboxList>

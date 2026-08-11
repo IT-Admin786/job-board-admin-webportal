@@ -34,10 +34,7 @@ export const SelectWithLabel = ({
   } = comboboxProps;
 
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const labels = Object.fromEntries(
-    options.map((option) => [String(option.value), option.label]),
-  );
-  const items = Object.keys(labels);
+  const selectedValue = options.find((option) => option.value == value) ?? null;
 
   return (
     <Field orientation={orientation} className={containerClassName}>
@@ -50,24 +47,24 @@ export const SelectWithLabel = ({
       </Label>
       <div>
         <Combobox
-          items={items}
+          items={options}
           modal
-          value={value != null && value !== "" ? String(value) : null}
-          onValueChange={(next) => setValue(next ?? "")}
+          value={selectedValue}
+          onValueChange={(option) => setValue(String(option?.value ?? ""))}
+          itemToStringValue={(option) => option.label}
           disabled={isLoading}
         >
           <ComboboxInput
             placeholder={inputPlaceholder}
             disabled={isLoading}
             showClear
-            className="w-full min-w-0"
           />
           <ComboboxContent>
             <ComboboxEmpty>{emptyText}</ComboboxEmpty>
             <ComboboxList className="custom-scrollbar max-h-72">
-              {(item: string) => (
-                <ComboboxItem key={item} value={item}>
-                  {labels[item]}
+              {(option) => (
+                <ComboboxItem key={option.value} value={option}>
+                  {option.label}
                 </ComboboxItem>
               )}
             </ComboboxList>
