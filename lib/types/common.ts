@@ -1,13 +1,23 @@
+import { ComboboxRoot } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
 import { LucideIcon } from "lucide-react";
 import { Route } from "next";
 import { AccordionTriggerProps } from "radix-ui/accordion";
 import { SwitchProps as RadixSwitchProps } from "radix-ui/switch";
+import { DayPickerProps } from "react-day-picker";
+
+import { Button } from "@/components/ui/button";
 
 import { FIELD_VARIANTS, PATH_ICONS, PATH_LABELS } from "@/lib/constants";
 
 export interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
+}
+
+export enum StatusEnum {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  ALL = "all",
 }
 
 export type SwitchProps = RadixSwitchProps;
@@ -70,29 +80,24 @@ export interface CommonPaginationProps {
   disabled?: boolean;
 }
 
+export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
+  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+};
+
+export type GenderOptions = {
+  value: Gender;
+  label: string;
+};
+
+export enum Gender {
+  MALE = "MALE",
+  FEMALE = "FEMALE",
+  PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
+}
+
 export interface SelectOption {
   value: string | number;
   label: string;
-}
-
-export interface ComboboxProps {
-  value?: string | number;
-  onChange: (value: string) => void;
-  options: SelectOption[];
-  isLoading?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
-}
-
-export interface MultiSelectComboboxProps {
-  value?: Array<string | number>;
-  onChange: (value: string[]) => void;
-  options: SelectOption[];
-  isLoading?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
 }
 
 export interface SelectWithLabelProps extends VariantProps<
@@ -100,17 +105,25 @@ export interface SelectWithLabelProps extends VariantProps<
 > {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: ComboboxProps;
+  comboboxProps: ComboboxRoot.Props<SelectOption, false>;
   containerClassName?: string;
   required?: boolean;
   error?: string;
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
 }
 
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: MultiSelectComboboxProps;
+  comboboxProps: ComboboxRoot.Props<SelectOption, true>;
   containerClassName?: string;
   required?: boolean;
   error?: string;
+  isLoading?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  loadingText?: string;
 }
