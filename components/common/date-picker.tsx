@@ -21,7 +21,6 @@ type DatePickerProps = Omit<CalendarProps, "mode"> & {
   isLoading?: boolean;
   placeholder?: string;
   fieldClassName?: string;
-  mode?: "single";
   onSelect?: (date: Date | undefined) => void;
 };
 
@@ -33,7 +32,6 @@ export function DatePicker({
   selected,
   placeholder = "Pick a Date",
   disabled,
-  mode = "single",
   onSelect,
   ...props
 }: DatePickerProps) {
@@ -62,12 +60,11 @@ export function DatePicker({
         <PopoverContent className="w-auto p-0 space-y-2" align="start">
           <Calendar
             selected={selected}
-            mode={mode}
             captionLayout="dropdown"
             onSelect={onSelect}
             disabled={isLoading || disabled}
             {...props}
-            required={true}
+            mode="single"
           />
         </PopoverContent>
       </Popover>
