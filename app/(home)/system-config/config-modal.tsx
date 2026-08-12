@@ -114,10 +114,19 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
                   label="Input type"
                   required
                   comboboxProps={{
-                    ...field,
-                    options: inputOptions,
-                    placeholder: "Select input type",
+                    value:
+                      inputOptions.find((opt) => opt.value === field.value) ??
+                      null,
+                    items: inputOptions,
+                    onValueChange: (option) => {
+                      if (option) {
+                        field.onChange(option.value);
+                      } else {
+                        field.onChange(null);
+                      }
+                    },
                   }}
+                  placeholder="Select input type"
                   error={fieldState.error?.message}
                 />
               )}
