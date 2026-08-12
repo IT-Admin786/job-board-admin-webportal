@@ -12,7 +12,7 @@ export default function HomeLayout({ children }: MainLayoutProps) {
       <AppSidebar />
       <main className="flex-1">
         <AppHeader />
-        {children}
+        <div className="p-4">{children}</div>
       </main>
     </SidebarProvider>
   );

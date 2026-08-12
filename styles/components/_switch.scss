@@ -1,0 +1,30 @@
+.SwitchRoot {
+	width: calc(var(--spacing) * 8.5);
+    padding: calc(var(--spacing) * 0.7);
+	background-color: var(--muted);
+	border-radius: 9999px;
+	position: relative;
+    outline: none;
+	&[data-state="checked"] {
+		background-color: var(--primary);
+	}
+    &[data-state="disabled"] {
+        opacity: 0.5;
+    }
+}
+
+.SwitchThumb {
+  $thumb-size: calc(var(--spacing) * 3);
+	display: block;
+	width: $thumb-size;
+	height: $thumb-size;
+	background-color: var(--primary);
+	border-radius: 9999px;
+	transition: transform 100ms;
+	transform: translateX(2px);
+	will-change: transform;
+	&[data-state="checked"] {
+		transform: translateX(calc(100% + 4px));
+        background-color: var(--muted);
+	}
+}

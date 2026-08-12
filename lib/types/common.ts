@@ -1,21 +1,21 @@
+import { VariantProps } from "class-variance-authority";
+import { LucideIcon } from "lucide-react";
 import { Route } from "next";
 import { AccordionTriggerProps } from "radix-ui/accordion";
+import { SwitchProps as RadixSwitchProps } from "radix-ui/switch";
 
-import { PATH_LABELS } from "@/lib/constants";
+import { FIELD_VARIANTS, PATH_ICONS, PATH_LABELS } from "@/lib/constants";
 
-export enum InputWithLabelVariant {
-  ROW = "row",
-  COL = "col",
-}
 export interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
 }
 
-export interface InputFieldProps {
+export type SwitchProps = RadixSwitchProps;
+
+export interface InputFieldProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
   inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
-  variant?: InputWithLabelVariant;
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -27,6 +27,90 @@ export type PathTree = Partial<{
   [x in PathLabelKey]: Route | PathTree;
 }>;
 
+export type PathIcon = Partial<{ [x in PathLabelKey]: LucideIcon }>;
+
+export type PathIconKeys = keyof typeof PATH_ICONS;
+
 export interface CustomAccordionTriggerProps extends AccordionTriggerProps {
   isDropdownIconHidden?: boolean;
+}
+
+export interface ModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  trigger?: React.ReactNode;
+  isDissmissable?: boolean;
+}
+export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
+
+export type CommonSchemaOptions = {
+  required?: boolean;
+  name?: string;
+};
+
+export enum TextareaWithLabelVariant {
+  ROW = "row",
+  COL = "col",
+}
+
+export interface ActionOption {
+  label: string;
+  icon?: LucideIcon;
+  onClick: () => void;
+  variant?: "default" | "destructive";
+  disabled?: boolean;
+}
+
+export interface CommonPaginationProps {
+  total?: number;
+  page?: string | null;
+  limit?: string | null;
+  pageSizeOptions?: number[];
+  disabled?: boolean;
+}
+
+export interface SelectOption {
+  value: string | number;
+  label: string;
+}
+
+export interface ComboboxProps {
+  value?: string | number;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+}
+
+export interface MultiSelectComboboxProps {
+  value?: Array<string | number>;
+  onChange: (value: string[]) => void;
+  options: SelectOption[];
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
+}
+
+export interface SelectWithLabelProps extends VariantProps<
+  typeof FIELD_VARIANTS
+> {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: ComboboxProps;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
+}
+
+export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
+  label: string;
+  labelProps?: Omit<LabelProps, "required" | "children">;
+  comboboxProps: MultiSelectComboboxProps;
+  containerClassName?: string;
+  required?: boolean;
+  error?: string;
 }

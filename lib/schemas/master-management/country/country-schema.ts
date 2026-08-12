@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import type { SchemaOptions } from "@/lib/schemas/common";
 import {
   CURRENCY_CODE_LENGTH,
   ISO_ALPHA_REGEX,
@@ -9,65 +8,47 @@ import {
 } from "@/lib/constants";
 import { nameSchema, phoneCodeSchema } from "@/lib/schemas/common";
 
-const iso2CodeSchema = (options?: SchemaOptions) => {
-  const isRequired = options?.required ?? true;
-
+const iso2CodeSchema = () => {
   const base = z
     .string()
     .trim()
     .toUpperCase()
-    .min(1, options?.customMessage || "ISO2 Code is required.")
+    .min(1, "ISO2 Code is required.")
     .length(ISO2_LENGTH, `ISO2 Code must be exactly ${ISO2_LENGTH} characters.`)
     .regex(ISO_ALPHA_REGEX, "ISO2 Code must contain letters only.");
 
-  if (!isRequired) {
-    return base.optional();
-  }
-
   return base;
 };
 
-const iso3CodeSchema = (options?: SchemaOptions) => {
-  const isRequired = options?.required ?? true;
-
+const iso3CodeSchema = () => {
   const base = z
     .string()
     .trim()
     .toUpperCase()
-    .min(1, options?.customMessage || "ISO3 Code is required.")
+    .min(1, "ISO3 Code is required.")
     .length(ISO3_LENGTH, `ISO3 Code must be exactly ${ISO3_LENGTH} characters.`)
     .regex(ISO_ALPHA_REGEX, "ISO3 Code must contain letters only.");
 
-  if (!isRequired) {
-    return base.optional();
-  }
-
   return base;
 };
 
-const currencyCodeSchema = (options?: SchemaOptions) => {
-  const isRequired = options?.required ?? true;
-
+const currencyCodeSchema = () => {
   const base = z
     .string()
     .trim()
     .toUpperCase()
-    .min(1, options?.customMessage || "Currency Code is required.")
+    .min(1, "Currency Code is required.")
     .length(
       CURRENCY_CODE_LENGTH,
       `Currency Code must be exactly ${CURRENCY_CODE_LENGTH} characters.`,
     )
     .regex(ISO_ALPHA_REGEX, "Currency Code must contain letters only.");
 
-  if (!isRequired) {
-    return base.optional();
-  }
-
   return base;
 };
 
 export const countrySchema = z.object({
-  name: nameSchema({ customMessage: "Country Name is required." }),
+  name: nameSchema({ name: "Country Name" }),
   iso2Code: iso2CodeSchema(),
   iso3Code: iso3CodeSchema(),
   phoneCode: phoneCodeSchema(),

@@ -1,18 +1,21 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-import { Modal, ModalHeader } from "@/components/common";
-import { FormDropdownSelect } from "@/components/common/FormDropdownSelect";
+import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 
+import { CreateSystemConfig } from "@/lib/api/system-config/system-config-client";
 import {
   configDefaultValues,
   createSystemConfigSchema,
-  InputOptions,
+  inputOptions,
   SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
-import { InputWithLabelVariant } from "@/lib/types/common";
 import { debugLog } from "@/lib/utils/common";
 
 interface ConfigModalProps {
@@ -20,6 +23,8 @@ interface ConfigModalProps {
   onClose: () => void;
 }
 const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
+  const router = useRouter();
+
   const {
     handleSubmit,
     reset,
@@ -29,9 +34,22 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
     resolver: zodResolver(createSystemConfigSchema),
     defaultValues: configDefaultValues,
   });
-  const onsubmit = (data: SystemConfigInput) => {
-    debugLog.info(data);
+
+  const { mutateAsync: createSystemConfigMutation } = useMutation({
+    mutationFn: CreateSystemConfig,
+  });
+  const onsubmit = async (data: SystemConfigInput) => {
+    const response = await createSystemConfigMutation(data);
+    debugLog.info(response);
+    if (!response.success) {
+      toast.error(response.message || "Failed to create language");
+      return;
+    }
+
+    reset();
     handleClose();
+    router.refresh();
+    toast.success(response.message || "Language saved successfully");
   };
 
   const handleClose = () => {
@@ -40,7 +58,11 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
   };
   return (
     <>
-      <Modal isOpen={isOpen} onClose={handleClose}>
+      <Modal
+        isOpen={isOpen}
+        onClose={handleClose}
+        isDissmissable={!isSubmitting}
+      >
         <div>
           <ModalHeader
             title="Add new config"
@@ -57,10 +79,11 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
                     ...field,
                     placeholder: "Enter config key",
                     autoComplete: "off",
+                    disabled: isSubmitting,
                   }}
                   required
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -74,10 +97,11 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
                     ...field,
                     placeholder: "Enter config value",
                     autoComplete: "off",
+                    disabled: isSubmitting,
                   }}
                   required
                   error={fieldState.error?.message}
-                  variant={InputWithLabelVariant.ROW}
+                  orientation="horizontal"
                 />
               )}
             />
@@ -85,34 +109,24 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
               control={control}
               name="inputType"
               render={({ field, fieldState }) => (
-                <FormDropdownSelect
-                  options={InputOptions}
+                <SelectWithLabel
+                  orientation="horizontal"
                   label="Input type"
-                  isRequired
-                  {...field}
-                  errorMessage={fieldState.error?.message}
+                  required
+                  comboboxProps={{
+                    ...field,
+                    options: inputOptions,
+                    placeholder: "Select input type",
+                  }}
+                  error={fieldState.error?.message}
                 />
               )}
             />
-            <div className="flex justify-end gap-3 mt-4 md:col-span-2">
-              <Button
-                type="button"
-                onClick={handleClose}
-                variant="outline"
-                disabled={isSubmitting}
-                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-              >
-                Save as Draft
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                variant="default"
-                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-              >
+            <DialogFooter>
+              <Button type="submit" variant="default" loading={isSubmitting}>
                 {isSubmitting ? "Saving..." : "Save & Publish"}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </div>
       </Modal>

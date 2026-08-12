@@ -1,5 +1,5 @@
 import {
-  ConfigDataSchema,
+  configDataSchema,
   SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
 import { debugLog } from "@/lib/utils";
@@ -20,7 +20,7 @@ export async function getSystemConfig({
     debugLog.info("DEBUG - System Config Response:", response);
     return {
       ...response,
-      data: response.data ? ConfigDataSchema.parse(response.data) : [],
+      data: response.data ? configDataSchema.parse(response.data) : [],
     };
   } catch (error) {
     debugLog.error("DEBUG - System Config Error:", error);

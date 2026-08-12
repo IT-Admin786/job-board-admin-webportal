@@ -1,15 +1,26 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-}
+import { ModalProps } from "@/lib/types";
 
-export const Modal = ({ isOpen, onClose, children }: ModalProps) => {
+export const Modal = ({
+  isOpen,
+  onClose,
+  children,
+  trigger,
+  isDissmissable,
+  ...props
+}: ModalProps) => {
   return (
-    <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card text-foreground border-border">
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open: boolean) => !open && onClose()}
+      {...props}
+    >
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      <DialogContent
+        isDissmissable={isDissmissable}
+        className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card text-foreground border-border"
+      >
         {children}
       </DialogContent>
     </Dialog>

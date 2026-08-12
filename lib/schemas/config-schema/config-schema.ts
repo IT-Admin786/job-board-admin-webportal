@@ -7,7 +7,7 @@ export const configDefaultValues: SystemConfigInput = {
   isSystemDefined: true,
 };
 
-export const InputOptions = [
+export const inputOptions = [
   { id: "text", value: "text", label: "Text" },
   { id: "number", value: "number", label: "Number" },
   { id: "boolean", value: "boolean", label: "Boolean" },
@@ -22,7 +22,7 @@ export const createSystemConfigSchema = z.object({
 
 export type SystemConfigInput = z.infer<typeof createSystemConfigSchema>;
 
-export const ConfigDataSchema = z.array(
+export const configDataSchema = z.array(
   createSystemConfigSchema.extend({
     systemConfigId: z.string(),
     deactivatedAt: z.string().nullable(),
@@ -31,6 +31,6 @@ export const ConfigDataSchema = z.array(
   }),
 );
 
-export const ConfigData = z.array(ConfigDataSchema);
-export type Config = z.infer<typeof ConfigDataSchema>;
-export type ConfigData = z.infer<typeof ConfigData>;
+export const configDataArraySchema = z.array(configDataSchema);
+export type Config = z.infer<typeof configDataSchema>;
+export type ConfigData = z.infer<typeof configDataArraySchema>;
