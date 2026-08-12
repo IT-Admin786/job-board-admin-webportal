@@ -10,3 +10,4 @@ export * from "./multi-select-with-label";
 export * from "./select-with-label";
 export * from "./table-header";
 export * from "./theme-toggle";
+export * from "./common-filters";

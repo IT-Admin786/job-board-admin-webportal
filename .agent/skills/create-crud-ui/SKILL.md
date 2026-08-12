@@ -23,6 +23,7 @@ This skill is used to create CRUD UI for a module like country module, state mod
 4. Ask the user for the table structure, so ui can be created accordingly.
 5. Create stub for `useForm` hook and its schemas, types, default values inside the `@/schema/{module-name}` folder.
 6. To decide between a page or modal for creat/update, check if the fields are able to fit in a modal without a scroll bar, if yes, use a modal else use a page.
+7. To watch the form values, use `useWatch` hook from react-hook-form so react compiler won't complain about memoization.
 
 ## List
 

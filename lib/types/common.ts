@@ -1,4 +1,4 @@
-import { ComboboxRoot } from "@base-ui/react";
+import { Combobox } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
 import { LucideIcon } from "lucide-react";
 import { Route } from "next";
@@ -100,12 +100,18 @@ export interface SelectOption {
   label: string;
 }
 
+export interface ComboboxInputProps extends Combobox.Input.Props {
+  showTrigger?: boolean;
+  showClear?: boolean;
+}
+
 export interface SelectWithLabelProps extends VariantProps<
   typeof FIELD_VARIANTS
 > {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: ComboboxRoot.Props<SelectOption, false>;
+  comboboxProps: Combobox.Root.Props<SelectOption, false>;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled">;
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -118,7 +124,7 @@ export interface SelectWithLabelProps extends VariantProps<
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: ComboboxRoot.Props<SelectOption, true>;
+  comboboxProps: Combobox.Root.Props<SelectOption, true>;
   containerClassName?: string;
   required?: boolean;
   error?: string;

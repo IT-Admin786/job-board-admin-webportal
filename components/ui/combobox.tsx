@@ -12,6 +12,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 
+import { ComboboxInputProps } from "@/lib/types";
 import { cn } from "@/lib/utils/index";
 
 const Combobox = ComboboxPrimitive.Root;
@@ -57,12 +58,9 @@ function ComboboxInput({
   showTrigger = true,
   showClear = false,
   ...props
-}: ComboboxPrimitive.Input.Props & {
-  showTrigger?: boolean;
-  showClear?: boolean;
-}) {
+}: ComboboxInputProps) {
   return (
-    <InputGroup className={cn("w-auto", className)}>
+    <InputGroup className={cn(className)}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}
