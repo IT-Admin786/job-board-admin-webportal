@@ -7,7 +7,7 @@ import { SearchBox } from "@/components/common/search-box";
 import { Button } from "@/components/ui/button";
 
 import { PATH_LABELS, PATHS } from "@/lib/constants";
-import { getPathLabelKeyFromPath } from "@/lib/utils";
+import { cn, getPathLabelKeyFromPath } from "@/lib/utils";
 
 type TableHeaderProps = {
   subtitle?: string;
@@ -16,6 +16,7 @@ type TableHeaderProps = {
   searchPlaceholder?: string;
   children?: React.ReactNode;
   addLabel?: string;
+  childrenContainerClassName?: string;
 };
 
 export function TableHeader({
@@ -24,6 +25,7 @@ export function TableHeader({
   addLabel,
   children,
   onSearch,
+  childrenContainerClassName,
 }: TableHeaderProps) {
   const pathname = usePathname();
   const key = getPathLabelKeyFromPath(pathname);
@@ -46,7 +48,12 @@ export function TableHeader({
           <Plus className="size-4" />
         </Button>
       </div>
-      <div className="flex justify-between items-end gap-4">
+      <div
+        className={cn(
+          "flex justify-between items-end gap-4",
+          childrenContainerClassName,
+        )}
+      >
         {onSearch && <SearchBox onSearch={onSearch} />}
         {children}
       </div>

@@ -1,9 +1,15 @@
 import { clsx } from "clsx";
 import type { ClassValue } from "clsx";
+import { format, isValid, parse } from "date-fns";
 import { twMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
-import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import {
+  DateFormat,
+  DEFAULT_API_ERROR_MESSAGE,
+  PATHS,
+  SIDEBAR_EXCLUDED_PATHS,
+} from "@/lib/constants";
 import { PathLabelKey, PathTree } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -11,7 +17,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function getPathTreeEntries(tree: PathTree) {
-  return Object.entries(tree) as [PathLabelKey, PathTree][];
+  return (Object.entries(tree) as [PathLabelKey, PathTree][]).filter(
+    ([key]) => !SIDEBAR_EXCLUDED_PATHS.includes(key),
+  );
 }
 
 export function isDev() {
@@ -93,6 +101,41 @@ export function getApiMessage(response: ApiResponse<unknown>): string {
   }
 
   return response.message;
+}
+
+export function safeDateFormat(
+  date: Date | string | number | null | undefined,
+  dateFormat: DateFormat = DateFormat.DATE,
+  fallback: string | null = "-",
+): string | null {
+  if (date === null || date === undefined || date === "") {
+    return fallback;
+  }
+
+  const parsedDate = date instanceof Date ? date : new Date(date);
+
+  if (!isValid(parsedDate)) {
+    return fallback;
+  }
+
+  return format(parsedDate, dateFormat);
+}
+
+export function safeDateParse(
+  dateString: string | null | undefined,
+  dateFormat: DateFormat = DateFormat.DATE,
+): Date | null {
+  if (!dateString) {
+    return null;
+  }
+  try {
+    const parsedDate = parse(dateString, dateFormat, new Date());
+
+    return isValid(parsedDate) ? parsedDate : null;
+  } catch (e) {
+    debugLog.error(e);
+    return null;
+  }
 }
 
 export function getPaginationRange(

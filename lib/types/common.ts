@@ -3,11 +3,20 @@ import { LucideIcon } from "lucide-react";
 import { Route } from "next";
 import { AccordionTriggerProps } from "radix-ui/accordion";
 import { SwitchProps as RadixSwitchProps } from "radix-ui/switch";
+import { DayPickerProps } from "react-day-picker";
+
+import { Button } from "@/components/ui/button";
 
 import { FIELD_VARIANTS, PATH_ICONS, PATH_LABELS } from "@/lib/constants";
 
 export interface LabelProps extends React.ComponentProps<"label"> {
   required?: boolean;
+}
+
+export enum StatusEnum {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  ALL = "all",
 }
 
 export type SwitchProps = RadixSwitchProps;
@@ -68,6 +77,21 @@ export interface CommonPaginationProps {
   limit?: string | null;
   pageSizeOptions?: number[];
   disabled?: boolean;
+}
+
+export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
+  buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+};
+
+export type GenderOptions = {
+  value: Gender;
+  label: string;
+};
+
+export enum Gender {
+  MALE = "MALE",
+  FEMALE = "FEMALE",
+  PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
 }
 
 export interface SelectOption {
