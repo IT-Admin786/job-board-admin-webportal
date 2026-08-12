@@ -55,7 +55,7 @@ export const countrySchema = z.object({
   currencyCode: currencyCodeSchema(),
 });
 
-export type CountryFormValues = z.infer<typeof countrySchema>;
+export type CountryFormValues = z.input<typeof countrySchema>;
 
 export const countryDefaultValues: CountryFormValues = {
   name: "",
