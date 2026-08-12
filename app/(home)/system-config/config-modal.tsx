@@ -42,14 +42,14 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
     const response = await createSystemConfigMutation(data);
     debugLog.info(response);
     if (!response.success) {
-      toast.error(response.message || "Failed to create language");
+      toast.error(response.message || "Failed to create System Config");
       return;
     }
 
     reset();
     handleClose();
     router.refresh();
-    toast.success(response.message || "Language saved successfully");
+    toast.success(response.message || "System Config saved successfully");
   };
 
   const handleClose = () => {
