@@ -21,20 +21,15 @@ export const SelectWithLabel = ({
   orientation = "vertical",
   containerClassName,
   required = false,
+  isLoading,
+  placeholder,
+  loadingText,
+  emptyText,
   error,
 }: SelectWithLabelProps) => {
-  const {
-    value,
-    onChange: setValue,
-    options,
-    isLoading = false,
-    placeholder = "Select option",
-    loadingText = "Loading...",
-    emptyText = "No options found",
-  } = comboboxProps;
+  const { value, onValueChange, items } = comboboxProps;
 
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const selectedValue = options.find((option) => option.value == value) ?? null;
 
   return (
     <Field orientation={orientation} className={containerClassName}>
@@ -47,10 +42,10 @@ export const SelectWithLabel = ({
       </Label>
       <div>
         <Combobox
-          items={options}
+          items={items}
           modal
-          value={selectedValue}
-          onValueChange={(option) => setValue(String(option?.value ?? ""))}
+          value={value}
+          onValueChange={onValueChange}
           itemToStringValue={(option) => option.label}
           disabled={isLoading}
         >

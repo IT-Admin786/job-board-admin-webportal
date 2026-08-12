@@ -16,9 +16,16 @@ import { getSchemaFieldName } from "@/lib/utils";
 
 /**
  * Validates a Name field
- * Supports international letters, spaces, hyphens, and apostrophes.
  */
-export const nameSchema = (options?: CommonSchemaOptions) => {
+export function nameSchema(options?: {
+  required?: true;
+  name?: string;
+}): z.ZodString;
+export function nameSchema(options: {
+  required: false;
+  name?: string;
+}): z.ZodOptional<z.ZodString>;
+export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
 
@@ -37,7 +44,7 @@ export const nameSchema = (options?: CommonSchemaOptions) => {
   }
 
   return base;
-};
+}
 
 /**
  * Validates an ID field

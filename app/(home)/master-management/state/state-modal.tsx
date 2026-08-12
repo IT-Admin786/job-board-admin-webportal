@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
@@ -72,6 +72,15 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     onClose();
   };
 
+  const selectedCountryId = useWatch({ control, name: "countryId" });
+
+  const selectedCountry = countries.find(
+    (country) => country.countryId === Number(selectedCountryId),
+  );
+  const selectedOption = selectedCountry
+    ? { value: selectedCountry.countryId, label: selectedCountry.name }
+    : null;
+
   return (
     <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
@@ -125,17 +134,23 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
               orientation="horizontal"
               error={fieldState.error?.message}
               comboboxProps={{
-                value: field.value,
-                onChange: field.onChange,
-                options: countries.map((c) => ({
+                value: selectedOption,
+                onValueChange: (option) => {
+                  if (option) {
+                    field.onChange(option.value);
+                  } else {
+                    field.onChange(null);
+                  }
+                },
+                items: countries.map((c) => ({
                   value: c.countryId,
                   label: c.name ?? "",
                 })),
-                isLoading: isLoadingCountries,
-                placeholder: "Select country",
-                loadingText: "Loading countries...",
-                emptyText: "No countries found",
               }}
+              isLoading={isLoadingCountries}
+              placeholder="Select country"
+              loadingText="Loading countries..."
+              emptyText="No countries found"
             />
           )}
         />

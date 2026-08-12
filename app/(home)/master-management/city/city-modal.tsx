@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
@@ -67,6 +67,17 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
     },
     enabled: isOpen,
   });
+
+  const selectedStateId = useWatch({ control, name: "stateId" });
+
+  const selectedState = statesData.find(
+    (state) => state.stateId === Number(selectedStateId),
+  );
+
+  const selectedOption = selectedState
+    ? { value: selectedState.stateId, label: selectedState.name }
+    : null;
+
   return (
     <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
@@ -120,15 +131,21 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
               error={fieldState.error?.message}
               orientation="horizontal"
               comboboxProps={{
-                value: field.value,
-                onChange: field.onChange,
-                options: statesData.map((c) => ({
+                value: selectedOption,
+                onValueChange: (option) => {
+                  if (option) {
+                    field.onChange(option.value);
+                  } else {
+                    field.onChange(null);
+                  }
+                },
+                items: statesData.map((c) => ({
                   value: c.stateId,
                   label: c.name ?? "",
                 })),
-                isLoading: isLoadingStates,
-                placeholder: "Select state",
               }}
+              isLoading={isLoadingStates}
+              placeholder="Select state"
             />
           )}
         />

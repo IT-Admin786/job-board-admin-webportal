@@ -25,23 +25,16 @@ export const MultiSelectWithLabel = ({
   orientation = "vertical",
   containerClassName,
   required = false,
+  isLoading = false,
+  placeholder = "Select options",
+  loadingText = "Loading...",
+  emptyText = "No options found",
   error,
 }: MultiSelectProps) => {
-  const {
-    value,
-    onChange: setValue,
-    options,
-    isLoading = false,
-    placeholder = "Select options",
-    loadingText = "Loading...",
-    emptyText = "No options found",
-  } = comboboxProps;
+  const { value, onValueChange, items } = comboboxProps;
 
   const anchor = useComboboxAnchor();
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-  const selectedValue = options.filter((option) =>
-    value?.some((item) => item == option.value),
-  );
 
   return (
     <Field orientation={orientation} className={containerClassName}>
@@ -54,25 +47,23 @@ export const MultiSelectWithLabel = ({
       </Label>
       <div>
         <Combobox
-          items={options}
+          items={items}
           multiple
           modal
-          value={selectedValue}
-          onValueChange={(next) =>
-            setValue(next.map((option) => String(option.value)))
-          }
+          value={value}
+          onValueChange={onValueChange}
           itemToStringValue={(option) => option.label}
           isItemEqualToValue={(a, b) => String(a.value) === String(b.value)}
           disabled={isLoading}
         >
           <ComboboxChips ref={anchor}>
             <ComboboxValue>
-              {selectedValue.map((option) => (
+              {value?.map((option) => (
                 <ComboboxChip key={option.value}>{option.label}</ComboboxChip>
               ))}
             </ComboboxValue>
             <ComboboxChipsInput
-              placeholder={selectedValue.length ? undefined : inputPlaceholder}
+              placeholder={value?.length ? undefined : inputPlaceholder}
               disabled={isLoading}
             />
           </ComboboxChips>
