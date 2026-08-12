@@ -4,9 +4,9 @@ import { api } from "@/lib/utils/api/requests";
 
 export async function createCountry(
   payload: CountryFormValues,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<CountryFormValues>> {
   try {
-    return await api({
+    return await api<CountryFormValues>({
       path: "/countries",
       method: RequestMethod.POST,
       body: payload,

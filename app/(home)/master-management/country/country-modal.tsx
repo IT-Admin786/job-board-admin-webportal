@@ -10,6 +10,7 @@ import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
+import { DialogFooter } from "@/components/ui/dialog";
 
 import { createCountry } from "@/lib/api/master-management/countries";
 import {
@@ -38,7 +39,7 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
     reValidateMode: "onSubmit",
   });
 
-  const { mutateAsync: createCountryMutation, isPending } = useMutation({
+  const { mutateAsync: createCountryMutation } = useMutation({
     mutationFn: createCountry,
   });
 
@@ -58,8 +59,6 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
     reset();
     onClose();
   };
-
-  const isSaving = isSubmitting || isPending;
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose}>
@@ -158,25 +157,11 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
                 />
               )}
             />
-            <div className="flex justify-end gap-3 mt-4 md:col-span-2">
-              <Button
-                type="button"
-                onClick={handleClose}
-                variant="outline"
-                disabled={isSaving}
-                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-              >
-                Save as Draft
+            <DialogFooter>
+              <Button type="submit" variant="default" loading={isSubmitting}>
+                {isSubmitting ? "Saving..." : "Save & Publish"}
               </Button>
-              <Button
-                type="submit"
-                disabled={isSaving}
-                variant="default"
-                className="w-1/2 text-sm hover:opacity-90 font-medium rounded-lg text-center min-w-20 w-full md:w-auto"
-              >
-                {isSaving ? "Saving..." : "Save & Publish"}
-              </Button>
-            </div>
+            </DialogFooter>
           </div>
         </form>
       </div>
