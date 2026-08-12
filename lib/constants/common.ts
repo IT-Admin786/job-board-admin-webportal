@@ -5,6 +5,7 @@ import {
   PathIcon,
   PathLabelKey,
   PathTree,
+  SelectOption,
   StatusEnum,
 } from "@/lib/types/common";
 
@@ -88,7 +89,7 @@ export const DEFAULT_PAGE_LIMIT = 10;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
 
-export const STATUS_OPTIONS: { value: StatusEnum; label: string }[] = [
+export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.ACTIVE, label: "Active" },
   { value: StatusEnum.INACTIVE, label: "Inactive" },
   { value: StatusEnum.ALL, label: "All" },

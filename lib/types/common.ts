@@ -84,11 +84,6 @@ export type CalendarProps = Extract<DayPickerProps, { mode: "single" }> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 };
 
-export type GenderOptions = {
-  value: Gender;
-  label: string;
-};
-
 export enum Gender {
   MALE = "MALE",
   FEMALE = "FEMALE",
