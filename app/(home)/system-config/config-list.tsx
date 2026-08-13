@@ -7,11 +7,12 @@ import { TableHeader } from "@/components/common";
 import { CommonTable } from "@/components/common/common-table";
 import ConfigModal from "@/app/(home)/system-config/config-modal";
 
-import { SystemConfigInput } from "@/lib/schemas/config-schema/config-schema";
+import { INPUT_TYPE_LABELS, InputType } from "@/lib/constants";
+import { Config } from "@/lib/schemas/config-schema/config-schema";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
-const columns: ColumnDef<SystemConfigInput>[] = [
+const columns: ColumnDef<Config>[] = [
   {
     accessorKey: "configKey",
     header: "Config Key",
@@ -20,17 +21,25 @@ const columns: ColumnDef<SystemConfigInput>[] = [
     accessorKey: "configValue",
     header: "Config Value",
   },
+  {
+    accessorKey: "inputType",
+    header: "Input Type",
+    cell: ({ row }) => {
+      const inputType = row.original.inputType;
+      return INPUT_TYPE_LABELS[inputType as InputType] ?? inputType;
+    },
+  },
 ];
 
 type ConfigListTableProps = {
-  configData: SystemConfigInput[];
+  configData: Config[];
 };
 
 export function ConfigList({ configData }: ConfigListTableProps) {
   const { setParams } = useQueryParams();
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
   const handleClose = () => setIsOpen(false);
-  const table = useTable<SystemConfigInput>(configData, columns);
+  const table = useTable<Config>(configData, columns);
 
   return (
     <div className="space-y-4">
@@ -40,7 +49,7 @@ export function ConfigList({ configData }: ConfigListTableProps) {
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
       />
-      <CommonTable<SystemConfigInput> table={table} />
+      <CommonTable<Config> table={table} />
       <ConfigModal isOpen={isOpen} onClose={handleClose} />
     </div>
   );

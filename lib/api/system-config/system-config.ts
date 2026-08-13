@@ -1,8 +1,7 @@
 import {
+  Config,
   configDataSchema,
-  SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
-import { debugLog } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 interface getSystemConfigProps {
@@ -11,19 +10,17 @@ interface getSystemConfigProps {
 
 export async function getSystemConfig({
   search,
-}: getSystemConfigProps): Promise<ApiResponse<SystemConfigInput[]>> {
+}: getSystemConfigProps): Promise<ApiResponse<Config[]>> {
   try {
     const response = await serverApi({
       path: "/system-configs",
       query: { search: search ?? "" },
     });
-    debugLog.info("DEBUG - System Config Response:", response);
     return {
       ...response,
       data: response.data ? configDataSchema.parse(response.data) : [],
     };
-  } catch (error) {
-    debugLog.error("DEBUG - System Config Error:", error);
+  } catch {
     return {
       success: false,
       message: "Something went wrong",
