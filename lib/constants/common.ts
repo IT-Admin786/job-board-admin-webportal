@@ -36,6 +36,7 @@ export const PATHS = {
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
   },
+  SYSTEM_CONFIG: "/system-config",
   AUTH: {
     ROLE: "/auth/role",
     CONTACT_CREATE: "/auth/contact/create",
