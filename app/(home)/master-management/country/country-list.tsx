@@ -4,11 +4,11 @@ import { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
 
 import { CommonTable, TableHeader } from "@/components/common";
+import { CountryModal } from "@/app/(home)/master-management/country/country-modal";
 
 import { CountriesData, Country } from "@/lib/schemas";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
-import { CountryModal } from "./country-modal";
 
 const columns: ColumnDef<Country>[] = [
   {
