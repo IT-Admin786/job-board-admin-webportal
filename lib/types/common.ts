@@ -1,3 +1,4 @@
+import { ComboboxRoot } from "@base-ui/react";
 import { VariantProps } from "class-variance-authority";
 import { LucideIcon } from "lucide-react";
 import { Route } from "next";
@@ -99,42 +100,30 @@ export interface SelectOption {
   label: string;
 }
 
-export interface ComboboxProps {
-  value?: string | number;
-  onChange: (value: string) => void;
-  options: SelectOption[];
-  isLoading?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
-}
-
-export interface MultiSelectComboboxProps {
-  value?: Array<string | number>;
-  onChange: (value: string[]) => void;
-  options: SelectOption[];
-  isLoading?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
-}
-
 export interface SelectWithLabelProps extends VariantProps<
   typeof FIELD_VARIANTS
 > {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: ComboboxProps;
+  comboboxProps: ComboboxRoot.Props<SelectOption, false>;
   containerClassName?: string;
   required?: boolean;
   error?: string;
+  isLoading?: boolean;
+  placeholder?: string;
+  loadingText?: string;
+  emptyText?: string;
 }
 
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: MultiSelectComboboxProps;
+  comboboxProps: ComboboxRoot.Props<SelectOption, true>;
   containerClassName?: string;
   required?: boolean;
   error?: string;
+  isLoading?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  loadingText?: string;
 }
