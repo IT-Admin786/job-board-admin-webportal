@@ -62,109 +62,104 @@ const CountryModal = ({ isOpen, onClose }: CountryDetailsProps) => {
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose}>
-      <div className="w-full">
-        <ModalHeader
-          title="Add Country"
-          subtitle="Create new country here. Click save when you're done."
-        />
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col gap-4 mt-6"
-        >
-          <div className="flex flex-col gap-6">
-            <Controller
-              name="name"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label="Country Name"
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. United States",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  orientation="horizontal"
-                />
-              )}
-            />
-            <Controller
-              name="iso2Code"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label="ISO2 Code"
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. US",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  orientation="horizontal"
-                />
-              )}
-            />
-            <Controller
-              name="iso3Code"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label="ISO3 Code"
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. USA",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  orientation="horizontal"
-                />
-              )}
-            />
-            <Controller
-              name="phoneCode"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label="Phone Code"
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. +1",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  orientation="horizontal"
-                />
-              )}
-            />
-            <Controller
-              name="currencyCode"
-              control={control}
-              render={({ field, fieldState }) => (
-                <InputWithLabel
-                  label="Currency Code"
-                  inputProps={{
-                    ...field,
-                    placeholder: "e.g. USD",
-                    autoComplete: "off",
-                  }}
-                  required={true}
-                  error={fieldState.error?.message}
-                  orientation="horizontal"
-                />
-              )}
-            />
-            <DialogFooter>
-              <Button type="submit" variant="default" loading={isSubmitting}>
-                {isSubmitting ? "Saving..." : "Save & Publish"}
-              </Button>
-            </DialogFooter>
-          </div>
-        </form>
-      </div>
+      <ModalHeader
+        title="Add Country"
+        subtitle="Create new country here. Click save when you're done."
+      />
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <div className="flex flex-col gap-6">
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                label="Country Name"
+                inputProps={{
+                  ...field,
+                  placeholder: "e.g. United States",
+                  autoComplete: "off",
+                }}
+                required={true}
+                error={fieldState.error?.message}
+                orientation="horizontal"
+              />
+            )}
+          />
+          <Controller
+            name="iso2Code"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                label="ISO2 Code"
+                inputProps={{
+                  ...field,
+                  placeholder: "e.g. US",
+                  autoComplete: "off",
+                }}
+                required={true}
+                error={fieldState.error?.message}
+                orientation="horizontal"
+              />
+            )}
+          />
+          <Controller
+            name="iso3Code"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                label="ISO3 Code"
+                inputProps={{
+                  ...field,
+                  placeholder: "e.g. USA",
+                  autoComplete: "off",
+                }}
+                required={true}
+                error={fieldState.error?.message}
+                orientation="horizontal"
+              />
+            )}
+          />
+          <Controller
+            name="phoneCode"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                label="Phone Code"
+                inputProps={{
+                  ...field,
+                  placeholder: "e.g. +1",
+                  autoComplete: "off",
+                }}
+                required={true}
+                error={fieldState.error?.message}
+                orientation="horizontal"
+              />
+            )}
+          />
+          <Controller
+            name="currencyCode"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                label="Currency Code"
+                inputProps={{
+                  ...field,
+                  placeholder: "e.g. USD",
+                  autoComplete: "off",
+                }}
+                required={true}
+                error={fieldState.error?.message}
+                orientation="horizontal"
+              />
+            )}
+          />
+          <DialogFooter>
+            <Button type="submit" variant="default" loading={isSubmitting}>
+              {isSubmitting ? "Saving..." : "Save & Publish"}
+            </Button>
+          </DialogFooter>
+        </div>
+      </form>
     </Modal>
   );
 };
