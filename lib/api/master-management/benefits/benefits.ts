@@ -3,7 +3,7 @@ import {
   BenefitsData,
 } from "@/lib/schemas/master-management/benefit/benefit-schema";
 import { debugLog } from "@/lib/utils";
-import ServerApi from "@/lib/utils/api/server-requests";
+import serverApi from "@/lib/utils/api/server-requests";
 
 interface BenefitDetailsParams {
   search?: string;
@@ -17,7 +17,7 @@ export async function getBenefits({
   limit,
 }: BenefitDetailsParams): Promise<ApiResponse<BenefitsData>> {
   try {
-    const response = await ServerApi({
+    const response = await serverApi({
       path: "/benefits",
       query: {
         search: search ?? "",
