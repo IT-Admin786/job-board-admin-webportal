@@ -10,6 +10,7 @@ import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { ConfigValueInput } from "@/app/(home)/system-config/config-value-input";
 
 import { CreateSystemConfig } from "@/lib/api/system-config/system-config-client";
 import { INPUT_OPTIONS, InputType } from "@/lib/constants";
@@ -19,7 +20,6 @@ import {
   SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
 import { debugLog } from "@/lib/utils/common";
-import { ConfigValueInput } from "./config-value-input";
 
 interface ConfigModalProps {
   isOpen: boolean;
