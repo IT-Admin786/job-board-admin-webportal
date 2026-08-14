@@ -15,7 +15,7 @@ import { CreateSystemConfig } from "@/lib/api/system-config/system-config-client
 import { INPUT_OPTIONS, InputType } from "@/lib/constants";
 import {
   configDefaultValues,
-  createSystemConfigSchema,
+  configFieldsSchema,
   SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
 import { debugLog } from "@/lib/utils/common";
@@ -37,7 +37,7 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
     clearErrors,
     formState: { isSubmitting },
   } = useForm<SystemConfigInput>({
-    resolver: zodResolver(createSystemConfigSchema),
+    resolver: zodResolver(configFieldsSchema),
     defaultValues: configDefaultValues,
   });
 
@@ -108,7 +108,7 @@ const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
                   null,
                 items: INPUT_OPTIONS,
                 onValueChange: (option) => {
-                  field.onChange(option ? (option.value as InputType) : "");
+                  field.onChange(option?.value ?? InputType.TEXT);
                   setValue("configValue", "");
                   clearErrors("configValue");
                 },
