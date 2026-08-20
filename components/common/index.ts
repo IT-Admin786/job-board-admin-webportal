@@ -11,3 +11,4 @@ export * from "./select-with-label";
 export * from "./table-header";
 export * from "./theme-toggle";
 export * from "./common-filters";
+export * from "./table-header";

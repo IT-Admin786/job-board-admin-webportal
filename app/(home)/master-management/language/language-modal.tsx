@@ -64,10 +64,7 @@ const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
         isDissmissable={!isSubmitting}
       >
         <ModalHeader title="Language" subtitle="Manage supported languages" />
-        <form
-          className="flex flex-col gap-4 mt-6"
-          onSubmit={handleSubmit(onSubmit)}
-        >
+        <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <Controller
             name="name"
             control={control}
