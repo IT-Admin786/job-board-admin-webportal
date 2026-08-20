@@ -4,13 +4,16 @@ import { getCountries } from "@/lib/api/master-management/countries/countries";
 
 interface PageProps {
   searchParams: Promise<{
-    search: string;
+    search?: string;
+    page?: string;
+    limit?: string;
+    status?: string;
   }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { search } = await searchParams;
-  const response = await getCountries({ search });
+  const { search, page, limit, status } = await searchParams;
+  const response = await getCountries({ search, page, limit, status });
 
-  return <CountryList countriesData={response.data || []} />;
+  return <CountryList response={response} />;
 }
