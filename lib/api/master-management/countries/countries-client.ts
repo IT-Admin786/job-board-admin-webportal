@@ -1,12 +1,13 @@
-import { CountryFormValues } from "@/lib/schemas";
+import { ApiCountry, Country, CountryPutPayload } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types/api/api";
+import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function createCountry(
-  payload: CountryFormValues,
-): Promise<ApiResponse<CountryFormValues>> {
+  payload: Country,
+): Promise<ApiResponse<Country>> {
   try {
-    return await api<CountryFormValues>({
+    return await api<Country>({
       path: "/countries",
       method: RequestMethod.POST,
       body: payload,
@@ -16,5 +17,34 @@ export async function createCountry(
       success: false,
       message: "Something went wrong",
     };
+  }
+}
+
+export async function updateCountry(
+  payload: CountryPutPayload,
+): Promise<ApiResponse<Country>> {
+  try {
+    const response = await api<Partial<Country>>({
+      path: `/countries/${payload.countryId}`,
+      method: RequestMethod.PUT,
+      body: payload.country,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deleteCountry(
+  country: ApiCountry,
+): Promise<ApiResponse<ApiCountry>> {
+  try {
+    const response = await api<Country>({
+      path: `/countries/${country.countryId}`,
+      method: RequestMethod.DELETE,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
   }
 }
