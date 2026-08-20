@@ -19,5 +19,11 @@ export function useQueryParams<T extends Record<string, string>>() {
 
       router.replace(`?${query.toString()}`);
     },
+    removeParams(key: string) {
+      const query = new URLSearchParams(searchParams);
+      query.delete(key);
+
+      router.replace(`?${query.toString()}`);
+    },
   };
 }

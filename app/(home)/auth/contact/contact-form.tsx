@@ -251,7 +251,10 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
                         </SelectTrigger>
                         <SelectContent>
                           {GENDER_OPTIONS.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem
+                              key={option.value}
+                              value={String(option.value)}
+                            >
                               {option.label}
                             </SelectItem>
                           ))}

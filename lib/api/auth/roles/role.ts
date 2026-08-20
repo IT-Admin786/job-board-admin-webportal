@@ -8,6 +8,7 @@ type GetRoleParams = {
   search?: string;
   page?: string;
   limit?: string;
+  status?: string;
 };
 
 export async function getRoles(

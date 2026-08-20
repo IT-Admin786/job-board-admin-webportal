@@ -18,6 +18,7 @@ export const SelectWithLabel = ({
   label,
   labelProps,
   comboboxProps,
+  comboInputProps,
   orientation = "vertical",
   containerClassName,
   required = false,
@@ -50,9 +51,10 @@ export const SelectWithLabel = ({
           disabled={isLoading}
         >
           <ComboboxInput
+            showClear
+            {...comboInputProps}
             placeholder={inputPlaceholder}
             disabled={isLoading}
-            showClear
           />
           <ComboboxContent>
             <ComboboxEmpty>{emptyText}</ComboboxEmpty>
