@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   COUNTRY_NAME_MAX_LENGTH,
+  MOBILE_NUMBER_REGEX,
   NAME_REGEX,
   PASSWORD_LOWERCASE_REGEX,
   PASSWORD_NO_SPACE_REGEX,
@@ -15,9 +16,16 @@ import { getSchemaFieldName } from "@/lib/utils";
 
 /**
  * Validates a Name field
- * Supports international letters, spaces, hyphens, and apostrophes.
  */
-export const nameSchema = (options?: CommonSchemaOptions) => {
+export function nameSchema(options?: {
+  required?: true;
+  name?: string;
+}): z.ZodString;
+export function nameSchema(options: {
+  required: false;
+  name?: string;
+}): z.ZodOptional<z.ZodString>;
+export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
 
@@ -36,7 +44,7 @@ export const nameSchema = (options?: CommonSchemaOptions) => {
   }
 
   return base;
-};
+}
 
 /**
  * Validates an ID field
@@ -74,6 +82,36 @@ export const phoneCodeSchema = (options?: CommonSchemaOptions) => {
 export const emailSchema = z
   .email("Please enter a valid email address")
   .min(1, "Email is required");
+
+export const urlSchema = (options?: CommonSchemaOptions) => {
+  const isRequired = options?.required ?? false;
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const base = z.url(`Please enter a valid ${fieldName}`);
+
+  if (!isRequired) {
+    return z.literal("").or(base).optional();
+  }
+
+  return base;
+};
+
+export const mobileNumberSchema = (options?: CommonSchemaOptions) => {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+
+  const base = z
+    .string()
+    .trim()
+    .min(1, `${fieldName} is required.`)
+    .regex(MOBILE_NUMBER_REGEX, `Invalid ${fieldName} format.`);
+
+  if (!isRequired) {
+    return base.optional();
+  }
+
+  return base;
+};
 
 export function descriptionSchema(options?: CommonSchemaOptions) {
   const fieldName = getSchemaFieldName(options?.name);

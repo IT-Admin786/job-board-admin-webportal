@@ -1,6 +1,4 @@
-import { DialogTrigger } from "radix-ui/dialog";
-
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
 import { ModalProps } from "@/lib/types";
 
@@ -10,9 +8,14 @@ export const Modal = ({
   children,
   trigger,
   isDissmissable,
+  ...props
 }: ModalProps) => {
   return (
-    <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open: boolean) => !open && onClose()}
+      {...props}
+    >
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
         isDissmissable={isDissmissable}

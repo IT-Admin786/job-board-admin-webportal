@@ -1,22 +1,19 @@
-import { CountryListHeader } from "@/app/(home)/master-management/country/country-list-header";
-import { CountryListTable } from "@/app/(home)/master-management/country/country-list-table";
+import { CountryList } from "@/app/(home)/master-management/country/country-list";
 
 import { getCountries } from "@/lib/api/master-management/countries/countries";
 
 interface PageProps {
   searchParams: Promise<{
-    search: string;
+    search?: string;
+    page?: string;
+    limit?: string;
+    status?: string;
   }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { search } = await searchParams;
-  const response = await getCountries({ search });
+  const { search, page, limit, status } = await searchParams;
+  const response = await getCountries({ search, page, limit, status });
 
-  return (
-    <div className="p-4 border-t text-foreground bg-background">
-      <CountryListHeader />
-      <CountryListTable countriesData={response.data || []} />
-    </div>
-  );
+  return <CountryList response={response} />;
 }

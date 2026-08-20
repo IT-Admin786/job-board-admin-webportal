@@ -11,6 +11,7 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  StatusFilter,
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +85,9 @@ export function RoleList({ response }: RoleListProps) {
         addLabel="Create Role"
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
-      />
+      >
+        <StatusFilter />
+      </TableHeader>
 
       <CommonTable<ApiRole> table={table} errorMessage={errorMessage} />
 

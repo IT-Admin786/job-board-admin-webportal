@@ -15,12 +15,7 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 
-import {
-  PATH_ICONS,
-  PATH_LABELS,
-  PATHS,
-  SIDEBAR_EXCLUDED_PATHS,
-} from "@/lib/constants";
+import { PATH_ICONS, PATH_LABELS, PATHS } from "@/lib/constants";
 import { PathIconKeys, PathLabelKey } from "@/lib/types";
 import { SidebarItemLink } from "@/lib/types/layout";
 import { getPathLabelHeaderKeyFromPath, getPathTreeEntries } from "@/lib/utils";
@@ -54,51 +49,53 @@ export function AppSidebar() {
           onValueChange={(value) => setValue(value as PathLabelKey)}
         >
           <SidebarGroup>
-            {getPathTreeEntries(PATHS)
-              .filter(([key]) => !SIDEBAR_EXCLUDED_PATHS.includes(key))
-              .map(([key, pathValue]) => {
-                const links: SidebarItemLink[] = [];
-                let isSingle = false;
-                const icon =
-                  key in PATH_ICONS
-                    ? PATH_ICONS[key as PathIconKeys]
-                    : Component;
+            {getPathTreeEntries(PATHS).map(([key, pathValue]) => {
+              const links: SidebarItemLink[] = [];
+              const isAccordionSelected = value === key;
 
-                if (typeof pathValue === "string") {
-                  isSingle = true;
+              let isSingle = false;
+
+              const icon =
+                key in PATH_ICONS ? PATH_ICONS[key as PathIconKeys] : Component;
+
+              if (typeof pathValue === "string") {
+                isSingle = true;
+                links.push({
+                  name: PATH_LABELS[key],
+                  href: pathValue as Route,
+                  isSelected: pathname === pathValue,
+                });
+              } else {
+                const entries = getPathTreeEntries(pathValue);
+
+                entries.forEach(([key, subPathValue]) => {
                   links.push({
                     name: PATH_LABELS[key],
-                    href: pathValue as Route,
-                    isSelected: pathname === pathValue,
+                    href: subPathValue as Route,
+                    isSelected: pathname.startsWith(subPathValue as string),
                   });
-                } else {
-                  const entries = getPathTreeEntries(pathValue);
+                });
+              }
 
-                  entries.forEach(([key, pathValue]) => {
-                    links.push({
-                      name: PATH_LABELS[key],
-                      href: pathValue as Route,
-                      isSelected: pathname === pathValue,
-                    });
-                  });
-                }
-
-                return (
-                  <SidebarAccordion
-                    isSingle={isSingle}
-                    key={key}
-                    value={key}
-                    label={PATH_LABELS[key]}
-                    icon={icon}
-                    links={links}
-                  />
-                );
-              })}
+              return (
+                <SidebarAccordion
+                  isSingle={isSingle}
+                  isSelected={isAccordionSelected}
+                  key={key}
+                  value={key}
+                  label={PATH_LABELS[key]}
+                  icon={icon}
+                  links={links}
+                />
+              );
+            })}
           </SidebarGroup>
         </Accordion>
       </SidebarContent>
 
-      <SidebarFooter>&copy; All rights reserved</SidebarFooter>
+      <SidebarFooter>
+        <small>&copy; All rights reserved</small>
+      </SidebarFooter>
     </Sidebar>
   );
 }

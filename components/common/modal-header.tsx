@@ -7,10 +7,14 @@ import {
 type ModalHeaderProps = {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-};
-export const ModalHeader = ({ title, subtitle }: ModalHeaderProps) => {
+} & Omit<React.ComponentProps<typeof DialogHeader>, "title">;
+export const ModalHeader = ({
+  title,
+  subtitle,
+  ...props
+}: ModalHeaderProps) => {
   return (
-    <DialogHeader>
+    <DialogHeader {...props}>
       <DialogTitle className="max-w-9/10">{title}</DialogTitle>
       {subtitle && <DialogDescription>{subtitle}</DialogDescription>}
     </DialogHeader>

@@ -48,28 +48,37 @@ const currencyCodeSchema = () => {
 };
 
 export const countrySchema = z.object({
-  name: nameSchema({ name: "Country Name" }),
+  name: nameSchema({ name: "Country" }),
   iso2Code: iso2CodeSchema(),
   iso3Code: iso3CodeSchema(),
   phoneCode: phoneCodeSchema(),
+  deactivated: z.boolean().optional(),
   currencyCode: currencyCodeSchema(),
 });
 
-export type CountryFormValues = z.infer<typeof countrySchema>;
+export type Country = z.input<typeof countrySchema>;
 
-export const countryDefaultValues: CountryFormValues = {
+export const countryDefaultValues: Country = {
   name: "",
   iso2Code: "",
   iso3Code: "",
   phoneCode: "",
   currencyCode: "",
+  deactivated: true,
 };
 
-export const countriesDataSchema = z.array(
-  countrySchema.extend({
-    countryId: z.number(),
-  }),
-);
+export type CountryPutPayload = {
+  countryId: number;
+  country: Partial<Country>;
+};
 
-export type Country = z.infer<typeof countriesDataSchema>[number];
-export type CountriesData = z.infer<typeof countriesDataSchema>;
+export const countryApiSchema = countrySchema
+  .extend({
+    countryId: z.number(),
+    deactivatedAt: z.coerce.date().nullable(),
+  })
+  .omit({ deactivated: true });
+
+export const countryApiDataSchema = z.array(countryApiSchema);
+
+export type ApiCountry = z.infer<typeof countryApiSchema>;
