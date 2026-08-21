@@ -12,23 +12,14 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  StatusFilter,
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
-import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { StateModal } from "@/app/(home)/master-management/state/state-modal";
 
 import { deleteState } from "@/lib/api/master-management/states";
-import { STATUS_OPTIONS } from "@/lib/constants";
 import { State } from "@/lib/schemas";
-import { StatusEnum } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
@@ -154,26 +145,7 @@ export function StateList({ response }: StateListTableProps) {
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
       >
-        <Field orientation="horizontal" className="w-auto">
-          <FieldLabel>Status</FieldLabel>
-
-          <Select
-            defaultValue={StatusEnum.ACTIVE}
-            value={searchParams.get("status") ?? undefined}
-            onValueChange={(value) => setParams({ status: value })}
-          >
-            <SelectTrigger className="max-w-fit">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              {STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={String(option.value)}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+        <StatusFilter />
       </TableHeader>
 
       <CommonTable<State> table={table} errorMessage={errorMessage} />
