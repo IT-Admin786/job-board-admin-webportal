@@ -25,6 +25,7 @@ export const stateSchema = z.object({
   name: nameSchema({ name: "State Name" }),
   code: stateCodeSchema(),
   countryId: idSchema({ name: "Country" }),
+  deactivated: z.boolean().optional(),
 });
 
 export type StateFormValues = z.infer<typeof stateSchema>;
@@ -33,6 +34,7 @@ export const stateDefaultValues: StateFormValues = {
   name: "",
   code: "",
   countryId: "",
+  deactivated: true,
 };
 
 export const statesDataSchema = z.array(
@@ -41,6 +43,7 @@ export const statesDataSchema = z.array(
     name: z.string(),
     code: z.string(),
     countryId: z.number(),
+    deactivatedAt: z.coerce.date().nullable(),
   }),
 );
 

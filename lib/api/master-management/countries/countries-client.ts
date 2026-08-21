@@ -1,5 +1,6 @@
-import { ApiCountry, Country, CountryPutPayload } from "@/lib/schemas";
+import { ApiCountry, Country } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types/api/api";
+import { CountryPutPayload } from "@/lib/types/api/country";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 

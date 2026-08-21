@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -10,23 +11,28 @@ import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
+import { SwitchInput } from "@/components/common/switch-input";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 
 import { getCountries } from "@/lib/api/master-management/countries/countries";
-import { createState } from "@/lib/api/master-management/states";
+import { createState, updateState } from "@/lib/api/master-management/states";
 import {
+  State,
   stateDefaultValues,
   StateFormValues,
   stateSchema,
 } from "@/lib/schemas/master-management/state";
+import { ModalPropsWithoutChildren } from "@/lib/types";
+import { getApiMessage } from "@/lib/utils";
 
-interface StateDetailsProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+type StateModalProps = ModalPropsWithoutChildren & {
+  defaultValues?: State;
+};
 
-const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
+const StateModal = ({ defaultValues, ...props }: StateModalProps) => {
+  const isEdit = defaultValues !== undefined;
+  const operation = isEdit ? "Update" : "Add";
   const router = useRouter();
 
   const { data: countries = [], isLoading: isLoadingCountries } = useQuery({
@@ -35,7 +41,7 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
       const response = await getCountries({});
       return response.data ?? [];
     },
-    enabled: isOpen,
+    enabled: props.isOpen,
   });
 
   const {
@@ -54,23 +60,49 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     mutationFn: createState,
   });
 
-  const onSubmit = async (data: StateFormValues) => {
-    const response = await createStateMutation(data);
-
-    if (!response.success) {
-      toast.error(response.message || "Failed to create state");
-      return;
-    }
-    reset();
-    onClose();
-    router.refresh();
-    toast.success(response.message || "State saved successfully");
-  };
+  const { mutateAsync: updateStateMutation } = useMutation({
+    mutationFn: updateState,
+  });
 
   const handleClose = () => {
-    reset();
-    onClose();
+    reset(stateDefaultValues);
+    props.onClose();
   };
+
+  const onSubmit = async (payload: StateFormValues) => {
+    const status = payload.deactivated;
+
+    if (payload.deactivated !== undefined) {
+      payload.deactivated = !status;
+    }
+
+    const response =
+      isEdit && defaultValues
+        ? await updateStateMutation({
+            stateId: defaultValues.stateId,
+            state: payload,
+          })
+        : await createStateMutation(payload);
+
+    if (!response.success) {
+      toast.error(getApiMessage(response));
+      return;
+    }
+    handleClose();
+    router.refresh();
+    toast.success(getApiMessage(response));
+  };
+
+  useEffect(() => {
+    if (isEdit && defaultValues) {
+      reset({
+        name: defaultValues.name,
+        code: defaultValues.code,
+        countryId: String(defaultValues.countryId),
+        deactivated: !Boolean(defaultValues.deactivatedAt),
+      });
+    }
+  }, [defaultValues, isEdit, reset]);
 
   const selectedCountryId = useWatch({ control, name: "countryId" });
 
@@ -82,12 +114,28 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
     : null;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
+    <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
-        title="Add State"
-        subtitle="Create new state here. Click save when you're done."
+        title={`${operation} State`}
+        subtitle={`${operation} ${!isEdit ? "new" : ""} state here. Click save when you're done.`}
       />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <Controller
+          name="deactivated"
+          control={control}
+          render={({ field, fieldState }) => (
+            <SwitchInput
+              orientation="horizontal"
+              disabled={isSubmitting}
+              label="Status"
+              startLabel="Inactive"
+              endLabel="Active"
+              error={fieldState.error?.message}
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          )}
+        />
         <Controller
           name="name"
           control={control}
@@ -137,9 +185,9 @@ const StateModal = ({ isOpen, onClose }: StateDetailsProps) => {
                 value: selectedOption,
                 onValueChange: (option) => {
                   if (option) {
-                    field.onChange(option.value);
+                    field.onChange(String(option.value));
                   } else {
-                    field.onChange(null);
+                    field.onChange("");
                   }
                 },
                 items: countries.map((c) => ({
