@@ -67,11 +67,6 @@ export const countryDefaultValues: Country = {
   deactivated: true,
 };
 
-export type CountryPutPayload = {
-  countryId: number;
-  country: Partial<Country>;
-};
-
 export const countryApiSchema = countrySchema
   .extend({
     countryId: z.number(),

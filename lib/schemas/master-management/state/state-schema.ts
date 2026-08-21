@@ -49,8 +49,3 @@ export const statesDataSchema = z.array(
 
 export type State = z.infer<typeof statesDataSchema>[number];
 export type StatesData = z.infer<typeof statesDataSchema>;
-
-export type StatePutPayload = {
-  stateId: number;
-  state: Partial<StateFormValues>;
-};

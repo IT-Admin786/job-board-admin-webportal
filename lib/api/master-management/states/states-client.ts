@@ -1,5 +1,6 @@
-import { State, StateFormValues, StatePutPayload } from "@/lib/schemas";
+import { State, StateFormValues } from "@/lib/schemas";
 import { RequestMethod } from "@/lib/types/api/api";
+import { StatePutPayload } from "@/lib/types/api/state";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
