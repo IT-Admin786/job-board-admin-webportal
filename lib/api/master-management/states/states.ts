@@ -6,17 +6,20 @@ import {
 } from "@/lib/schemas/master-management/state";
 import serverApi from "@/lib/utils/api/server-requests";
 
-interface GetStatesProps {
+type GetStatesProps = {
   search?: string;
-}
+  page?: string;
+  limit?: string;
+  status?: string;
+};
 
-export async function getStates({
-  search,
-}: GetStatesProps): Promise<ApiResponse<StatesData>> {
+export async function getStates(
+  query: GetStatesProps,
+): Promise<ApiPaginationResponse<StatesData>> {
   try {
     const response = await serverApi({
       path: "/states",
-      query: { search: search ?? "" },
+      query,
     });
 
     return {

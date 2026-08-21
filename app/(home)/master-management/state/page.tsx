@@ -4,17 +4,16 @@ import { getStates } from "@/lib/api/master-management/states";
 
 interface PageProps {
   searchParams: Promise<{
-    search: string;
+    search?: string;
+    page?: string;
+    limit?: string;
+    status?: string;
   }>;
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { search } = await searchParams;
-  const response = await getStates({ search });
+  const { search, page, limit, status } = await searchParams;
+  const response = await getStates({ search, page, limit, status });
 
-  return (
-    <>
-      <StateList statesData={response.data || []} />
-    </>
-  );
+  return <StateList response={response} />;
 }
