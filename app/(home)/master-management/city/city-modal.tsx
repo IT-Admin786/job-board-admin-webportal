@@ -1,6 +1,9 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -8,23 +11,28 @@ import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { SelectWithLabel } from "@/components/common/select-with-label";
+import { SwitchInput } from "@/components/common/switch-input";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 
-import { createCity } from "@/lib/api/master-management/city";
+import { createCity, updateCity } from "@/lib/api/master-management/city";
 import { getStates } from "@/lib/api/master-management/states/states";
 import {
+  City,
   cityDefaultValues,
   CityFormValues,
   citySchema,
 } from "@/lib/schemas/master-management/city/city-schema";
+import { ModalPropsWithoutChildren } from "@/lib/types";
+import { debugLog, getApiMessage } from "@/lib/utils";
 
-interface CityDetailsProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+type CityModalProps = ModalPropsWithoutChildren & {
+  defaultValues?: City;
+};
 
-const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
+const CitiesModal = ({ defaultValues, ...props }: CityModalProps) => {
+  const isEdit = defaultValues !== undefined;
+  const operation = isEdit ? "Update" : "Add";
   const router = useRouter();
 
   const {
@@ -43,35 +51,64 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
     mutationFn: createCity,
   });
 
-  const onSubmit = async (data: CityFormValues) => {
-    const response = await createCityMutation(data);
+  const { mutateAsync: updateCityMutation } = useMutation({
+    mutationFn: updateCity,
+  });
+
+  const handleClose = () => {
+    reset(cityDefaultValues);
+    props.onClose();
+  };
+
+  const onSubmit = async (payload: CityFormValues) => {
+    const status = payload.deactivated;
+
+    if (payload.deactivated !== undefined) {
+      payload.deactivated = !status;
+    }
+
+    const response =
+      isEdit && defaultValues
+        ? await updateCityMutation({
+            cityId: defaultValues.cityId,
+            city: payload,
+          })
+        : await createCityMutation(payload);
 
     if (!response.success) {
-      toast.error(response.message || "Failed to create city");
+      toast.error(getApiMessage(response));
       return;
     }
     handleClose();
     router.refresh();
-    toast.success(response.message || "City saved successfully");
+    toast.success(getApiMessage(response));
   };
 
-  const handleClose = () => {
-    reset();
-    onClose();
-  };
+  useEffect(() => {
+    debugLog.info(defaultValues);
+    if (isEdit && defaultValues) {
+      reset({
+        name: defaultValues.name,
+        code: defaultValues.code,
+        stateId: String(defaultValues.stateId),
+        deactivated: !Boolean(defaultValues.deactivatedAt),
+      });
+    }
+  }, [defaultValues, isEdit, reset]);
+
   const { data: statesData = [], isLoading: isLoadingStates } = useQuery({
     queryKey: ["states"],
     queryFn: async () => {
       const response = await getStates({});
       return response.data ?? [];
     },
-    enabled: isOpen,
+    enabled: props.isOpen,
   });
 
   const selectedStateId = useWatch({ control, name: "stateId" });
 
   const selectedState = statesData.find(
-    (state) => state.stateId === Number(selectedStateId),
+    (state) => String(state.stateId) === String(selectedStateId),
   );
 
   const selectedOption = selectedState
@@ -79,12 +116,28 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
     : null;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
+    <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
-        title="Add city"
-        subtitle="Create new city here. Click save when you're done."
+        title={`${operation} City`}
+        subtitle={`${operation} ${!isEdit ? "new" : ""} city here. Click save when you're done.`}
       />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <Controller
+          name="deactivated"
+          control={control}
+          render={({ field, fieldState }) => (
+            <SwitchInput
+              orientation="horizontal"
+              disabled={isSubmitting}
+              label="Status"
+              startLabel="Inactive"
+              endLabel="Active"
+              error={fieldState.error?.message}
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          )}
+        />
         <Controller
           name="name"
           control={control}
@@ -134,9 +187,9 @@ const CitiesModal = ({ isOpen, onClose }: CityDetailsProps) => {
                 value: selectedOption,
                 onValueChange: (option) => {
                   if (option) {
-                    field.onChange(option.value);
+                    field.onChange(String(option.value));
                   } else {
-                    field.onChange(null);
+                    field.onChange("");
                   }
                 },
                 items: statesData.map((c) => ({
