@@ -12,6 +12,7 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  StatusFilter,
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -135,7 +136,7 @@ export function CityList({ response }: CityListTableProps) {
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
       />
-
+      <StatusFilter />
       <CommonTable<City> table={table} />
 
       <CitiesModal
