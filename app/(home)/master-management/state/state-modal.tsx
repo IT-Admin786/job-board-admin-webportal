@@ -76,13 +76,12 @@ const StateModal = ({ defaultValues, ...props }: StateModalProps) => {
       payload.deactivated = !status;
     }
 
-    const response =
-      isEdit && defaultValues
-        ? await updateStateMutation({
-            stateId: defaultValues.stateId,
-            state: payload,
-          })
-        : await createStateMutation(payload);
+    const response = isEdit
+      ? await updateStateMutation({
+          stateId: defaultValues.stateId,
+          state: payload,
+        })
+      : await createStateMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -94,10 +93,9 @@ const StateModal = ({ defaultValues, ...props }: StateModalProps) => {
   };
 
   useEffect(() => {
-    if (isEdit && defaultValues) {
+    if (isEdit) {
       reset({
-        name: defaultValues.name,
-        code: defaultValues.code,
+        ...defaultValues,
         countryId: String(defaultValues.countryId),
         deactivated: !Boolean(defaultValues.deactivatedAt),
       });

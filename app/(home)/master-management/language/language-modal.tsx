@@ -58,13 +58,12 @@ const LanguageModal = ({ defaultValues, ...props }: LanguageModalProps) => {
   };
 
   const onSubmit = async (payload: LanguageFormValues) => {
-    const response =
-      isEdit && defaultValues
-        ? await updateLanguageMutation({
-            languageId: defaultValues.languageId,
-            language: payload,
-          })
-        : await createLanguageMutation(payload);
+    const response = isEdit
+      ? await updateLanguageMutation({
+          languageId: defaultValues.languageId,
+          language: payload,
+        })
+      : await createLanguageMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -76,8 +75,8 @@ const LanguageModal = ({ defaultValues, ...props }: LanguageModalProps) => {
   };
 
   useEffect(() => {
-    if (isEdit && defaultValues) {
-      reset({ name: defaultValues.name });
+    if (isEdit) {
+      reset(defaultValues);
     }
   }, [defaultValues, isEdit, reset]);
 

@@ -24,7 +24,7 @@ import {
   citySchema,
 } from "@/lib/schemas/master-management/city/city-schema";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import { debugLog, getApiMessage } from "@/lib/utils";
+import { getApiMessage } from "@/lib/utils";
 
 type CityModalProps = ModalPropsWithoutChildren & {
   defaultValues?: City;
@@ -67,13 +67,12 @@ const CitiesModal = ({ defaultValues, ...props }: CityModalProps) => {
       payload.deactivated = !status;
     }
 
-    const response =
-      isEdit && defaultValues
-        ? await updateCityMutation({
-            cityId: defaultValues.cityId,
-            city: payload,
-          })
-        : await createCityMutation(payload);
+    const response = isEdit
+      ? await updateCityMutation({
+          cityId: defaultValues.cityId,
+          city: payload,
+        })
+      : await createCityMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -85,11 +84,9 @@ const CitiesModal = ({ defaultValues, ...props }: CityModalProps) => {
   };
 
   useEffect(() => {
-    debugLog.info(defaultValues);
-    if (isEdit && defaultValues) {
+    if (isEdit) {
       reset({
-        name: defaultValues.name,
-        code: defaultValues.code,
+        ...defaultValues,
         stateId: String(defaultValues.stateId),
         deactivated: !Boolean(defaultValues.deactivatedAt),
       });

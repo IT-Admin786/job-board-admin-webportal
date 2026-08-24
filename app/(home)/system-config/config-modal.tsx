@@ -67,13 +67,12 @@ const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
   };
 
   const onSubmit = async (payload: SystemConfigInput) => {
-    const response =
-      isEdit && defaultValues
-        ? await updateSystemConfigMutation({
-            systemConfigId: defaultValues.systemConfigId,
-            config: payload,
-          })
-        : await createSystemConfigMutation(payload);
+    const response = isEdit
+      ? await updateSystemConfigMutation({
+          systemConfigId: defaultValues.systemConfigId,
+          config: payload,
+        })
+      : await createSystemConfigMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -85,13 +84,8 @@ const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
   };
 
   useEffect(() => {
-    if (isEdit && defaultValues) {
-      reset({
-        configKey: defaultValues.configKey,
-        configValue: defaultValues.configValue,
-        inputType: defaultValues.inputType,
-        isSystemDefined: defaultValues.isSystemDefined,
-      });
+    if (isEdit) {
+      reset(defaultValues);
     }
   }, [defaultValues, isEdit, reset]);
 
