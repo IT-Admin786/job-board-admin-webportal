@@ -25,6 +25,7 @@ export const PATH_LABELS = {
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
   CONTACT_LIST: "Contact",
+  MASTER: "Master",
 } as const;
 
 export const PATHS = {
@@ -35,6 +36,7 @@ export const PATHS = {
     CITY: "/master-management/city",
     LANGUAGE: "/master-management/language",
     BENEFIT: "/master-management/benefit",
+    MASTER: "/master-management/master",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
