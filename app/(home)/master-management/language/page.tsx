@@ -1,19 +1,18 @@
+import { LanguageList } from "@/app/(home)/master-management/language/language-list";
+
 import { getLanguages } from "@/lib/api/master-management/languages/languages";
-import { LanguageList } from "./language-list";
 
 interface PageProps {
   searchParams: Promise<{
-    search: string;
+    search?: string;
+    page?: string;
+    limit?: string;
   }>;
 }
-const page = async ({ searchParams }: PageProps) => {
-  const { search } = await searchParams;
-  const response = await getLanguages({ search });
-  return (
-    <div className="border-t text-foreground bg-background">
-      <LanguageList languagesData={response.data || []} />
-    </div>
-  );
-};
 
-export default page;
+export default async function Page({ searchParams }: PageProps) {
+  const { search, page, limit } = await searchParams;
+  const response = await getLanguages({ search, page, limit });
+
+  return <LanguageList response={response} />;
+}
