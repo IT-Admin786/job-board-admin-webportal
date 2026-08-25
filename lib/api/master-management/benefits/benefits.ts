@@ -15,7 +15,7 @@ export async function getBenefits({
   search,
   page,
   limit,
-}: BenefitDetailsParams): Promise<ApiResponse<BenefitsData>> {
+}: BenefitDetailsParams): Promise<ApiPaginationResponse<BenefitsData>> {
   try {
     const response = await serverApi({
       path: "/benefits",

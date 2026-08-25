@@ -4,15 +4,15 @@ import { getBenefits } from "@/lib/api/master-management/benefits/benefits";
 
 interface PageProps {
   searchParams: Promise<{
-    search: string;
+    search?: string;
+    page?: string;
+    limit?: string;
   }>;
 }
 
-const page = async ({ searchParams }: PageProps) => {
-  const { search } = await searchParams;
-  const response = await getBenefits({ search });
+export default async function Page({ searchParams }: PageProps) {
+  const { search, page, limit } = await searchParams;
+  const response = await getBenefits({ search, page, limit });
 
-  return <BenefitList benefitsData={response.data || []} />;
-};
-
-export default page;
+  return <BenefitList response={response} />;
+}

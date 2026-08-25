@@ -3,7 +3,11 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { useState } from "react";
 
-import { CommonTable, TableHeader } from "@/components/common";
+import {
+  CommonPagination,
+  CommonTable,
+  TableHeader,
+} from "@/components/common";
 import BenefitModal from "@/app/(home)/master-management/benefit/benefit-modal";
 
 import { BenefitFormValues } from "@/lib/schemas/master-management/benefit/benefit-schema";
@@ -18,15 +22,19 @@ const columns: ColumnDef<BenefitFormValues>[] = [
 ];
 
 interface BenefitListProps {
-  benefitsData: BenefitFormValues[];
+  response: ApiPaginationResponse<BenefitFormValues[]>;
 }
 
-export function BenefitList({ benefitsData }: BenefitListProps) {
-  const { setParams } = useQueryParams();
+export function BenefitList({ response }: BenefitListProps) {
+  const { searchParams, setParams } = useQueryParams();
   const [isOpen, setIsOpen] = useState(false);
   const handleClose = () => setIsOpen(false);
 
-  const table = useTable<BenefitFormValues>(benefitsData, columns);
+  const total = response.total;
+  const page = searchParams.get("page");
+  const limit = searchParams.get("limit");
+
+  const table = useTable<BenefitFormValues>(response.data || [], columns);
 
   return (
     <div className="space-y-4">
@@ -40,6 +48,8 @@ export function BenefitList({ benefitsData }: BenefitListProps) {
       <CommonTable<BenefitFormValues> table={table} />
 
       <BenefitModal isOpen={isOpen} onClose={handleClose} />
+
+      <CommonPagination total={total} page={page} limit={limit} />
     </div>
   );
 }
