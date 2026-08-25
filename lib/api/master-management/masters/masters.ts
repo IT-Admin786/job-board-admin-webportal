@@ -13,14 +13,13 @@ type GetMastersParams = {
   status?: string;
 };
 
-export async function getMasters({
-  status,
-  ...query
-}: GetMastersParams): Promise<ApiPaginationResponse<MasterData>> {
+export async function getMasters(
+  query: GetMastersParams,
+): Promise<ApiPaginationResponse<MasterData>> {
   try {
     const response = await serverApi({
       path: "/masters",
-      query: { ...query, status: status ?? "" },
+      query,
     });
 
     return {
