@@ -20,7 +20,7 @@ export async function getMasters({
   try {
     const response = await serverApi({
       path: "/masters",
-      query: { ...query, activeStatus: status ?? "" },
+      query: { ...query, status: status ?? "" },
     });
 
     return {
