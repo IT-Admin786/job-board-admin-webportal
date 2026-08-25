@@ -143,8 +143,10 @@ export function ConfigList({ response }: ConfigListTableProps) {
         subtitle="Manage System configs"
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
-      />
-      <StatusFilter />
+      >
+        <StatusFilter />
+      </TableHeader>
+
       <CommonTable<Config> table={table} errorMessage={errorMessage} />
 
       <ConfigModal
