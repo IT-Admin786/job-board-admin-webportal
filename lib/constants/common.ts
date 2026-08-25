@@ -26,6 +26,7 @@ export const PATH_LABELS = {
   CONTACT_CREATE: "Contact Create",
   CONTACT_LIST: "Contact",
   MASTER: "Master",
+  CERTIFICATION_AREA_TYPE: "Certification Area Type",
 } as const;
 
 export const PATHS = {
@@ -37,6 +38,7 @@ export const PATHS = {
     LANGUAGE: "/master-management/language",
     BENEFIT: "/master-management/benefit",
     MASTER: "/master-management/master",
+    CERTIFICATION_AREA_TYPE: "/master-management/certification-area-type",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
