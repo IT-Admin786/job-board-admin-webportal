@@ -1,7 +1,7 @@
 import {
   ApiSchoolType,
   SchoolTypeFormValues,
-} from "@/lib/schemas/district-and-school/school-type";
+} from "@/lib/schemas/master-management/school-type";
 import { RequestMethod } from "@/lib/types/api";
 import { SchoolTypePutPayload } from "@/lib/types/api/school-type";
 import { handleApiError } from "@/lib/utils";

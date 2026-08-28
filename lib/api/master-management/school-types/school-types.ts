@@ -3,7 +3,7 @@
 import {
   schoolTypeApiDataSchema,
   SchoolTypeData,
-} from "@/lib/schemas/district-and-school/school-type";
+} from "@/lib/schemas/master-management/school-type";
 import serverApi from "@/lib/utils/api/server-requests";
 
 type GetSchoolTypesParams = {

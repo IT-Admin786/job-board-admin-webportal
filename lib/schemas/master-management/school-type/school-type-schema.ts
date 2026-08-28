@@ -13,7 +13,6 @@ export const schoolTypeDefaultValue: SchoolTypeFormValues = {
 };
 
 export const schoolTypeApiSchema = schoolTypeSchema.extend({
-  name: z.string(),
   schoolTypeId: z.string(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),

@@ -15,13 +15,13 @@ import { DialogFooter } from "@/components/ui/dialog";
 import {
   createSchoolType,
   updateSchoolType,
-} from "@/lib/api/district-and-school/school-types";
+} from "@/lib/api/master-management/school-types";
 import {
   ApiSchoolType,
   schoolTypeDefaultValue,
   SchoolTypeFormValues,
   schoolTypeSchema,
-} from "@/lib/schemas/district-and-school/school-type";
+} from "@/lib/schemas/master-management/school-type";
 import { ModalPropsWithoutChildren } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 

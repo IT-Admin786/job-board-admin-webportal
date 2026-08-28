@@ -1,4 +1,4 @@
-import { SchoolTypeFormValues } from "@/lib/schemas/district-and-school/school-type";
+import { SchoolTypeFormValues } from "@/lib/schemas/master-management/school-type";
 
 export type SchoolTypePutPayload = {
   schoolTypeId: string;

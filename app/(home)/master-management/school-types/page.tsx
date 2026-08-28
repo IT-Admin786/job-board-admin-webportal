@@ -1,6 +1,6 @@
-import { SchoolTypeList } from "@/app/(home)/district-and-school/school-types/school-types-list";
+import { SchoolTypeList } from "@/app/(home)/master-management/school-types/school-types-list";
 
-import { getSchoolTypes } from "@/lib/api/district-and-school/school-types/school-types";
+import { getSchoolTypes } from "@/lib/api/master-management/school-types/school-types";
 
 interface PageProps {
   searchParams: Promise<{

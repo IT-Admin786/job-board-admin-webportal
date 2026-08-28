@@ -13,10 +13,10 @@ import {
   ConfirmModal,
   TableHeader,
 } from "@/components/common";
-import { SchoolTypeModal } from "@/app/(home)/district-and-school/school-types/school-types-modal";
+import { SchoolTypeModal } from "@/app/(home)/master-management/school-types/school-types-modal";
 
-import { deleteSchoolType } from "@/lib/api/district-and-school/school-types";
-import { ApiSchoolType } from "@/lib/schemas/district-and-school/school-type";
+import { deleteSchoolType } from "@/lib/api/master-management/school-types";
+import { ApiSchoolType } from "@/lib/schemas/master-management/school-type";
 import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
 import { useQueryParams } from "@/hooks/use-search-params";

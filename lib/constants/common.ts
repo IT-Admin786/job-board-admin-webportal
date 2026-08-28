@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import { Bolt, House, LockKeyhole, School, Settings } from "lucide-react";
+import { Bolt, House, LockKeyhole, Settings } from "lucide-react";
 
 import {
   PathIcon,
@@ -11,7 +11,6 @@ import {
 
 export const PATH_LABELS = {
   MASTER_MANAGEMENT: "Master Management",
-  DISTRICT_AND_SCHOOL: "District and School",
   SCHOOL_TYPES: "School Types",
   HOME: "Home",
   COUNTRY: "Country",
@@ -41,9 +40,7 @@ export const PATHS = {
     MASTER: "/master-management/master",
     CERTIFICATION_AREA_TYPE: "/master-management/certification-area-type",
     CERTIFICATION_AREAS: "/master-management/certification-areas",
-  },
-  DISTRICT_AND_SCHOOL: {
-    SCHOOL_TYPES: "/district-and-school/school-types",
+    SCHOOL_TYPES: "/master-management/school-types",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
@@ -60,7 +57,6 @@ export const PATHS = {
 export const PATH_ICONS = {
   HOME: House,
   MASTER_MANAGEMENT: Settings,
-  DISTRICT_AND_SCHOOL: School,
   AUTH: LockKeyhole,
   SYSTEM_CONFIG: Bolt,
 } satisfies PathIcon;
