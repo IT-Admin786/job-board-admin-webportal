@@ -135,8 +135,10 @@ export function CityList({ response }: CityListTableProps) {
         addLabel="Add City"
         onAdd={() => setIsOpen(true)}
         onSearch={(query) => setParams({ search: query })}
-      />
-      <StatusFilter />
+      >
+        <StatusFilter />
+      </TableHeader>
+
       <CommonTable<City> table={table} />
 
       <CitiesModal
