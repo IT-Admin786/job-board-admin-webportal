@@ -1,5 +1,5 @@
 import { cva } from "class-variance-authority";
-import { Bolt, House, LockKeyhole, Settings } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 
 import {
   PathIcon,
@@ -55,10 +55,7 @@ export const PATHS = {
 } satisfies PathTree;
 
 export const PATH_ICONS = {
-  HOME: House,
-  MASTER_MANAGEMENT: Settings,
   AUTH: LockKeyhole,
-  SYSTEM_CONFIG: Bolt,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
