@@ -24,7 +24,6 @@ import { getStates } from "@/lib/api/master-management/states/states";
 import {
   Address,
   addressDefaultValues,
-  addressEditSchema,
   AddressFormValues,
   addressSchema,
 } from "@/lib/schemas/district-and-school/address/address-schema";
@@ -46,15 +45,8 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
     control,
     formState: { isSubmitting },
   } = useForm<AddressFormValues>({
-    resolver: (values, context, options) =>
-      (isEdit ? zodResolver(addressEditSchema) : zodResolver(addressSchema))(
-        values,
-        context,
-        options,
-      ),
+    resolver: zodResolver(addressSchema),
     defaultValues: addressDefaultValues,
-    mode: "onSubmit",
-    reValidateMode: "onSubmit",
   });
 
   const { mutateAsync: createAddressMutation } = useMutation({
@@ -71,16 +63,12 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   };
 
   const onSubmit = async (payload: AddressFormValues) => {
-    const { latitude, longitude, ...rest } = payload;
-    const coordinates =
-      latitude && longitude ? `${latitude},${longitude}` : undefined;
-
     const response = isEdit
       ? await updateAddressMutation({
           addressId: defaultValues.addressId,
-          address: { ...rest, coordinates },
+          address: payload,
         })
-      : await createAddressMutation({ ...rest, coordinates });
+      : await createAddressMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -93,10 +81,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
 
   useEffect(() => {
     if (isEdit) {
-      const coordinates = defaultValues.location?.coordinates;
-      const [longitude, latitude] = Array.isArray(coordinates)
-        ? coordinates
-        : [undefined, undefined];
+      const [longitude, latitude] = defaultValues.location.coordinates;
 
       reset({
         addressLine1: defaultValues.addressLine1,
@@ -105,8 +90,8 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
         stateId: String(defaultValues.stateId),
         cityId: String(defaultValues.cityId),
         zipCode: defaultValues.zipCode,
-        latitude: latitude !== undefined ? String(latitude) : "",
-        longitude: longitude !== undefined ? String(longitude) : "",
+        latitude: String(latitude),
+        longitude: String(longitude),
       });
     }
   }, [defaultValues, isEdit, reset]);
@@ -307,7 +292,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
                 placeholder: "Enter latitude",
                 disabled: isSubmitting,
               }}
-              required={!isEdit}
+              required
               orientation="horizontal"
               error={fieldState.error?.message}
             />
@@ -325,7 +310,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
                 placeholder: "Enter longitude",
                 disabled: isSubmitting,
               }}
-              required={!isEdit}
+              required
               orientation="horizontal"
               error={fieldState.error?.message}
             />

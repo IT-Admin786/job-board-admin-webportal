@@ -1,6 +1,6 @@
 import {
   Address,
-  AddressApiPayload,
+  AddressFormValues,
 } from "@/lib/schemas/district-and-school/address";
 import { RequestMethod } from "@/lib/types/api";
 import { AddressPutPayload } from "@/lib/types/api/address";
@@ -8,10 +8,10 @@ import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function createAddress(
-  payload: AddressApiPayload,
-): Promise<ApiResponse<AddressApiPayload>> {
+  payload: AddressFormValues,
+): Promise<ApiResponse<AddressFormValues>> {
   try {
-    return await api<AddressApiPayload>({
+    return await api<AddressFormValues>({
       path: "/addresses",
       method: RequestMethod.POST,
       body: payload,
@@ -26,9 +26,9 @@ export async function createAddress(
 
 export async function updateAddress(
   payload: AddressPutPayload,
-): Promise<ApiResponse<AddressApiPayload>> {
+): Promise<ApiResponse<AddressFormValues>> {
   try {
-    const response = await api<Partial<AddressApiPayload>>({
+    const response = await api<Partial<AddressFormValues>>({
       path: `/addresses/${payload.addressId}`,
       method: RequestMethod.PUT,
       body: payload.address,
@@ -54,7 +54,7 @@ export async function deleteAddress(
 }
 
 export async function restoreAddress(
-  addressId: number,
+  addressId: string,
 ): Promise<ApiResponse<Address>> {
   try {
     const response = await api<Address>({
