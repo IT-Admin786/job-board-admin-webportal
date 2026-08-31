@@ -15,10 +15,14 @@ import {
   StatusFilter,
   TableHeader,
 } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { SwitchInput } from "@/components/common/switch-input";
 import { StateModal } from "@/app/(home)/master-management/state/state-modal";
 
-import { deleteState } from "@/lib/api/master-management/states";
+import {
+  activateState,
+  deactivateState,
+  deleteState,
+} from "@/lib/api/master-management/states";
 import { State } from "@/lib/schemas";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
@@ -27,6 +31,7 @@ import { useTable } from "@/hooks/use-table";
 function getStateColumns(
   onEdit: (state: State) => void,
   onDelete: (state: State) => void,
+  onToggleStatus: (state: State) => void,
 ): ColumnDef<State>[] {
   return [
     {
@@ -46,13 +51,17 @@ function getStateColumns(
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
-      cell: ({ cell }) => {
+      cell: ({ cell, row }) => {
         const isDeactivated = cell.getValue() ? true : false;
 
         return (
-          <Badge variant={isDeactivated ? "destructive" : "success"}>
-            {isDeactivated ? "Inactive" : "Active"}
-          </Badge>
+          <SwitchInput
+            label=""
+            aria-label="Toggle state status"
+            startLabel={isDeactivated ? "Inactive" : "Active"}
+            checked={!isDeactivated}
+            onCheckedChange={() => onToggleStatus(row.original)}
+          />
         );
       },
     },
@@ -91,6 +100,8 @@ export function StateList({ response }: StateListTableProps) {
   const [selectedState, setSelectedState] = useState<State>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState<boolean>(false);
+  const [isStatusLoading, setIsStatusLoading] = useState<boolean>(false);
 
   const router = useRouter();
 
@@ -104,6 +115,7 @@ export function StateList({ response }: StateListTableProps) {
   const handleOnClose = () => {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
+    setIsStatusModalOpen(false);
     setSelectedState(undefined);
   };
 
@@ -133,7 +145,32 @@ export function StateList({ response }: StateListTableProps) {
     setIsDeleteLoading(false);
   };
 
-  const columns = getStateColumns(onEdit, onDelete);
+  const onToggleStatus = (state: State) => {
+    setSelectedState(state);
+    setIsStatusModalOpen(true);
+  };
+
+  const onToggleStatusConfirm = async () => {
+    if (!selectedState) {
+      return;
+    }
+
+    setIsStatusLoading(true);
+    const response = selectedState.deactivatedAt
+      ? await activateState(selectedState.stateId)
+      : await deactivateState(selectedState.stateId);
+
+    if (response.success) {
+      toast.success(getApiMessage(response));
+      handleOnClose();
+      router.refresh();
+    } else {
+      toast.error(getApiMessage(response));
+    }
+    setIsStatusLoading(false);
+  };
+
+  const columns = getStateColumns(onEdit, onDelete, onToggleStatus);
 
   const table = useTable<State>(response?.data || [], columns);
 
@@ -166,6 +203,25 @@ export function StateList({ response }: StateListTableProps) {
         onConfirm={onDeleteConfirm}
         variant="destructive"
         isLoading={isDeleteLoading}
+      />
+
+      <ConfirmModal
+        title={
+          selectedState?.deactivatedAt
+            ? "Activate this state?"
+            : "Deactivate this state?"
+        }
+        subtitle={
+          selectedState?.deactivatedAt
+            ? "Are you sure you want to activate this state?"
+            : "Are you sure you want to deactivate this state?"
+        }
+        confirmLabel={selectedState?.deactivatedAt ? "Activate" : "Deactivate"}
+        isOpen={isStatusModalOpen}
+        onClose={handleOnClose}
+        onConfirm={onToggleStatusConfirm}
+        variant={selectedState?.deactivatedAt ? "default" : "destructive"}
+        isLoading={isStatusLoading}
       />
     </div>
   );

@@ -14,7 +14,7 @@ import {
   ConfirmModal,
   TableHeader,
 } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { SwitchInput } from "@/components/common/switch-input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -25,7 +25,11 @@ import {
 } from "@/components/ui/select";
 import { CountryModal } from "@/app/(home)/master-management/country/country-modal";
 
-import { deleteCountry } from "@/lib/api/master-management";
+import {
+  activateCountry,
+  deactivateCountry,
+  deleteCountry,
+} from "@/lib/api/master-management";
 import { STATUS_OPTIONS } from "@/lib/constants";
 import { ApiCountry } from "@/lib/schemas";
 import { StatusEnum } from "@/lib/types";
@@ -36,6 +40,7 @@ import { useTable } from "@/hooks/use-table";
 function getCountryColumns(
   onEdit: (country: ApiCountry) => void,
   onDelete: (country: ApiCountry) => void,
+  onToggleStatus: (country: ApiCountry) => void,
 ): ColumnDef<ApiCountry>[] {
   return [
     {
@@ -63,22 +68,27 @@ function getCountryColumns(
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
-      cell: ({ cell }) => {
+      cell: ({ cell, row }) => {
         const isDeactivated = cell.getValue() ? true : false;
 
         return (
-          <Badge variant={isDeactivated ? "destructive" : "success"}>
-            {isDeactivated ? "Inactive" : "Active"}
-          </Badge>
+          <SwitchInput
+            label=""
+            aria-label="Toggle country status"
+            startLabel={isDeactivated ? "Inactive" : "Active"}
+            checked={!isDeactivated}
+            onCheckedChange={() => onToggleStatus(row.original)}
+          />
         );
       },
     },
     {
       id: "actions",
       cell: ({ row }) => {
+        const isDeactivated = row.original.deactivatedAt ? true : false;
         const country = {
           ...row.original,
-          deactivated: row.original.deactivatedAt ? true : false,
+          deactivated: isDeactivated,
         };
         const actions: ActionOption[] = [
           {
@@ -87,6 +97,7 @@ function getCountryColumns(
             onClick: () => onEdit(country),
             disabled: false,
           },
+
           {
             label: "Delete",
             icon: Trash,
@@ -111,6 +122,8 @@ export function CountryList({ response }: CountryListTableProps) {
   const [selectedCountry, setSelectedCountry] = useState<ApiCountry>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState<boolean>(false);
+  const [isStatusLoading, setIsStatusLoading] = useState<boolean>(false);
 
   const router = useRouter();
 
@@ -124,6 +137,7 @@ export function CountryList({ response }: CountryListTableProps) {
   const handleOnClose = () => {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
+    setIsStatusModalOpen(false);
     setSelectedCountry(undefined);
   };
 
@@ -153,7 +167,32 @@ export function CountryList({ response }: CountryListTableProps) {
     setIsDeleteLoading(false);
   };
 
-  const columns = getCountryColumns(onEdit, onDelete);
+  const onToggleStatus = (country: ApiCountry) => {
+    setSelectedCountry(country);
+    setIsStatusModalOpen(true);
+  };
+
+  const onToggleStatusConfirm = async () => {
+    if (!selectedCountry) {
+      return;
+    }
+
+    setIsStatusLoading(true);
+    const response = selectedCountry.deactivatedAt
+      ? await activateCountry(selectedCountry.countryId)
+      : await deactivateCountry(selectedCountry.countryId);
+
+    if (response.success) {
+      toast.success(getApiMessage(response));
+      handleOnClose();
+      router.refresh();
+    } else {
+      toast.error(getApiMessage(response));
+    }
+    setIsStatusLoading(false);
+  };
+
+  const columns = getCountryColumns(onEdit, onDelete, onToggleStatus);
 
   const table = useTable<ApiCountry>(response?.data || [], columns);
 
@@ -205,6 +244,27 @@ export function CountryList({ response }: CountryListTableProps) {
         onConfirm={onDeleteConfirm}
         variant="destructive"
         isLoading={isDeleteLoading}
+      />
+
+      <ConfirmModal
+        title={
+          selectedCountry?.deactivatedAt
+            ? "Activate this country?"
+            : "Deactivate this country?"
+        }
+        subtitle={
+          selectedCountry?.deactivatedAt
+            ? "Are you sure you want to activate this country?"
+            : "Are you sure you want to deactivate this country?"
+        }
+        confirmLabel={
+          selectedCountry?.deactivatedAt ? "Activate" : "Deactivate"
+        }
+        isOpen={isStatusModalOpen}
+        onClose={handleOnClose}
+        onConfirm={onToggleStatusConfirm}
+        variant={selectedCountry?.deactivatedAt ? "default" : "destructive"}
+        isLoading={isStatusLoading}
       />
     </div>
   );

@@ -50,3 +50,29 @@ export async function deleteCity(city: City): Promise<ApiResponse<City>> {
     return handleApiError(e);
   }
 }
+
+export async function activateCity(cityId: number): Promise<ApiResponse<City>> {
+  try {
+    const response = await api<City>({
+      path: `/cities/${cityId}/activate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deactivateCity(
+  cityId: number,
+): Promise<ApiResponse<City>> {
+  try {
+    const response = await api<City>({
+      path: `/cities/${cityId}/deactivate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}

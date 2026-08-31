@@ -49,3 +49,31 @@ export async function deleteCountry(
     return handleApiError(e);
   }
 }
+
+export async function activateCountry(
+  countryId: number,
+): Promise<ApiResponse<ApiCountry>> {
+  try {
+    const response = await api<Country>({
+      path: `/countries/${countryId}/activate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deactivateCountry(
+  countryId: number,
+): Promise<ApiResponse<ApiCountry>> {
+  try {
+    const response = await api<Country>({
+      path: `/countries/${countryId}/deactivate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}

@@ -55,8 +55,7 @@ function getMasterColumns(
           <SwitchInput
             label=""
             aria-label="Toggle master status"
-            startLabel="Inactive"
-            endLabel="Active"
+            startLabel={isDeactivated ? "Inactive" : "Active"}
             checked={!isDeactivated}
             onCheckedChange={() => onToggleStatus(row.original)}
           />
