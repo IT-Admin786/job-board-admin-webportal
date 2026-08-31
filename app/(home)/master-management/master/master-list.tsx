@@ -14,7 +14,7 @@ import {
   StatusFilter,
   TableHeader,
 } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { SwitchInput } from "@/components/common/switch-input";
 import { MasterModal } from "@/app/(home)/master-management/master/master-modal";
 
 import {
@@ -48,13 +48,17 @@ function getMasterColumns(
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
-      cell: ({ cell }) => {
+      cell: ({ cell, row }) => {
         const isDeactivated = cell.getValue() ? true : false;
 
         return (
-          <Badge variant={isDeactivated ? "destructive" : "success"}>
-            {isDeactivated ? "Inactive" : "Active"}
-          </Badge>
+          <SwitchInput
+            label=""
+            aria-label="Toggle master status"
+            startLabel={isDeactivated ? "Inactive" : "Active"}
+            checked={!isDeactivated}
+            onCheckedChange={() => onToggleStatus(row.original)}
+          />
         );
       },
     },

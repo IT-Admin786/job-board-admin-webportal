@@ -47,3 +47,31 @@ export async function deleteState(state: State): Promise<ApiResponse<State>> {
     return handleApiError(e);
   }
 }
+
+export async function activateState(
+  stateId: number,
+): Promise<ApiResponse<State>> {
+  try {
+    const response = await api<State>({
+      path: `/states/${stateId}/activate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deactivateState(
+  stateId: number,
+): Promise<ApiResponse<State>> {
+  try {
+    const response = await api<State>({
+      path: `/states/${stateId}/deactivate`,
+      method: RequestMethod.PATCH,
+    });
+    return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}

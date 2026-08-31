@@ -15,17 +15,23 @@ import {
   StatusFilter,
   TableHeader,
 } from "@/components/common";
-import { Badge } from "@/components/ui/badge";
+import { SwitchInput } from "@/components/common/switch-input";
 import { CitiesModal } from "@/app/(home)/master-management/city/city-modal";
 
-import { deleteCity } from "@/lib/api/master-management/city";
+import {
+  activateCity,
+  deactivateCity,
+  deleteCity,
+} from "@/lib/api/master-management/city";
 import { City } from "@/lib/schemas/master-management";
+import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 function getCityColumns(
   onEdit: (city: City) => void,
   onDelete: (city: City) => void,
+  onToggleStatus: (city: City) => void,
 ): ColumnDef<City>[] {
   return [
     {
@@ -44,13 +50,17 @@ function getCityColumns(
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
-      cell: ({ cell }) => {
+      cell: ({ cell, row }) => {
         const isDeactivated = cell.getValue() ? true : false;
 
         return (
-          <Badge variant={isDeactivated ? "destructive" : "success"}>
-            {isDeactivated ? "Inactive" : "Active"}
-          </Badge>
+          <SwitchInput
+            label=""
+            aria-label="Toggle city status"
+            startLabel={isDeactivated ? "Inactive" : "Active"}
+            checked={!isDeactivated}
+            onCheckedChange={() => onToggleStatus(row.original)}
+          />
         );
       },
     },
@@ -94,10 +104,13 @@ export function CityList({ response }: CityListTableProps) {
   const [selectedCity, setSelectedCity] = useState<City>();
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState<boolean>(false);
+  const [isStatusLoading, setIsStatusLoading] = useState<boolean>(false);
 
   const handleClose = () => {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
+    setIsStatusModalOpen(false);
     setSelectedCity(undefined);
   };
 
@@ -125,7 +138,33 @@ export function CityList({ response }: CityListTableProps) {
     }
     setIsDeleteLoading(false);
   };
-  const columns = getCityColumns(onEdit, onDelete);
+
+  const onToggleStatus = (city: City) => {
+    setSelectedCity(city);
+    setIsStatusModalOpen(true);
+  };
+
+  const onToggleStatusConfirm = async () => {
+    if (!selectedCity) {
+      return;
+    }
+
+    setIsStatusLoading(true);
+    const response = selectedCity.deactivatedAt
+      ? await activateCity(selectedCity.cityId)
+      : await deactivateCity(selectedCity.cityId);
+
+    if (response.success) {
+      toast.success(getApiMessage(response));
+      handleClose();
+      router.refresh();
+    } else {
+      toast.error(getApiMessage(response));
+    }
+    setIsStatusLoading(false);
+  };
+
+  const columns = getCityColumns(onEdit, onDelete, onToggleStatus);
   const table = useTable<City>(response.data || [], columns);
 
   return (
@@ -156,6 +195,25 @@ export function CityList({ response }: CityListTableProps) {
         onConfirm={onDeleteConfirm}
         variant="destructive"
         isLoading={isDeleteLoading}
+      />
+
+      <ConfirmModal
+        title={
+          selectedCity?.deactivatedAt
+            ? "Activate this city?"
+            : "Deactivate this city?"
+        }
+        subtitle={
+          selectedCity?.deactivatedAt
+            ? "Are you sure you want to activate this city?"
+            : "Are you sure you want to deactivate this city?"
+        }
+        confirmLabel={selectedCity?.deactivatedAt ? "Activate" : "Deactivate"}
+        isOpen={isStatusModalOpen}
+        onClose={handleClose}
+        onConfirm={onToggleStatusConfirm}
+        variant={selectedCity?.deactivatedAt ? "default" : "destructive"}
+        isLoading={isStatusLoading}
       />
     </div>
   );
