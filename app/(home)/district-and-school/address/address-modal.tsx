@@ -24,6 +24,7 @@ import { getStates } from "@/lib/api/master-management/states/states";
 import {
   Address,
   addressDefaultValues,
+  AddressFormInput,
   AddressFormValues,
   addressSchema,
 } from "@/lib/schemas/district-and-school/address/address-schema";
@@ -43,8 +44,9 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { isSubmitting },
-  } = useForm<AddressFormValues>({
+  } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressSchema),
     defaultValues: addressDefaultValues,
   });
@@ -99,7 +101,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   const { data: countries = [], isLoading: isLoadingCountries } = useQuery({
     queryKey: ["countries"],
     queryFn: async () => {
-      const response = await getCountries({});
+      const response = await getCountries();
       return response.data ?? [];
     },
     enabled: props.isOpen,
@@ -108,7 +110,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   const { data: states = [], isLoading: isLoadingStates } = useQuery({
     queryKey: ["states"],
     queryFn: async () => {
-      const response = await getStates({});
+      const response = await getStates();
       return response.data ?? [];
     },
     enabled: props.isOpen,
@@ -117,7 +119,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   const { data: cities = [], isLoading: isLoadingCities } = useQuery({
     queryKey: ["cities"],
     queryFn: async () => {
-      const response = await getCities({});
+      const response = await getCities();
       return response.data ?? [];
     },
     enabled: props.isOpen,
@@ -147,6 +149,13 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   const selectedCityOption = selectedCity
     ? { value: selectedCity.cityId, label: selectedCity.name }
     : null;
+
+  const filteredStates = states.filter(
+    (state) => String(state.countryId) === String(selectedCountryId),
+  );
+  const filteredCities = cities.filter(
+    (city) => String(city.stateId) === String(selectedStateId),
+  );
 
   return (
     <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
@@ -203,6 +212,8 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
                 value: selectedCountryOption,
                 onValueChange: (option) => {
                   field.onChange(option ? String(option.value) : "");
+                  setValue("stateId", "");
+                  setValue("cityId", "");
                 },
                 items: countries.map((c) => ({
                   value: c.countryId,
@@ -227,13 +238,14 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
                 value: selectedStateOption,
                 onValueChange: (option) => {
                   field.onChange(option ? String(option.value) : "");
+                  setValue("cityId", "");
                 },
-                items: states.map((s) => ({
+                items: filteredStates.map((s) => ({
                   value: s.stateId,
                   label: s.name ?? "",
                 })),
               }}
-              isLoading={isLoadingStates}
+              isLoading={isLoadingStates || !selectedCountryId}
               placeholder="Select state"
             />
           )}
@@ -252,12 +264,12 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
                 onValueChange: (option) => {
                   field.onChange(option ? String(option.value) : "");
                 },
-                items: cities.map((c) => ({
+                items: filteredCities.map((c) => ({
                   value: c.cityId,
                   label: c.name ?? "",
                 })),
               }}
-              isLoading={isLoadingCities}
+              isLoading={isLoadingCities || !selectedStateId}
               placeholder="Select city"
             />
           )}

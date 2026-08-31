@@ -14,7 +14,7 @@ type GetCountriesParams = {
 };
 
 export async function getCountries(
-  query: GetCountriesParams,
+  query?: GetCountriesParams,
 ): Promise<ApiPaginationResponse<ApiCountry[]>> {
   try {
     const response = await serverApi({
