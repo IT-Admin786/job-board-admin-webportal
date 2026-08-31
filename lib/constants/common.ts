@@ -30,6 +30,7 @@ export const PATH_LABELS = {
   MASTER: "Master",
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
+  JOB_CATEGORIES: "Job Categories",
 } as const;
 
 export const PATHS = {
@@ -43,6 +44,7 @@ export const PATHS = {
     CERTIFICATION_AREA_TYPE: "/master-management/certification-area-type",
     CERTIFICATION_AREAS: "/master-management/certification-areas",
     SCHOOL_TYPES: "/master-management/school-types",
+    JOB_CATEGORIES: "/master-management/job-categories",
   },
   DISTRICT_AND_SCHOOL: {
     ADDRESS: "/district-and-school/address",
