@@ -1,6 +1,9 @@
 import z from "zod";
 
-import { ZIP_CODE_MAX_LENGTH, ZIP_CODE_MIN_LENGTH } from "@/lib/constants";
+import {
+  ZIP_CODE_MAX_LENGTH,
+  ZIP_CODE_MIN_LENGTH,
+} from "@/lib/constants/form-constants";
 
 export const addressSchema = z.object({
   addressLine1: z.string().trim().min(1, "Address Line 1 is required."),
@@ -21,16 +24,12 @@ export const addressSchema = z.object({
       ZIP_CODE_MAX_LENGTH,
       `Zip Code cannot exceed ${ZIP_CODE_MAX_LENGTH} characters.`,
     ),
-  latitude: z
-    .string()
-    .trim()
-    .min(1, "Latitude is required.")
-    .pipe(z.coerce.number("Latitude must be a valid number.")),
-  longitude: z
-    .string()
-    .trim()
-    .min(1, "Longitude is required.")
-    .pipe(z.coerce.number("Longitude must be a valid number.")),
+  latitude: z.coerce
+    .number("Latitude is required.")
+    .min(1, "Latitude is required"),
+  longitude: z.coerce
+    .number("Longitude is required.")
+    .min(1, "Longitude is required"),
 });
 
 export type AddressFormInput = z.input<typeof addressSchema>;

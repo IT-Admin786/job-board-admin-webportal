@@ -86,14 +86,10 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
       const [longitude, latitude] = defaultValues.location.coordinates;
 
       reset({
-        addressLine1: defaultValues.addressLine1,
+        ...defaultValues,
         addressLine2: defaultValues.addressLine2 ?? "",
-        countryId: String(defaultValues.countryId),
-        stateId: String(defaultValues.stateId),
-        cityId: String(defaultValues.cityId),
-        zipCode: defaultValues.zipCode,
-        latitude: String(latitude),
-        longitude: String(longitude),
+        latitude,
+        longitude,
       });
     }
   }, [defaultValues, isEdit, reset]);
@@ -300,6 +296,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
               label="Latitude"
               inputProps={{
                 ...field,
+                value: field.value as string | number,
                 autoComplete: "off",
                 placeholder: "Enter latitude",
                 disabled: isSubmitting,
@@ -318,6 +315,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
               label="Longitude"
               inputProps={{
                 ...field,
+                value: field.value as string | number,
                 autoComplete: "off",
                 placeholder: "Enter longitude",
                 disabled: isSubmitting,
