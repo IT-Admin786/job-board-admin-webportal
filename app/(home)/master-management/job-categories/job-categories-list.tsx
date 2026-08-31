@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Power, PowerOff, RotateCcw, Trash } from "lucide-react";
+import { Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -21,7 +21,6 @@ import {
   activateJobCategory,
   deactivateJobCategory,
   deleteJobCategory,
-  restoreJobCategory,
 } from "@/lib/api/master-management/job-categories";
 import { ApiJobCategory } from "@/lib/schemas/master-management/job-category/job-category-schema";
 import { ActionOption } from "@/lib/types/common";
@@ -33,7 +32,6 @@ function getJobCategoryColumns(
   onEdit: (jobCategory: ApiJobCategory) => void,
   onDelete: (jobCategory: ApiJobCategory) => void,
   onToggleStatus: (jobCategory: ApiJobCategory) => void,
-  onRestore: (jobCategory: ApiJobCategory) => void,
 ): ColumnDef<ApiJobCategory>[] {
   return [
     {
@@ -63,24 +61,11 @@ function getJobCategoryColumns(
       id: "actions",
       cell: ({ row }) => {
         const jobCategory = row.original;
-        const isDeactivated = jobCategory.deactivatedAt ? true : false;
         const actions: ActionOption[] = [
           {
             label: "Edit",
             icon: Pencil,
             onClick: () => onEdit(jobCategory),
-            disabled: false,
-          },
-          {
-            label: isDeactivated ? "Activate" : "Deactivate",
-            icon: isDeactivated ? Power : PowerOff,
-            onClick: () => onToggleStatus(jobCategory),
-            disabled: false,
-          },
-          {
-            label: "Restore",
-            icon: RotateCcw,
-            onClick: () => onRestore(jobCategory),
             disabled: false,
           },
           {
@@ -110,8 +95,6 @@ export function JobCategoryList({ response }: JobCategoryListProps) {
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState<boolean>(false);
   const [isStatusLoading, setIsStatusLoading] = useState<boolean>(false);
-  const [isRestoreModalOpen, setIsRestoreModalOpen] = useState<boolean>(false);
-  const [isRestoreLoading, setIsRestoreLoading] = useState<boolean>(false);
 
   const router = useRouter();
 
@@ -126,7 +109,6 @@ export function JobCategoryList({ response }: JobCategoryListProps) {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
     setIsStatusModalOpen(false);
-    setIsRestoreModalOpen(false);
     setSelectedJobCategory(undefined);
   };
 
@@ -181,37 +163,7 @@ export function JobCategoryList({ response }: JobCategoryListProps) {
     setIsStatusLoading(false);
   };
 
-  const onRestore = (jobCategory: ApiJobCategory) => {
-    setSelectedJobCategory(jobCategory);
-    setIsRestoreModalOpen(true);
-  };
-
-  const onRestoreConfirm = async () => {
-    if (!selectedJobCategory) {
-      return;
-    }
-
-    setIsRestoreLoading(true);
-    const response = await restoreJobCategory(
-      selectedJobCategory.jobCategoryId,
-    );
-
-    if (response.success) {
-      toast.success(getApiMessage(response));
-      handleOnClose();
-      router.refresh();
-    } else {
-      toast.error(getApiMessage(response));
-    }
-    setIsRestoreLoading(false);
-  };
-
-  const columns = getJobCategoryColumns(
-    onEdit,
-    onDelete,
-    onToggleStatus,
-    onRestore,
-  );
+  const columns = getJobCategoryColumns(onEdit, onDelete, onToggleStatus);
 
   const table = useTable<ApiJobCategory>(response?.data || [], columns);
 
@@ -264,17 +216,6 @@ export function JobCategoryList({ response }: JobCategoryListProps) {
         onConfirm={onToggleStatusConfirm}
         variant={selectedJobCategory?.deactivatedAt ? "default" : "destructive"}
         isLoading={isStatusLoading}
-      />
-
-      <ConfirmModal
-        title="Restore this job category?"
-        subtitle="Are you sure you want to restore this job category?"
-        confirmLabel="Restore"
-        isOpen={isRestoreModalOpen}
-        onClose={handleOnClose}
-        onConfirm={onRestoreConfirm}
-        variant="default"
-        isLoading={isRestoreLoading}
       />
     </div>
   );
