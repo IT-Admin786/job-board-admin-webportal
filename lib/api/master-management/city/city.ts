@@ -12,7 +12,7 @@ type GetCitiesParams = {
 };
 
 export async function getCities(
-  query: GetCitiesParams,
+  query?: GetCitiesParams,
 ): Promise<ApiPaginationResponse<CityData>> {
   try {
     const response = await serverApi({

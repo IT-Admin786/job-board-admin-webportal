@@ -14,7 +14,7 @@ type GetStatesProps = {
 };
 
 export async function getStates(
-  query: GetStatesProps,
+  query?: GetStatesProps,
 ): Promise<ApiPaginationResponse<StatesData>> {
   try {
     const response = await serverApi({
