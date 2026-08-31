@@ -49,7 +49,7 @@ export const addressDefaultValues: AddressFormInput = {
 export const addressApiSchema = addressSchema
   .extend({
     addressId: z.string(),
-    addressLine2: z.string().nullable().optional(),
+    addressLine2: z.string().nullish(),
     location: z.object({
       type: z.literal("Point"),
       coordinates: z.tuple([z.number(), z.number()]),
