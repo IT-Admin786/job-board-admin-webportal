@@ -47,8 +47,6 @@ const SchoolModal = ({ defaultValues, ...props }: SchoolModalProps) => {
   } = useForm<SchoolFormValues>({
     resolver: zodResolver(schoolSchema),
     defaultValues: schoolDefaultValues,
-    mode: "onSubmit",
-    reValidateMode: "onSubmit",
   });
 
   const { mutateAsync: createSchoolMutation } = useMutation({
