@@ -125,7 +125,7 @@ export function descriptionSchema(options?: CommonSchemaOptions) {
     return baseSchema.optional();
   }
 
-  return baseSchema;
+  return baseSchema.min(1, `${fieldName} is required.`);
 }
 
 export const passwordSchema = z
