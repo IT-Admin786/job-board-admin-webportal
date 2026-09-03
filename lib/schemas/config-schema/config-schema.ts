@@ -84,7 +84,6 @@ export const configItemSchema = z.object({
 });
 
 export const configDataSchema = z.array(configItemSchema);
-export const configDataArraySchema = z.array(configDataSchema);
 
 export type Config = z.infer<typeof configItemSchema>;
 export type ConfigData = z.infer<typeof configDataSchema>;

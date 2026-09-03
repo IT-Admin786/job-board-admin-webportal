@@ -11,30 +11,37 @@ import {
 
 export const PATH_LABELS = {
   MASTER_MANAGEMENT: "Master Management",
+  DISTRICT_AND_SCHOOL: "District and School",
+  ADDRESS: "Address",
+  SCHOOL_TYPES: "School Types",
   HOME: "Home",
-  COUNTRY: "Country",
-  STATE: "State",
-  CITY: "City",
   STAFF_AUTH: "Staff Auth",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
   SYSTEM_CONFIG: "System Config",
   LANGUAGE: "Language",
-  BENEFIT: "Benefit",
   ROLE: "Role",
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
   CONTACT_LIST: "Contact",
+  MASTER: "Master",
+  CERTIFICATION_AREA_TYPE: "Certification Area Type",
+  CERTIFICATION_AREAS: "Certification Areas",
+  JOB_CATEGORIES: "Job Categories",
 } as const;
 
 export const PATHS = {
   HOME: "/",
   MASTER_MANAGEMENT: {
-    COUNTRY: "/master-management/country",
-    STATE: "/master-management/state",
-    CITY: "/master-management/city",
     LANGUAGE: "/master-management/language",
-    BENEFIT: "/master-management/benefit",
+    MASTER: "/master-management/master",
+    CERTIFICATION_AREA_TYPE: "/master-management/certification-area-type",
+    CERTIFICATION_AREAS: "/master-management/certification-areas",
+    SCHOOL_TYPES: "/master-management/school-types",
+    JOB_CATEGORIES: "/master-management/job-categories",
+  },
+  DISTRICT_AND_SCHOOL: {
+    ADDRESS: "/district-and-school/address",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
