@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -161,6 +161,27 @@ function ComboboxItem({
   );
 }
 
+function ComboboxAddNew({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      data-slot="combobox-add-new"
+      className={cn(
+        "flex w-full cursor-default items-center gap-2 rounded-md py-1 pl-1.5 text-sm text-primary outline-hidden select-none hover:bg-accent",
+        className,
+      )}
+      {...props}
+    >
+      <PlusIcon className="size-4" />
+      {children}
+    </button>
+  );
+}
+
 function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
   return (
     <ComboboxPrimitive.Group
@@ -287,6 +308,7 @@ export {
   ComboboxContent,
   ComboboxList,
   ComboboxItem,
+  ComboboxAddNew,
   ComboboxGroup,
   ComboboxLabel,
   ComboboxCollection,

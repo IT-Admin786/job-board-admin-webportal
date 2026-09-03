@@ -9,7 +9,7 @@ import { api } from "@/lib/utils/api/requests";
 
 export async function createAddress(
   payload: AddressFormValues,
-): Promise<ApiResponse<AddressFormValues>> {
+): Promise<ApiResponse<Address>> {
   try {
     return await api<AddressFormValues>({
       path: "/addresses",

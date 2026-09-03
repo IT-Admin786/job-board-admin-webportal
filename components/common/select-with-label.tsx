@@ -2,11 +2,13 @@
 
 import {
   Combobox,
+  ComboboxAddNew,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxSeparator,
 } from "@/components/ui/combobox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 
@@ -25,6 +27,8 @@ export const SelectWithLabel = ({
   placeholder,
   loadingText,
   emptyText,
+  onAddNew,
+  addNewLabel,
   error,
 }: SelectWithLabelProps) => {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
@@ -60,6 +64,14 @@ export const SelectWithLabel = ({
                 </ComboboxItem>
               )}
             </ComboboxList>
+            {onAddNew && (
+              <>
+                <ComboboxSeparator />
+                <ComboboxAddNew onClick={onAddNew}>
+                  {addNewLabel ?? "Add New"}
+                </ComboboxAddNew>
+              </>
+            )}
           </ComboboxContent>
         </Combobox>
         {error ? <FieldError>{error}</FieldError> : null}

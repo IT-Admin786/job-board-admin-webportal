@@ -13,6 +13,7 @@ export const PATH_LABELS = {
   MASTER_MANAGEMENT: "Master Management",
   DISTRICT_AND_SCHOOL: "District and School",
   ADDRESS: "Address",
+  DISTRICTS: "Districts",
   SCHOOL_TYPES: "School Types",
   HOME: "Home",
   STAFF_AUTH: "Staff Auth",
@@ -42,6 +43,7 @@ export const PATHS = {
   },
   DISTRICT_AND_SCHOOL: {
     ADDRESS: "/district-and-school/address",
+    DISTRICTS: "/district-and-school/districts",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",

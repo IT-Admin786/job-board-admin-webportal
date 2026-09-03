@@ -5,7 +5,7 @@ import {
   AddressData,
 } from "@/lib/schemas/district-and-school/address";
 import { AddressFindParams } from "@/lib/types/api/address";
-import { handleApiError } from "@/lib/utils";
+import { debugLog, handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getAddresses(
@@ -16,12 +16,14 @@ export async function getAddresses(
       path: "/addresses",
       query,
     });
+    debugLog.info("Address filter value address.ts :", response.data);
 
     return {
       ...response,
       data: response.data ? addressApiDataSchema.parse(response.data) : [],
     };
   } catch (e) {
+    debugLog.info("error fetching addresses:", e);
     return handleApiError(e);
   }
 }
