@@ -15,9 +15,6 @@ export const PATH_LABELS = {
   ADDRESS: "Address",
   SCHOOL_TYPES: "School Types",
   HOME: "Home",
-  COUNTRY: "Country",
-  STATE: "State",
-  CITY: "City",
   STAFF_AUTH: "Staff Auth",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
@@ -36,9 +33,6 @@ export const PATH_LABELS = {
 export const PATHS = {
   HOME: "/",
   MASTER_MANAGEMENT: {
-    COUNTRY: "/master-management/country",
-    STATE: "/master-management/state",
-    CITY: "/master-management/city",
     LANGUAGE: "/master-management/language",
     MASTER: "/master-management/master",
     CERTIFICATION_AREA_TYPE: "/master-management/certification-area-type",

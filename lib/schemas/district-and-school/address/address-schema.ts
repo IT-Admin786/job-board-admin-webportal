@@ -4,13 +4,14 @@ import {
   ZIP_CODE_MAX_LENGTH,
   ZIP_CODE_MIN_LENGTH,
 } from "@/lib/constants/form-constants";
+import { nameSchema } from "@/lib/schemas/common";
 
 export const addressSchema = z.object({
   addressLine1: z.string().trim().min(1, "Address Line 1 is required."),
   addressLine2: z.string().trim().optional(),
-  country: z.string("Country is required.").min(1, "Country is required."),
-  state: z.string("State is required.").min(1, "State is required."),
-  city: z.string("City is required.").min(1, "City is required."),
+  country: nameSchema({ name: "Country" }),
+  state: nameSchema({ name: "State" }),
+  city: nameSchema({ name: "City" }),
   zipCode: z
     .string()
     .trim()
@@ -24,10 +25,14 @@ export const addressSchema = z.object({
     ),
   latitude: z.coerce
     .number("Latitude is required.")
-    .min(1, "Latitude is required"),
+    .refine((val) => val !== 0, { message: "Latitude is required." })
+    .min(-90, "Latitude must be between -90 and 90.")
+    .max(90, "Latitude must be between -90 and 90."),
   longitude: z.coerce
     .number("Longitude is required.")
-    .min(1, "Longitude is required"),
+    .refine((val) => val !== 0, { message: "Longitude is required." })
+    .min(-180, "Longitude must be between -180 and 180.")
+    .max(180, "Longitude must be between -180 and 180."),
 });
 
 export type AddressFormInput = z.input<typeof addressSchema>;
