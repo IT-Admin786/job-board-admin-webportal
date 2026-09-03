@@ -36,16 +36,16 @@ function getAddressColumns(
       header: "Zip Code",
     },
     {
-      accessorKey: "countryId",
-      header: "Country ID",
+      accessorKey: "country",
+      header: "Country",
     },
     {
-      accessorKey: "stateId",
-      header: "State ID",
+      accessorKey: "state",
+      header: "State",
     },
     {
-      accessorKey: "cityId",
-      header: "City ID",
+      accessorKey: "city",
+      header: "City",
     },
     {
       id: "actions",
