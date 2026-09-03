@@ -20,11 +20,15 @@ import { getSchemaFieldName } from "@/lib/utils";
 export function nameSchema(options?: {
   required?: true;
   name?: string;
+  regex?: RegExp;
 }): z.ZodString;
+
 export function nameSchema(options: {
   required: false;
   name?: string;
-}): z.ZodOptional<z.ZodString>;
+  regex?: RegExp;
+}): z.ZodOptional<z.ZodNullable<z.ZodString>>;
+
 export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
@@ -37,10 +41,13 @@ export function nameSchema(options?: CommonSchemaOptions) {
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
-    .regex(NAME_REGEX, `${fieldName} contains invalid characters.`);
+    .regex(
+      options?.regex ?? NAME_REGEX,
+      `${fieldName} contains invalid characters.`,
+    );
 
   if (!isRequired) {
-    return base.optional();
+    return base.nullish();
   }
 
   return base;
@@ -53,13 +60,13 @@ export const idSchema = (options?: CommonSchemaOptions) => {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
 
-  const base = z.string().trim().min(1, `${fieldName} is required.`);
+  const base = z.uuid().trim();
 
   if (!isRequired) {
-    return base.optional();
+    return base.nullish();
+  } else {
+    return base.min(1, `${fieldName} is required.`);
   }
-
-  return base;
 };
 
 export const phoneCodeSchema = (options?: CommonSchemaOptions) => {
@@ -81,6 +88,7 @@ export const phoneCodeSchema = (options?: CommonSchemaOptions) => {
 
 export const emailSchema = z
   .email("Please enter a valid email address")
+  .trim()
   .min(1, "Email is required");
 
 export const urlSchema = (options?: CommonSchemaOptions) => {

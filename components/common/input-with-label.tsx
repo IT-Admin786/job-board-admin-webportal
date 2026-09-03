@@ -22,13 +22,14 @@ const InputWithLabel = ({
       >
         {label}
       </FieldLabel>
-      <Input
-        className={cn(
-          "border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
-        )}
-        error={error}
-        {...inputProps}
-      />
+      <div>
+        <Input
+          className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
+          error={error}
+          errorClassName="mt-1"
+          {...inputProps}
+        />
+      </div>
     </Field>
   );
 };

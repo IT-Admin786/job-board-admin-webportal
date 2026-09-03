@@ -1,0 +1,6 @@
+.stepper-line__line {
+    --size-7: calc(var(--spacing) * 7);
+    top: calc(var(--size-7) / 2);
+    left: calc(var(--size-7) + 2px);
+}
+

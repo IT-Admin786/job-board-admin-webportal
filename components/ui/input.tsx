@@ -5,11 +5,18 @@ import { FieldError } from "./field";
 
 type InputProps = React.ComponentProps<"input"> & {
   error?: string;
+  errorClassName?: string;
 };
 
-function Input({ className, type, error, ...props }: InputProps) {
+function Input({
+  className,
+  type,
+  error,
+  errorClassName,
+  ...props
+}: InputProps) {
   return (
-    <div className="space-y-1">
+    <>
       <input
         type={type}
         data-slot="input"
@@ -19,8 +26,10 @@ function Input({ className, type, error, ...props }: InputProps) {
         )}
         {...props}
       />
-      {error && <FieldError>{error}</FieldError>}
-    </div>
+      {error && (
+        <FieldError className={cn("mt-2", errorClassName)}>{error}</FieldError>
+      )}
+    </>
   );
 }
 

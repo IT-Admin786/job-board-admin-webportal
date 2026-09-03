@@ -45,6 +45,13 @@ export interface CustomAccordionTriggerProps extends AccordionTriggerProps {
   isDropdownIconHidden?: boolean;
 }
 
+export type BaseApiQueryParams = {
+  limit?: string;
+  page?: string;
+  search?: string;
+  status?: string;
+};
+
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -57,6 +64,7 @@ export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
 export type CommonSchemaOptions = {
   required?: boolean;
   name?: string;
+  regex?: RegExp;
 };
 
 export enum TextareaWithLabelVariant {
@@ -106,7 +114,7 @@ export interface SelectWithLabelProps extends VariantProps<
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
-  comboInputProps?: Omit<ComboboxInputProps, "disabled">;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   containerClassName?: string;
   required?: boolean;
   error?: string;

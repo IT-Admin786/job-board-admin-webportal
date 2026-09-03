@@ -1,6 +1,12 @@
-import { ApiContact, Contact, CreateContact } from "@/lib/schemas/auth/contact";
+import {
+  ApiContact,
+  Contact,
+  contactApiDataSchema,
+  CreateContact,
+} from "@/lib/schemas/auth/contact";
 import { RequestMethod } from "@/lib/types/api";
 import { ContactPutPayload } from "@/lib/types/api/contact";
+import { GetContactsParams } from "@/lib/types/auth/contact/contact";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
@@ -64,6 +70,21 @@ export async function deleteContact(
       method: RequestMethod.DELETE,
     });
     return response;
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function getContactsClient(
+  query?: GetContactsParams,
+): Promise<ApiPaginationResponse<ApiContact[]>> {
+  try {
+    const response = await api({ path: "/contacts", query });
+
+    return {
+      ...response,
+      data: response?.data ? contactApiDataSchema.parse(response.data) : [],
+    };
   } catch (e) {
     return handleApiError(e);
   }
