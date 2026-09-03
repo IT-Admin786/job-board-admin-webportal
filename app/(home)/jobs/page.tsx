@@ -3,12 +3,7 @@ import { JobList } from "@/app/(home)/jobs/job-list";
 import { getJobs } from "@/lib/api/job-and-applications/jobs/jobs";
 
 type PageProps = {
-  searchParams: Promise<{
-    limit?: string;
-    page?: string;
-    search?: string;
-    status?: string;
-  }>;
+  searchParams: Promise<BaseApiQueryParams>;
 };
 
 export default async function JobsPage({ searchParams }: PageProps) {

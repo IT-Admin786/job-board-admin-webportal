@@ -1,19 +1,12 @@
 import {
   ApiSchool,
   schoolApiDataSchema,
-} from "@/lib/schemas/district-and-school/school-schema";
+} from "@/lib/schemas/district-and-school";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
-type GetSchoolClientParams = {
-  search?: string;
-  page?: string;
-  limit?: string;
-  status?: string;
-};
-
 export async function getSchoolsClient(
-  query: GetSchoolClientParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiSchool[]>> {
   try {
     const response = await api({

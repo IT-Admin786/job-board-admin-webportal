@@ -5,12 +5,11 @@ import {
   contactApiDataSchema,
   contactApiSchema,
 } from "@/lib/schemas/auth/contact";
-import { GetContactsParams } from "@/lib/types/auth/contact/contact";
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getContacts(
-  query: GetContactsParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiContact[]>> {
   try {
     const response = await serverApi({ path: "/contacts", query });

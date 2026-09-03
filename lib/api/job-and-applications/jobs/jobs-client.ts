@@ -6,7 +6,7 @@ import { api } from "@/lib/utils/api/requests";
 export async function deleteJob(job: ApiJob): Promise<ApiResponse> {
   try {
     const response = await api({
-      path: `/roles/${job.jobId}`,
+      path: `/admin/jobs/${job.jobId}`,
       method: RequestMethod.DELETE,
     });
     return response;

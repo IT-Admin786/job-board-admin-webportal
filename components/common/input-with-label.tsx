@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const InputWithLabel = ({
   label,
   labelProps,
-  inputProps,
+  inputProps: { value: inputValue, ...inputProps },
   containerClassName,
   required = false,
   orientation,
@@ -27,6 +27,7 @@ const InputWithLabel = ({
           className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
           error={error}
           errorClassName="mt-1"
+          value={inputValue ?? ""}
           {...inputProps}
         />
       </div>

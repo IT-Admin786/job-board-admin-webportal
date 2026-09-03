@@ -6,7 +6,6 @@ import {
 } from "@/lib/schemas/auth/contact";
 import { RequestMethod } from "@/lib/types/api";
 import { ContactPutPayload } from "@/lib/types/api/contact";
-import { GetContactsParams } from "@/lib/types/auth/contact/contact";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
@@ -76,7 +75,7 @@ export async function deleteContact(
 }
 
 export async function getContactsClient(
-  query?: GetContactsParams,
+  query?: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiContact[]>> {
   try {
     const response = await api({ path: "/contacts", query });

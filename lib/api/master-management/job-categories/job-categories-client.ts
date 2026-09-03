@@ -5,15 +5,12 @@ import {
   JobCategoryFormValues,
 } from "@/lib/schemas/master-management/job-category/job-category-schema";
 import { RequestMethod } from "@/lib/types/api";
-import {
-  GetJobCategoriesParams,
-  JobCategoryPutPayload,
-} from "@/lib/types/api/job-category";
+import { JobCategoryPutPayload } from "@/lib/types/api/job-category";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function getJobCategoriesClient(
-  query: GetJobCategoriesParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<JobCategoryData>> {
   try {
     const response = await api({

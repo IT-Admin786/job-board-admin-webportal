@@ -9,7 +9,6 @@ import {
 } from "@/lib/schemas/common";
 
 export const staffSchema = z.object({
-  staffId: idSchema({ name: "Staff ID" }),
   firstName: nameSchema({ name: "First Name" }),
   lastName: nameSchema({ name: "Last Name", required: false }),
   email: emailSchema,
@@ -22,7 +21,7 @@ export type Staff = z.input<typeof staffSchema>;
 
 export const staffApiSchema = staffSchema
   .extend({
-    staffId: z.uuid(),
+    staffId: idSchema({ name: "Staff ID" }),
     deactivatedAt: z.coerce.date().nullish(),
     createdAt: z.coerce.date().nullish(),
     updatedAt: z.coerce.date().nullish(),

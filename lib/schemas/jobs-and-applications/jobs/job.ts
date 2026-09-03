@@ -1,18 +1,19 @@
 import z from "zod";
 
+import { idSchema } from "@/lib/schemas/common";
 import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
 
 const jobDetailsSchemaPlain = {
-  managerId: z.uuid().nullish(),
-  staffManagerId: z.uuid("Enter a valid staff manager"),
-  schoolId: z.uuid("Enter a valid school"),
-  jobCategoryId: z.uuid("Enter a valid job category"),
+  managerId: idSchema({ name: "Manager ID", required: false }),
+  staffManagerId: idSchema({ name: "Staff Manager ID" }),
+  schoolId: idSchema({ name: "School ID" }),
+  jobCategoryId: idSchema({ name: "Job Category ID" }),
   noOfPositions: z.number().nullish(),
   status: z.enum(JobStatusEnum).nullish(),
   expiresAt: z.date().nullish(),
   title: z.string().min(1, "Title is required"),
   locationType: z.string().nullish(),
-  addressId: z.uuid("Enter a valid address"),
+  addressId: idSchema({ name: "Address ID" }),
 };
 
 export const jobDetailsSchema = z.object(jobDetailsSchemaPlain);
@@ -52,9 +53,9 @@ export const jobSchema = z
 export type Job = z.input<typeof jobSchema>;
 
 export const jobApiSchema = jobSchema.extend({
-  jobId: z.uuid(),
+  jobId: idSchema({ name: "Job ID" }),
   postedOn: z.date().nullish(),
-  staffManagerId: z.uuid().nullish(),
+  staffManagerId: idSchema({ name: "Job ID", required: false }),
   description: z.string().nullish(),
 });
 
@@ -62,12 +63,14 @@ export const jobApiDataSchema = z.array(jobApiSchema);
 
 export type ApiJob = z.infer<typeof jobApiSchema>;
 
-export const jobDefaultValues: Job = {
-  managerId: null,
-  staffManagerId: "",
-  schoolId: "",
-  jobCategoryId: "",
-  addressId: "",
+export const jobDetailsDefaultValues: Partial<JobDetails> = {
   title: "",
-  description: "",
+};
+
+export const jobCompensationDefaultValues: Partial<JobCompensation> = {
+  contractType: "",
+  minPay: 0,
+  maxPay: 0,
+  showPayBy: "",
+  paymentCycle: "",
 };

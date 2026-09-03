@@ -25,7 +25,10 @@ export type SwitchProps = RadixSwitchProps;
 export interface InputFieldProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
+  inputProps: Omit<
+    React.ComponentProps<"input">,
+    "required" | "children" | "value"
+  > & { value?: string | null | number | readonly string[] };
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -44,13 +47,6 @@ export type PathIconKeys = keyof typeof PATH_ICONS;
 export interface CustomAccordionTriggerProps extends AccordionTriggerProps {
   isDropdownIconHidden?: boolean;
 }
-
-export type BaseApiQueryParams = {
-  limit?: string;
-  page?: string;
-  search?: string;
-  status?: string;
-};
 
 export interface ModalProps {
   isOpen: boolean;

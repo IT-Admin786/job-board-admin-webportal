@@ -11,11 +11,12 @@ import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   Job,
   JobCompensation,
+  jobCompensationDefaultValues,
   jobCompensationSchema,
-  jobDefaultValues,
   JobDescription,
   jobDescriptionSchema,
   JobDetails,
+  jobDetailsDefaultValues,
   jobDetailsSchema,
 } from "@/lib/schemas/jobs-and-applications";
 
@@ -25,25 +26,16 @@ export function useJobForm() {
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(jobDetailsSchema),
-    defaultValues: jobDefaultValues,
+    defaultValues: jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues: {
-      expectedHours: 0,
-    },
   });
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: {
-      contractType: "",
-      minPay: 0,
-      maxPay: 0,
-      showPayBy: "",
-      paymentCycle: "",
-    },
+    defaultValues: jobCompensationDefaultValues,
   });
 
   const onDetailSubmit = async (data: JobDetails) => {
