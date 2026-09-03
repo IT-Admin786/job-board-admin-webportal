@@ -8,11 +8,9 @@ import {
 export const addressSchema = z.object({
   addressLine1: z.string().trim().min(1, "Address Line 1 is required."),
   addressLine2: z.string().trim().optional(),
-  countryId: z.coerce
-    .number("Country is required.")
-    .min(1, "Country is required."),
-  stateId: z.coerce.number("State is required.").min(1, "State is required."),
-  cityId: z.coerce.number("City is required.").min(1, "City is required."),
+  country: z.string("Country is required.").min(1, "Country is required."),
+  state: z.string("State is required.").min(1, "State is required."),
+  city: z.string("City is required.").min(1, "City is required."),
   zipCode: z
     .string()
     .trim()
@@ -38,9 +36,9 @@ export type AddressFormValues = z.output<typeof addressSchema>;
 export const addressDefaultValues: AddressFormInput = {
   addressLine1: "",
   addressLine2: "",
-  countryId: "",
-  stateId: "",
-  cityId: "",
+  country: "",
+  state: "",
+  city: "",
   zipCode: "",
   latitude: "",
   longitude: "",

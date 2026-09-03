@@ -1,16 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
-import { SelectWithLabel } from "@/components/common/select-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 
@@ -18,9 +17,6 @@ import {
   createAddress,
   updateAddress,
 } from "@/lib/api/district-and-school/address";
-import { getCities } from "@/lib/api/master-management/city/city";
-import { getCountries } from "@/lib/api/master-management/countries/countries";
-import { getStates } from "@/lib/api/master-management/states/states";
 import {
   Address,
   addressDefaultValues,
@@ -29,7 +25,7 @@ import {
   addressSchema,
 } from "@/lib/schemas/district-and-school/address/address-schema";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import { getApiMessage } from "@/lib/utils";
+import { debugLog, getApiMessage } from "@/lib/utils";
 
 type AddressModalProps = ModalPropsWithoutChildren & {
   defaultValues?: Address;
@@ -44,7 +40,6 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
     handleSubmit,
     reset,
     control,
-    setValue,
     formState: { isSubmitting },
   } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressSchema),
@@ -65,6 +60,7 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   };
 
   const onSubmit = async (payload: AddressFormValues) => {
+    debugLog.info(payload);
     const response = isEdit
       ? await updateAddressMutation({
           addressId: defaultValues.addressId,
@@ -93,65 +89,6 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
       });
     }
   }, [defaultValues, isEdit, reset]);
-
-  const { data: countries = [], isLoading: isLoadingCountries } = useQuery({
-    queryKey: ["countries"],
-    queryFn: async () => {
-      const response = await getCountries();
-      return response.data ?? [];
-    },
-    enabled: props.isOpen,
-  });
-
-  const { data: states = [], isLoading: isLoadingStates } = useQuery({
-    queryKey: ["states"],
-    queryFn: async () => {
-      const response = await getStates();
-      return response.data ?? [];
-    },
-    enabled: props.isOpen,
-  });
-
-  const { data: cities = [], isLoading: isLoadingCities } = useQuery({
-    queryKey: ["cities"],
-    queryFn: async () => {
-      const response = await getCities();
-      return response.data ?? [];
-    },
-    enabled: props.isOpen,
-  });
-
-  const selectedCountryId = useWatch({ control, name: "countryId" });
-  const selectedStateId = useWatch({ control, name: "stateId" });
-  const selectedCityId = useWatch({ control, name: "cityId" });
-
-  const selectedCountry = countries.find(
-    (country) => String(country.countryId) === String(selectedCountryId),
-  );
-  const selectedCountryOption = selectedCountry
-    ? { value: selectedCountry.countryId, label: selectedCountry.name }
-    : null;
-
-  const selectedState = states.find(
-    (state) => String(state.stateId) === String(selectedStateId),
-  );
-  const selectedStateOption = selectedState
-    ? { value: selectedState.stateId, label: selectedState.name }
-    : null;
-
-  const selectedCity = cities.find(
-    (city) => String(city.cityId) === String(selectedCityId),
-  );
-  const selectedCityOption = selectedCity
-    ? { value: selectedCity.cityId, label: selectedCity.name }
-    : null;
-
-  const filteredStates = states.filter(
-    (state) => String(state.countryId) === String(selectedCountryId),
-  );
-  const filteredCities = cities.filter(
-    (city) => String(city.stateId) === String(selectedStateId),
-  );
 
   return (
     <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
@@ -196,77 +133,56 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
           )}
         />
         <Controller
-          name="countryId"
+          name="country"
           control={control}
           render={({ field, fieldState }) => (
-            <SelectWithLabel
+            <InputWithLabel
               label="Country"
+              inputProps={{
+                ...field,
+                autoComplete: "off",
+                placeholder: "Enter country",
+                disabled: isSubmitting,
+              }}
               required
               orientation="horizontal"
               error={fieldState.error?.message}
-              comboboxProps={{
-                value: selectedCountryOption,
-                onValueChange: (option) => {
-                  field.onChange(option ? String(option.value) : "");
-                  setValue("stateId", "");
-                  setValue("cityId", "");
-                },
-                items: countries.map((c) => ({
-                  value: c.countryId,
-                  label: c.name ?? "",
-                })),
-              }}
-              isLoading={isLoadingCountries}
-              placeholder="Select country"
             />
           )}
         />
         <Controller
-          name="stateId"
+          name="state"
           control={control}
           render={({ field, fieldState }) => (
-            <SelectWithLabel
+            <InputWithLabel
               label="State"
+              inputProps={{
+                ...field,
+                autoComplete: "off",
+                placeholder: "Enter state",
+                disabled: isSubmitting,
+              }}
               required
               orientation="horizontal"
               error={fieldState.error?.message}
-              comboboxProps={{
-                value: selectedStateOption,
-                onValueChange: (option) => {
-                  field.onChange(option ? String(option.value) : "");
-                  setValue("cityId", "");
-                },
-                items: filteredStates.map((s) => ({
-                  value: s.stateId,
-                  label: s.name ?? "",
-                })),
-              }}
-              isLoading={isLoadingStates || !selectedCountryId}
-              placeholder="Select state"
             />
           )}
         />
         <Controller
-          name="cityId"
+          name="city"
           control={control}
           render={({ field, fieldState }) => (
-            <SelectWithLabel
+            <InputWithLabel
               label="City"
+              inputProps={{
+                ...field,
+                autoComplete: "off",
+                placeholder: "Enter city",
+                disabled: isSubmitting,
+              }}
               required
               orientation="horizontal"
               error={fieldState.error?.message}
-              comboboxProps={{
-                value: selectedCityOption,
-                onValueChange: (option) => {
-                  field.onChange(option ? String(option.value) : "");
-                },
-                items: filteredCities.map((c) => ({
-                  value: c.cityId,
-                  label: c.name ?? "",
-                })),
-              }}
-              isLoading={isLoadingCities || !selectedStateId}
-              placeholder="Select city"
             />
           )}
         />
