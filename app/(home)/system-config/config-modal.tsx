@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -13,27 +12,21 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { ConfigValueInput } from "@/app/(home)/system-config/config-value-input";
 
-import {
-  createSystemConfig,
-  updateSystemConfig,
-} from "@/lib/api/system-config/system-config-client";
+import { CreateSystemConfig } from "@/lib/api/system-config/system-config-client";
 import { INPUT_OPTIONS, InputType } from "@/lib/constants";
 import {
-  Config,
   configDefaultValues,
   configFieldsSchema,
   SystemConfigInput,
 } from "@/lib/schemas/config-schema/config-schema";
-import { ModalPropsWithoutChildren } from "@/lib/types";
-import { getApiMessage } from "@/lib/utils";
+import { debugLog } from "@/lib/utils/common";
 
-type ConfigModalProps = ModalPropsWithoutChildren & {
-  defaultValues?: Config;
-};
+interface ConfigModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
 
-const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
-  const isEdit = defaultValues !== undefined;
-  const operation = isEdit ? "Update" : "Add";
+const ConfigModal = ({ isOpen, onClose }: ConfigModalProps) => {
   const router = useRouter();
 
   const {
@@ -54,48 +47,33 @@ const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
   });
 
   const { mutateAsync: createSystemConfigMutation } = useMutation({
-    mutationFn: createSystemConfig,
+    mutationFn: CreateSystemConfig,
   });
 
-  const { mutateAsync: updateSystemConfigMutation } = useMutation({
-    mutationFn: updateSystemConfig,
-  });
-
-  const handleClose = () => {
-    reset(configDefaultValues);
-    props.onClose();
-  };
-
-  const onSubmit = async (payload: SystemConfigInput) => {
-    const response = isEdit
-      ? await updateSystemConfigMutation({
-          systemConfigId: defaultValues.systemConfigId,
-          config: payload,
-        })
-      : await createSystemConfigMutation(payload);
-
+  const onsubmit = async (data: SystemConfigInput) => {
+    const response = await createSystemConfigMutation(data);
+    debugLog.info(response);
     if (!response.success) {
-      toast.error(getApiMessage(response));
+      toast.error(response.message || "Failed to create System Config");
       return;
     }
     handleClose();
     router.refresh();
-    toast.success(getApiMessage(response));
+    toast.success(response.message || "System Config saved successfully");
   };
 
-  useEffect(() => {
-    if (isEdit) {
-      reset(defaultValues);
-    }
-  }, [defaultValues, isEdit, reset]);
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
 
   return (
-    <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
+    <Modal isOpen={isOpen} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
-        title={`${operation} System Config`}
+        title="Add new config"
         subtitle="Fill in the details below"
       />
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onsubmit)} className="space-y-4">
         <Controller
           control={control}
           name="configKey"
@@ -160,4 +138,4 @@ const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
   );
 };
 
-export { ConfigModal };
+export default ConfigModal;
