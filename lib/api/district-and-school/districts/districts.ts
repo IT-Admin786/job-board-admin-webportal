@@ -16,7 +16,6 @@ export async function getDistricts(
       path: "/districts",
       query,
     });
-
     return {
       ...response,
       data: response.data ? districtApiDataSchema.parse(response.data) : [],

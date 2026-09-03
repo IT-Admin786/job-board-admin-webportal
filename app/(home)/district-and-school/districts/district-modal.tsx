@@ -93,7 +93,9 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
 
   useEffect(() => {
     if (isEdit) {
-      reset({ ...districtDefaultValues });
+      reset({
+        ...defaultValues,
+      });
     }
   }, [defaultValues, isEdit, reset]);
 
@@ -123,9 +125,13 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
   const selectedAddressId = useWatch({ control, name: "addressId" });
 
   const selectedAddress =
-    createdAddress?.addressId === selectedAddressId
+    addresses.find((address) => address.addressId === selectedAddressId) ??
+    (createdAddress?.addressId === selectedAddressId
       ? createdAddress
-      : addresses.find((address) => address.addressId === selectedAddressId);
+      : undefined) ??
+    (defaultValues?.address?.addressId === selectedAddressId
+      ? defaultValues?.address
+      : undefined);
   const selectedAddressOption = selectedAddress
     ? { value: selectedAddress.addressId, label: selectedAddress.addressLine1 }
     : null;

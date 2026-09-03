@@ -32,6 +32,22 @@ function getDistrictColumns(
       header: "Name",
     },
     {
+      accessorKey: "address.addressLine1",
+      header: "Address",
+    },
+    {
+      accessorKey: "address.city",
+      header: "City",
+    },
+    {
+      accessorKey: "address.state",
+      header: "State",
+    },
+    {
+      accessorKey: "address.zipCode",
+      header: "Zip Code",
+    },
+    {
       id: "actions",
       cell: ({ row }) => {
         const district = row.original;
