@@ -1,26 +1,21 @@
-"use server";
-
 import {
   Config,
   configDataSchema,
 } from "@/lib/schemas/config-schema/config-schema";
 import serverApi from "@/lib/utils/api/server-requests";
 
-type GetSystemConfigParams = {
+interface getSystemConfigProps {
   search?: string;
-  page?: string;
-  limit?: string;
-};
+}
 
-export async function getSystemConfig(
-  query: GetSystemConfigParams,
-): Promise<ApiPaginationResponse<Config[]>> {
+export async function getSystemConfig({
+  search,
+}: getSystemConfigProps): Promise<ApiResponse<Config[]>> {
   try {
     const response = await serverApi({
       path: "/system-configs",
-      query,
+      query: { search: search ?? "" },
     });
-
     return {
       ...response,
       data: response.data ? configDataSchema.parse(response.data) : [],

@@ -1,31 +1,28 @@
-"use server";
-
 import {
-  languageApiDataSchema,
+  languageDataSchema,
   LanguagesData,
-} from "@/lib/schemas/master-management/language";
-import serverApi from "@/lib/utils/api/server-requests";
+} from "@/lib/schemas/master-management/language/language-schema";
+import { debugLog } from "@/lib/utils";
+import ServerApi from "@/lib/utils/api/server-requests";
 
-type GetLanguagesParams = {
+interface LanguageDetailsParams {
   search?: string;
-  page?: string;
-  limit?: string;
-};
+}
 
-export async function getLanguages(
-  query: GetLanguagesParams,
-): Promise<ApiPaginationResponse<LanguagesData>> {
+export async function getLanguages({
+  search,
+}: LanguageDetailsParams): Promise<ApiResponse<LanguagesData>> {
   try {
-    const response = await serverApi({
+    const response = await ServerApi({
       path: "/languages",
-      query,
+      query: { search: search ?? "" },
     });
-
     return {
       ...response,
-      data: response.data ? languageApiDataSchema.parse(response.data) : [],
+      data: response.data ? languageDataSchema.parse(response.data) : [],
     };
-  } catch {
+  } catch (error) {
+    debugLog.error(error);
     return {
       success: false,
       message: "Something went wrong",

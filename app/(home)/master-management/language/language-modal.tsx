@@ -1,37 +1,26 @@
-"use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Modal, ModalHeader } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
-import { DialogFooter } from "@/components/ui/dialog";
 
+import { createLanguage } from "@/lib/api/master-management/languages";
 import {
-  createLanguage,
-  updateLanguage,
-} from "@/lib/api/master-management/languages";
-import {
-  Language,
   languageDefaultValues,
   LanguageFormValues,
   languageSchema,
 } from "@/lib/schemas/master-management/language/language-schema";
-import { ModalPropsWithoutChildren } from "@/lib/types";
-import { getApiMessage } from "@/lib/utils";
 
-type LanguageModalProps = ModalPropsWithoutChildren & {
-  defaultValues?: Language;
+type LanguageModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
 };
 
-const LanguageModal = ({ defaultValues, ...props }: LanguageModalProps) => {
-  const isEdit = defaultValues !== undefined;
-  const operation = isEdit ? "Update" : "Add";
+const LanguageModal = ({ isOpen, onClose }: LanguageModalProps) => {
   const router = useRouter();
 
   const {
@@ -48,70 +37,58 @@ const LanguageModal = ({ defaultValues, ...props }: LanguageModalProps) => {
     mutationFn: createLanguage,
   });
 
-  const { mutateAsync: updateLanguageMutation } = useMutation({
-    mutationFn: updateLanguage,
-  });
-
-  const handleClose = () => {
-    reset(languageDefaultValues);
-    props.onClose();
-  };
-
-  const onSubmit = async (payload: LanguageFormValues) => {
-    const response = isEdit
-      ? await updateLanguageMutation({
-          languageId: defaultValues.languageId,
-          language: payload,
-        })
-      : await createLanguageMutation(payload);
+  const onSubmit = async (data: LanguageFormValues) => {
+    const response = await createLanguageMutation(data);
 
     if (!response.success) {
-      toast.error(getApiMessage(response));
+      toast.error(response.message || "Failed to create language");
       return;
     }
+
+    reset();
     handleClose();
     router.refresh();
-    toast.success(getApiMessage(response));
+    toast.success(response.message || "Language saved successfully");
   };
 
-  useEffect(() => {
-    if (isEdit) {
-      reset(defaultValues);
-    }
-  }, [defaultValues, isEdit, reset]);
+  function handleClose() {
+    reset();
+    onClose();
+  }
 
   return (
-    <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
-      <ModalHeader
-        title={`${operation} Language`}
-        subtitle="Manage supported languages"
-      />
-      <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-        <Controller
-          name="name"
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              inputProps={{
-                ...field,
-                placeholder: "Enter Language Name",
-                autoComplete: "off",
-                disabled: isSubmitting,
-              }}
-              label="Language Name"
-              required
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-        <DialogFooter>
-          <Button type="submit" variant="default" loading={isSubmitting}>
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={handleClose}
+        isDissmissable={!isSubmitting}
+      >
+        <ModalHeader title="Language" subtitle="Manage supported languages" />
+        <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+          <Controller
+            name="name"
+            control={control}
+            render={({ field, fieldState }) => (
+              <InputWithLabel
+                inputProps={{
+                  ...field,
+                  placeholder: "Enter Language Name",
+                  autoComplete: "off",
+                  disabled: isSubmitting,
+                }}
+                label="Language Name"
+                required
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <Button type="submit" loading={isSubmitting}>
             {isSubmitting ? "Saving..." : "Save & Publish"}
           </Button>
-        </DialogFooter>
-      </form>
-    </Modal>
+        </form>
+      </Modal>
+    </>
   );
 };
 
-export { LanguageModal };
+export default LanguageModal;
