@@ -1,10 +1,11 @@
 import z from "zod";
 
+import { allowedNameRegex } from "@/lib/constants";
 import { idSchema, nameSchema } from "@/lib/schemas/common";
 import { addressApiSchema } from "@/lib/schemas/district-and-school/address/address-schema";
 
 export const districtSchema = z.object({
-  name: nameSchema({ regex: /^[a-zA-Z0-9\s-]+$/ }),
+  name: nameSchema({ regex: allowedNameRegex }),
   addressId: idSchema({ name: "Address" }),
 });
 

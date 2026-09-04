@@ -1,7 +1,9 @@
 "use server";
 
 import {
+  School,
   schoolApiDataSchema,
+  schoolApiSchema,
   SchoolData,
 } from "@/lib/schemas/district-and-school/school";
 import { SchoolFindParams } from "@/lib/types/api/school";
@@ -20,6 +22,23 @@ export async function getSchools(
     return {
       ...response,
       data: response.data ? schoolApiDataSchema.parse(response.data) : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function getSchoolById(
+  schoolId: string,
+): Promise<ApiResponse<School>> {
+  try {
+    const response = await serverApi({
+      path: `/schools/${schoolId}`,
+    });
+
+    return {
+      ...response,
+      data: response.data ? schoolApiSchema.parse(response.data) : undefined,
     };
   } catch (e) {
     return handleApiError(e);

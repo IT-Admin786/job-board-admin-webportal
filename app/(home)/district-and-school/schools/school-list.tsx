@@ -13,12 +13,13 @@ import {
   ConfirmModal,
   TableHeader,
 } from "@/components/common";
-import { SchoolModal } from "@/app/(home)/district-and-school/schools/school-modal";
 
 import { deleteSchool } from "@/lib/api/district-and-school/school";
+import { PATHS } from "@/lib/constants";
 import { School } from "@/lib/schemas/district-and-school/school";
 import { ActionOption } from "@/lib/types/common";
-import { getApiMessage } from "@/lib/utils/common";
+import { getAddressLabel, getApiMessage } from "@/lib/utils/common";
+import { getSchoolUpdateLink } from "@/lib/utils/district-and-school/school";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
@@ -36,8 +37,17 @@ function getSchoolColumns(
       header: "Slug",
     },
     {
-      accessorKey: "districtId",
-      header: "District ID",
+      id: "district",
+      header: "District",
+      cell: ({ row }) => row.original.district?.name ?? "-",
+    },
+    {
+      id: "address",
+      header: "Address",
+      cell: ({ row }) => {
+        const address = row.original.address;
+        return address ? getAddressLabel(address) : "-";
+      },
     },
     {
       id: "actions",
@@ -77,20 +87,17 @@ export function SchoolList({ response }: SchoolListProps) {
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
-  const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedSchool, setSelectedSchool] = useState<School>();
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
   const handleClose = () => {
-    setIsOpen(false);
     setIsDeleteModalOpen(false);
     setSelectedSchool(undefined);
   };
 
   const onEdit = (school: School) => {
-    setSelectedSchool(school);
-    setIsOpen(true);
+    router.push(getSchoolUpdateLink(school.schoolId));
   };
 
   const onDelete = (school: School) => {
@@ -122,17 +129,11 @@ export function SchoolList({ response }: SchoolListProps) {
       <TableHeader
         subtitle="Manage schools here"
         addLabel="Add School"
-        onAdd={() => setIsOpen(true)}
+        onAdd={() => router.push(PATHS.DISTRICT_AND_SCHOOL.SCHOOL_CREATE)}
         onSearch={(query) => setParams({ search: query })}
       />
 
       <CommonTable<School> table={table} errorMessage={errorMessage} />
-
-      <SchoolModal
-        defaultValues={selectedSchool}
-        isOpen={isOpen}
-        onClose={handleClose}
-      />
 
       <CommonPagination total={total} page={page} limit={limit} />
       <ConfirmModal

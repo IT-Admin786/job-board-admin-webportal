@@ -14,6 +14,8 @@ export const PATH_LABELS = {
   ADDRESS: "Address",
   SCHOOLS: "Schools",
   DISTRICTS: "Districts",
+  SCHOOL_CREATE: "School Create",
+  SCHOOL_UPDATE: "School Edit",
   SCHOOL_TYPES: "School Types",
   HOME: "Home",
   STAFF_AUTH: "Staff Auth",
@@ -49,6 +51,8 @@ export const PATHS = {
     ADDRESS: "/district-and-school/address",
     SCHOOLS: "/district-and-school/schools",
     DISTRICTS: "/district-and-school/districts",
+    SCHOOL_CREATE: "/district-and-school/schools/create",
+    SCHOOL_UPDATE: "/district-and-school/schools/:id/update",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
@@ -79,6 +83,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "CONTACT_CREATE",
   "JOB_CREATE",
   "JOB_UPDATE",
+  "SCHOOL_CREATE",
+  "SCHOOL_UPDATE",
 ];
 
 export enum DateFormat {
