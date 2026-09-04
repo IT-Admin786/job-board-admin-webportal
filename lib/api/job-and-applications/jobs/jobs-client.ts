@@ -6,7 +6,7 @@ import { api } from "@/lib/utils/api/requests";
 export async function deleteJob(job: ApiJob): Promise<ApiResponse> {
   try {
     const response = await api({
-      path: `/admin/jobs/${job.jobId}`,
+      path: `/jobs/${job.jobId}`,
       method: RequestMethod.DELETE,
     });
     return response;
@@ -21,7 +21,7 @@ export async function updateJob(
 ): Promise<ApiResponse<ApiJob>> {
   try {
     const response = await api<Partial<Job>>({
-      path: `/admin/jobs/${jobId}`,
+      path: `/jobs/${jobId}`,
       method: RequestMethod.PUT,
       body: job,
     });
@@ -35,7 +35,7 @@ export async function updateJob(
 export async function createJob(job: JobDetails): Promise<ApiResponse<ApiJob>> {
   try {
     const response = await api<JobDetails>({
-      path: "/admin/jobs",
+      path: "/jobs",
       method: RequestMethod.POST,
       body: job,
     });

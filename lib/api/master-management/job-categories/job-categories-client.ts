@@ -14,7 +14,7 @@ export async function getJobCategoriesClient(
 ): Promise<ApiPaginationResponse<JobCategoryData>> {
   try {
     const response = await api({
-      path: "/admin/job-categories",
+      path: "/job-categories",
       query,
     });
 
@@ -32,7 +32,7 @@ export async function createJobCategory(
 ): Promise<ApiResponse<JobCategoryFormValues>> {
   try {
     return await api<JobCategoryFormValues>({
-      path: "/admin/job-categories",
+      path: "/job-categories",
       method: RequestMethod.POST,
       body: payload,
     });
@@ -46,7 +46,7 @@ export async function getJobCategoryById(
 ): Promise<ApiResponse<ApiJobCategory>> {
   try {
     const response = await api<ApiJobCategory>({
-      path: `/admin/job-categories/${jobCategoryId}`,
+      path: `/job-categories/${jobCategoryId}`,
       method: RequestMethod.GET,
     });
     return response;
@@ -60,7 +60,7 @@ export async function updateJobCategory(
 ): Promise<ApiResponse<JobCategoryFormValues>> {
   try {
     const response = await api<Partial<JobCategoryFormValues>>({
-      path: `/admin/job-categories/${payload.jobCategoryId}`,
+      path: `/job-categories/${payload.jobCategoryId}`,
       method: RequestMethod.PUT,
       body: payload.jobCategory,
     });
@@ -75,7 +75,7 @@ export async function deleteJobCategory(
 ): Promise<ApiResponse<ApiJobCategory>> {
   try {
     const response = await api<ApiJobCategory>({
-      path: `/admin/job-categories/${jobCategory.jobCategoryId}`,
+      path: `/job-categories/${jobCategory.jobCategoryId}`,
       method: RequestMethod.DELETE,
     });
     return response;
@@ -89,7 +89,7 @@ export async function activateJobCategory(
 ): Promise<ApiResponse<ApiJobCategory>> {
   try {
     const response = await api<ApiJobCategory>({
-      path: `/admin/job-categories/${jobCategoryId}/activate`,
+      path: `/job-categories/${jobCategoryId}/activate`,
       method: RequestMethod.PATCH,
     });
     return response;
@@ -103,7 +103,7 @@ export async function deactivateJobCategory(
 ): Promise<ApiResponse<ApiJobCategory>> {
   try {
     const response = await api<ApiJobCategory>({
-      path: `/admin/job-categories/${jobCategoryId}/deactivate`,
+      path: `/job-categories/${jobCategoryId}/deactivate`,
       method: RequestMethod.PATCH,
     });
     return response;
@@ -117,7 +117,7 @@ export async function restoreJobCategory(
 ): Promise<ApiResponse<ApiJobCategory>> {
   try {
     const response = await api<ApiJobCategory>({
-      path: `/admin/job-categories/${jobCategoryId}/restore`,
+      path: `/job-categories/${jobCategoryId}/restore`,
       method: RequestMethod.PATCH,
     });
     return response;
