@@ -11,7 +11,7 @@ export async function customFetch(
   headers?: Header,
   query?: Record<string, string>,
 ) {
-  const url = new URL(`${apiUrl}/${apiVer}${path}`);
+  const url = new URL(`${apiUrl}/${apiVer}/admin${path}`);
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
