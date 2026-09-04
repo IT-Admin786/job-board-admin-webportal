@@ -1,6 +1,6 @@
 import { AddressList } from "@/app/(home)/district-and-school/address/address-list";
 
-import { getAddresses } from "@/lib/api/district-and-school/address/address";
+import { getAddresses } from "@/lib/api/district-and-school";
 
 interface PageProps {
   searchParams: Promise<{

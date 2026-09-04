@@ -8,15 +8,8 @@ import {
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
-type GetContactsParams = {
-  search?: string;
-  page?: string;
-  limit?: string;
-  status?: string;
-};
-
 export async function getContacts(
-  query: GetContactsParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiContact[]>> {
   try {
     const response = await serverApi({ path: "/contacts", query });
