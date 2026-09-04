@@ -57,6 +57,7 @@ export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
 export type CommonSchemaOptions = {
   required?: boolean;
   name?: string;
+  regex?: RegExp;
 };
 
 export enum TextareaWithLabelVariant {

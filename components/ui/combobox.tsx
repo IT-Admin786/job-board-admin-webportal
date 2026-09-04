@@ -162,23 +162,19 @@ function ComboboxItem({
 }
 
 function ComboboxAddNew({
-  className,
   children,
   ...props
-}: React.ComponentProps<"button">) {
+}: React.ComponentProps<typeof Button>) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       data-slot="combobox-add-new"
-      className={cn(
-        "flex w-full cursor-default items-center gap-2 rounded-md py-1 pl-1.5 text-sm text-primary outline-hidden select-none hover:bg-accent",
-        className,
-      )}
       {...props}
     >
       <PlusIcon className="size-4" />
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -304,19 +300,19 @@ function useComboboxAnchor() {
 
 export {
   Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxItem,
   ComboboxAddNew,
-  ComboboxGroup,
-  ComboboxLabel,
-  ComboboxCollection,
-  ComboboxEmpty,
-  ComboboxSeparator,
-  ComboboxChips,
   ComboboxChip,
+  ComboboxChips,
   ComboboxChipsInput,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor,

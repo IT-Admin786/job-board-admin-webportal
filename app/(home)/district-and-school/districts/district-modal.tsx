@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -20,7 +20,6 @@ import {
   createDistrict,
   updateDistrict,
 } from "@/lib/api/district-and-school/districts";
-import { Address } from "@/lib/schemas/district-and-school/address/address-schema";
 import {
   District,
   districtDefaultValues,
@@ -39,7 +38,6 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
   const isEdit = defaultValues !== undefined;
   const operation = isEdit ? "Update" : "Add";
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const {
     handleSubmit,
@@ -63,21 +61,18 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
   });
 
   const [addressSearch, setAddressSearch] = useState("");
-  const [isAddressComboboxOpen, setIsAddressComboboxOpen] = useState(false);
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
-  const [createdAddress, setCreatedAddress] = useState<Address>();
 
   const handleClose = () => {
     reset(districtDefaultValues);
     setAddressSearch("");
-    setCreatedAddress(undefined);
     props.onClose();
   };
 
   const onSubmit = async (payload: DistrictFormValues) => {
     const response = isEdit
       ? await updateDistrictMutation({
-          districtId: defaultValues.districtId,
+          districtId: defaultValues.districtId ?? "",
           district: payload,
         })
       : await createDistrictMutation(payload);
@@ -100,7 +95,11 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
   }, [defaultValues, isEdit, reset]);
 
   const debouncedAddressSearch = useDebounce(addressSearch, 500);
-  const { data: addresses = [], isFetching: isLoadingAddresses } = useQuery({
+  const {
+    data: addresses = [],
+    isFetching: isLoadingAddresses,
+    refetch: refetchAddresses,
+  } = useQuery({
     queryKey: ["addresses", debouncedAddressSearch],
     queryFn: async () => {
       const response = await getAddresses({ search: debouncedAddressSearch });
@@ -108,30 +107,15 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
     },
     enabled: props.isOpen,
   });
-  const addressOptions = [
-    ...(createdAddress
-      ? [
-          {
-            value: createdAddress.addressId,
-            label: createdAddress.addressLine1,
-          },
-        ]
-      : []),
-    ...addresses.map((a) => ({
-      value: a.addressId,
-      label: a.addressLine1,
-    })),
-  ];
+  const addressOptions = addresses.map((a) => ({
+    value: a.addressId,
+    label: a.addressLine1,
+  }));
   const selectedAddressId = useWatch({ control, name: "addressId" });
 
-  const selectedAddress =
-    addresses.find((address) => address.addressId === selectedAddressId) ??
-    (createdAddress?.addressId === selectedAddressId
-      ? createdAddress
-      : undefined) ??
-    (defaultValues?.address?.addressId === selectedAddressId
-      ? defaultValues?.address
-      : undefined);
+  const selectedAddress = addresses.find(
+    (address) => address.addressId === selectedAddressId,
+  );
   const selectedAddressOption = selectedAddress
     ? { value: selectedAddress.addressId, label: selectedAddress.addressLine1 }
     : null;
@@ -171,8 +155,6 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
               orientation="horizontal"
               error={fieldState.error?.message}
               comboboxProps={{
-                open: isAddressComboboxOpen,
-                onOpenChange: setIsAddressComboboxOpen,
                 value: selectedAddressOption,
                 onValueChange: (option) => {
                   field.onChange(option ? String(option.value) : "");
@@ -185,10 +167,7 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
               }}
               isLoading={isLoadingAddresses}
               placeholder="Select address"
-              onAddNew={() => {
-                setIsAddressComboboxOpen(false);
-                setIsAddressModalOpen(true);
-              }}
+              onAddNew={() => setIsAddressModalOpen(true)}
               addNewLabel="Add New Address"
             />
           )}
@@ -202,14 +181,13 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
       <AddressModal
         isOpen={isAddressModalOpen}
         onClose={() => setIsAddressModalOpen(false)}
-        onCreated={(address) => {
-          setCreatedAddress(address);
+        onCreated={async (address) => {
           setValue("addressId", address.addressId, {
             shouldValidate: true,
             shouldDirty: true,
           });
           setIsAddressModalOpen(false);
-          queryClient.invalidateQueries({ queryKey: ["addresses"] });
+          await refetchAddresses();
         }}
       />
     </Modal>

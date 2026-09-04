@@ -1,10 +1,10 @@
 import z from "zod";
 
-import { idSchema } from "@/lib/schemas/common";
+import { idSchema, nameSchema } from "@/lib/schemas/common";
 import { addressApiSchema } from "@/lib/schemas/district-and-school/address/address-schema";
 
 export const districtSchema = z.object({
-  name: z.string().trim().min(1, "Name is required."),
+  name: nameSchema({ regex: /^[a-zA-Z0-9\s-]+$/ }),
   addressId: idSchema({ name: "Address" }),
 });
 
@@ -16,7 +16,7 @@ export const districtDefaultValues: DistrictFormValues = {
 };
 
 export const districtApiSchema = districtSchema.extend({
-  districtId: z.string(),
+  districtId: idSchema(),
   address: addressApiSchema,
 });
 

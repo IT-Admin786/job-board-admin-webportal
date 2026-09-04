@@ -16,11 +16,8 @@ export async function createDistrict(
       method: RequestMethod.POST,
       body: payload,
     });
-  } catch {
-    return {
-      success: false,
-      message: "Something went wrong",
-    };
+  } catch (e) {
+    return handleApiError(e);
   }
 }
 
