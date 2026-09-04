@@ -12,23 +12,15 @@ import {
   PHONE_CODE_REGEX,
 } from "@/lib/constants";
 import { CommonSchemaOptions } from "@/lib/types";
-import { getSchemaFieldName } from "@/lib/utils";
+import { getSchemaFieldName, stripHtml } from "@/lib/utils";
 
 /**
  * Validates a Name field
  */
-export function nameSchema(options?: {
-  required?: true;
-  name?: string;
-  regex?: RegExp;
-}): z.ZodString;
-
-export function nameSchema(options: {
-  required: false;
-  name?: string;
-  regex?: RegExp;
-}): z.ZodOptional<z.ZodNullable<z.ZodString>>;
-
+export function nameSchema(options?: CommonSchemaOptions): z.ZodString;
+export function nameSchema(
+  options: CommonSchemaOptions,
+): z.ZodOptional<z.ZodNullable<z.ZodString>>;
 export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
@@ -51,6 +43,24 @@ export function nameSchema(options?: CommonSchemaOptions) {
   }
 
   return base;
+}
+
+export function htmlSchema(options?: CommonSchemaOptions): z.ZodString;
+export function htmlSchema(
+  options: CommonSchemaOptions,
+): z.ZodOptional<z.ZodNullable<z.ZodString>>;
+export function htmlSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+  const baseSchema = z.string();
+
+  if (!options?.required) {
+    return baseSchema.nullish();
+  } else {
+    return baseSchema.refine(
+      (value) => stripHtml(value).length > 0,
+      `${fieldName} is required`,
+    );
+  }
 }
 
 /**

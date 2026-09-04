@@ -1,0 +1,332 @@
+"use client";
+
+import { useEditorState, type Editor } from "@tiptap/react";
+import { VariantProps } from "class-variance-authority";
+import {
+  Bold,
+  Heading1,
+  Heading2,
+  Heading3,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Pilcrow,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Underline,
+  Undo2,
+} from "lucide-react";
+import * as React from "react";
+
+import { htmlEditorVariants } from "@/components/common/html-editor";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+interface HtmlEditorToolbarProps extends VariantProps<
+  typeof htmlEditorVariants
+> {
+  editor: Editor | null;
+}
+
+interface ToolbarTooltipProps {
+  label: string;
+  children: React.ReactNode;
+}
+
+function ToolbarTooltip({ label, children }: ToolbarTooltipProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function HtmlEditorToolbar({
+  editor,
+  variant = "simple",
+}: HtmlEditorToolbarProps) {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      if (!editor) {
+        return null;
+      }
+
+      return {
+        heading: editor.isActive("heading", { level: 1 })
+          ? "1"
+          : editor.isActive("heading", { level: 2 })
+            ? "2"
+            : editor.isActive("heading", { level: 3 })
+              ? "3"
+              : "paragraph",
+        activeMarks: [
+          editor.isActive("bold") && "bold",
+          editor.isActive("italic") && "italic",
+          editor.isActive("underline") && "underline",
+          editor.isActive("strike") && "strike",
+        ].filter(Boolean) as string[],
+        activeBlocks: [
+          editor.isActive("bulletList") && "bulletList",
+          editor.isActive("orderedList") && "orderedList",
+          editor.isActive("blockquote") && "blockquote",
+        ].filter(Boolean) as string[],
+        isLink: editor.isActive("link"),
+        linkHref: editor.getAttributes("link").href as string | undefined,
+        canUndo: editor.can().undo(),
+        canRedo: editor.can().redo(),
+      };
+    },
+  });
+
+  const [linkUrl, setLinkUrl] = React.useState("");
+  const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
+
+  if (!editor || !state) {
+    return null;
+  }
+
+  const isFull = variant === "full";
+
+  return (
+    <TooltipProvider>
+      <div className="flex flex-wrap items-center gap-1 p-1.5">
+        {isFull && (
+          <>
+            <ToggleGroup
+              type="single"
+              size="sm"
+              value={state.heading}
+              onValueChange={(value) => {
+                if (!value) {
+                  return;
+                }
+
+                if (value === "paragraph") {
+                  editor.chain().focus().setParagraph().run();
+                  return;
+                }
+
+                editor
+                  .chain()
+                  .focus()
+                  .toggleHeading({ level: Number(value) as 1 | 2 | 3 })
+                  .run();
+              }}
+            >
+              <ToolbarTooltip label="Paragraph">
+                <ToggleGroupItem value="paragraph" aria-label="Paragraph">
+                  <Pilcrow />
+                </ToggleGroupItem>
+              </ToolbarTooltip>
+              <ToolbarTooltip label="Heading 1">
+                <ToggleGroupItem value="1" aria-label="Heading 1">
+                  <Heading1 />
+                </ToggleGroupItem>
+              </ToolbarTooltip>
+              <ToolbarTooltip label="Heading 2">
+                <ToggleGroupItem value="2" aria-label="Heading 2">
+                  <Heading2 />
+                </ToggleGroupItem>
+              </ToolbarTooltip>
+              <ToolbarTooltip label="Heading 3">
+                <ToggleGroupItem value="3" aria-label="Heading 3">
+                  <Heading3 />
+                </ToggleGroupItem>
+              </ToolbarTooltip>
+            </ToggleGroup>
+            <Separator orientation="vertical" className="h-6" />
+          </>
+        )}
+
+        <ToggleGroup type="multiple" size="sm" value={state.activeMarks}>
+          <ToolbarTooltip label="Bold">
+            <ToggleGroupItem
+              value="bold"
+              aria-label="Bold"
+              onClick={() => editor.chain().focus().toggleBold().run()}
+            >
+              <Bold />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+          <ToolbarTooltip label="Italic">
+            <ToggleGroupItem
+              value="italic"
+              aria-label="Italic"
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+            >
+              <Italic />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+          <ToolbarTooltip label="Underline">
+            <ToggleGroupItem
+              value="underline"
+              aria-label="Underline"
+              onClick={() => editor.chain().focus().toggleUnderline().run()}
+            >
+              <Underline />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+          <ToolbarTooltip label="Strikethrough">
+            <ToggleGroupItem
+              value="strike"
+              aria-label="Strikethrough"
+              onClick={() => editor.chain().focus().toggleStrike().run()}
+            >
+              <Strikethrough />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+        </ToggleGroup>
+
+        <Separator orientation="vertical" className="h-6" />
+
+        <ToggleGroup type="multiple" size="sm" value={state.activeBlocks}>
+          <ToolbarTooltip label="Bullet List">
+            <ToggleGroupItem
+              value="bulletList"
+              aria-label="Bullet List"
+              onClick={() => editor.chain().focus().toggleBulletList().run()}
+            >
+              <List />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+          <ToolbarTooltip label="Ordered List">
+            <ToggleGroupItem
+              value="orderedList"
+              aria-label="Ordered List"
+              onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            >
+              <ListOrdered />
+            </ToggleGroupItem>
+          </ToolbarTooltip>
+          {isFull && (
+            <ToolbarTooltip label="Blockquote">
+              <ToggleGroupItem
+                value="blockquote"
+                aria-label="Blockquote"
+                onClick={() => editor.chain().focus().toggleBlockquote().run()}
+              >
+                <Quote />
+              </ToggleGroupItem>
+            </ToolbarTooltip>
+          )}
+        </ToggleGroup>
+
+        <Separator orientation="vertical" className="h-6" />
+
+        <Popover
+          open={isLinkPopoverOpen}
+          onOpenChange={(open) => {
+            setIsLinkPopoverOpen(open);
+            if (open) {
+              setLinkUrl(state.linkHref ?? "");
+            }
+          }}
+        >
+          <ToolbarTooltip label="Link">
+            <PopoverTrigger asChild>
+              <Toggle size="sm" pressed={state.isLink} aria-label="Link">
+                <Link2 />
+              </Toggle>
+            </PopoverTrigger>
+          </ToolbarTooltip>
+          <PopoverContent className="w-64">
+            <div className="flex flex-col gap-2">
+              <Input
+                type="url"
+                placeholder="https://example.com"
+                value={linkUrl}
+                onChange={(event) => setLinkUrl(event.target.value)}
+              />
+              <div className="flex justify-end gap-2">
+                {state.isLink && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      editor
+                        .chain()
+                        .focus()
+                        .extendMarkRange("link")
+                        .unsetLink()
+                        .run();
+                      setIsLinkPopoverOpen(false);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const href = linkUrl.trim();
+                    const chain = editor
+                      .chain()
+                      .focus()
+                      .extendMarkRange("link");
+                    if (href) {
+                      chain.setLink({ href }).run();
+                    } else {
+                      chain.unsetLink().run();
+                    }
+                    setIsLinkPopoverOpen(false);
+                  }}
+                >
+                  Apply
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <Separator orientation="vertical" className="h-6" />
+
+        <ToolbarTooltip label="Undo">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Undo"
+            disabled={!state.canUndo}
+            onClick={() => editor.chain().focus().undo().run()}
+          >
+            <Undo2 />
+          </Button>
+        </ToolbarTooltip>
+        <ToolbarTooltip label="Redo">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Redo"
+            disabled={!state.canRedo}
+            onClick={() => editor.chain().focus().redo().run()}
+          >
+            <Redo2 />
+          </Button>
+        </ToolbarTooltip>
+      </div>
+    </TooltipProvider>
+  );
+}
+
+export { HtmlEditorToolbar };

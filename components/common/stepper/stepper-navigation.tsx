@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 type StepperNavigationProps = {
   maxStep: number;
+  nextLabel?: ReactNode;
   saveLabel?: ReactNode;
   className?: string;
   validateNext?: (step: number) => Promise<boolean>;
@@ -15,6 +16,7 @@ type StepperNavigationProps = {
 
 export function StepperNavigation({
   maxStep,
+  nextLabel,
   saveLabel,
   className,
   validateNext,
@@ -28,7 +30,9 @@ export function StepperNavigation({
 
   const isLastStep = step === maxStep;
 
-  const nextButtonLabel = isLastStep ? (saveLabel ?? "Save") : "Next";
+  const nextButtonLabel = isLastStep
+    ? (saveLabel ?? "Save")
+    : (nextLabel ?? "Next");
 
   const handleNext = async () => {
     if (validateNext) {

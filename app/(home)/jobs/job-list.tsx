@@ -70,7 +70,7 @@ export function JobList({ response }: JobListProps) {
     setIsDeleteLoading(false);
   };
 
-  const columns = getRoleColumns(onEdit, onDelete);
+  const columns = getJobColumns(onEdit, onDelete);
 
   const table = useTable<ApiJob>(response?.data || [], columns);
 
@@ -109,9 +109,9 @@ export function JobList({ response }: JobListProps) {
   );
 }
 
-function getRoleColumns(
-  onEdit: (role: ApiJob) => void,
-  onDelete: (role: ApiJob) => void,
+function getJobColumns(
+  onEdit: (job: ApiJob) => void,
+  onDelete: (job: ApiJob) => void,
 ): ColumnDef<ApiJob>[] {
   return [
     {
@@ -120,10 +120,10 @@ function getRoleColumns(
       enableSorting: true,
     },
     {
-      accessorKey: "description",
-      header: "Description",
+      accessorKey: "category",
+      header: "Category",
       cell: ({ row }) => {
-        return row.getValue("description") || "(no description)";
+        return row.original.category?.name ?? "-";
       },
     },
     {

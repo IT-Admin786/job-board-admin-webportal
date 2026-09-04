@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, LockKeyhole, Settings } from "lucide-react";
+import { BriefcaseBusiness, LockKeyhole, School, Settings } from "lucide-react";
 
 import {
   PathIcon,
@@ -49,7 +49,6 @@ export const PATHS = {
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
   },
-  SYSTEM_CONFIG: "/system-config",
   AUTH: {
     ROLE: "/auth/role",
     CONTACT_CREATE: "/auth/contact/create",
@@ -61,12 +60,14 @@ export const PATHS = {
     JOB_CREATE: "/jobs/create",
     JOB_UPDATE: "/jobs/:id/update",
   },
+  SYSTEM_CONFIG: "/system-config",
 } satisfies PathTree;
 
 export const PATH_ICONS = {
   AUTH: LockKeyhole,
   SYSTEM_CONFIG: Settings,
   JOBS_AND_APPLICATIONS: BriefcaseBusiness,
+  DISTRICT_AND_SCHOOL: School,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [

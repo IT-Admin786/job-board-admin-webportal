@@ -27,7 +27,10 @@ export function TextareaWithLabel({
   return (
     <Field orientation={orientation} className={cn("col-span-8", className)}>
       <FieldLabel {...labelProps}>{label}</FieldLabel>
-      <Textarea value={textAreaValue ?? ""} {...textareaProps} />
+      <Textarea
+        value={textAreaValue === null ? "" : textAreaValue}
+        {...textareaProps}
+      />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );
