@@ -1,3 +1,3 @@
 export * from "./address";
 export * from "./district";
-export * from "./school";
+export * from "./school-schema";

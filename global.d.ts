@@ -7,3 +7,10 @@ interface ApiResponse<T = undefined> {
 interface ApiPaginationResponse<T = undefined> extends ApiResponse<T> {
   total?: number;
 }
+
+type BaseApiQueryParams = {
+  limit?: string;
+  page?: string;
+  search?: string;
+  status?: string;
+};

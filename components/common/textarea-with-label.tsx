@@ -7,7 +7,9 @@ import { FIELD_VARIANTS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface TextareaWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
-  textareaProps: React.ComponentProps<"textarea">;
+  textareaProps: Omit<React.ComponentProps<"textarea">, "value"> & {
+    value?: string | null;
+  };
   labelProps?: React.ComponentProps<"label">;
   label: string;
   error?: string;
@@ -17,7 +19,7 @@ interface TextareaWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
 
 export function TextareaWithLabel({
   error,
-  textareaProps,
+  textareaProps: { value: textAreaValue, ...textareaProps },
   label,
   labelProps,
   orientation,
@@ -29,7 +31,7 @@ export function TextareaWithLabel({
       <FieldLabel {...labelProps} required={required}>
         {label}
       </FieldLabel>
-      <Textarea {...textareaProps} />
+      <Textarea value={textAreaValue ?? ""} {...textareaProps} />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 
 import { PATH_LABELS, PATHS } from "@/lib/constants";
 import { cn, getPathLabelKeyFromPath } from "@/lib/utils";
+import { PageHeading } from "./page-heading";
 
 type TableHeaderProps = {
   subtitle?: string;
@@ -39,7 +40,7 @@ export function TableHeader({
     <div className="space-y-4">
       <div className="flex justify-between items-end gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{title}</h1>
+          <PageHeading>{title}</PageHeading>
           {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
         </div>
 

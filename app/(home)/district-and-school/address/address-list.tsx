@@ -15,7 +15,7 @@ import {
 } from "@/components/common";
 import { AddressModal } from "@/app/(home)/district-and-school/address/address-modal";
 
-import { deleteAddress } from "@/lib/api/district-and-school/address";
+import { deleteAddress } from "@/lib/api/district-and-school";
 import { Address } from "@/lib/schemas/district-and-school/address";
 import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
@@ -36,16 +36,16 @@ function getAddressColumns(
       header: "Zip Code",
     },
     {
-      accessorKey: "countryId",
-      header: "Country ID",
+      accessorKey: "country",
+      header: "Country",
     },
     {
-      accessorKey: "stateId",
-      header: "State ID",
+      accessorKey: "state",
+      header: "State",
     },
     {
-      accessorKey: "cityId",
-      header: "City ID",
+      accessorKey: "city",
+      header: "City",
     },
     {
       id: "actions",

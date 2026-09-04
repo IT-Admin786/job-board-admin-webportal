@@ -1,15 +1,35 @@
 import {
   Address,
+  addressApiDataSchema,
+  AddressData,
   AddressFormValues,
 } from "@/lib/schemas/district-and-school/address";
 import { RequestMethod } from "@/lib/types/api";
-import { AddressPutPayload } from "@/lib/types/api/address";
+import { AddressFindParams, AddressPutPayload } from "@/lib/types/api/address";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
+export async function getAddressesClient(
+  query: AddressFindParams,
+): Promise<ApiPaginationResponse<AddressData>> {
+  try {
+    const response = await api({
+      path: "/addresses",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response.data ? addressApiDataSchema.parse(response.data) : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
 export async function createAddress(
   payload: AddressFormValues,
-): Promise<ApiResponse<AddressFormValues>> {
+): Promise<ApiResponse<Address>> {
   try {
     return await api<AddressFormValues>({
       path: "/addresses",
