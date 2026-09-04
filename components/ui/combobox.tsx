@@ -60,7 +60,7 @@ function ComboboxInput({
   ...props
 }: ComboboxInputProps) {
   return (
-    <InputGroup className={cn("justify-between", className)}>
+    <InputGroup className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}
@@ -315,5 +315,6 @@ export {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,
+  ComboboxClear,
   useComboboxAnchor,
 };

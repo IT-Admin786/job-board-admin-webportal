@@ -1,11 +1,31 @@
 import {
   ApiJobCategory,
+  jobCategoryApiDataSchema,
+  JobCategoryData,
   JobCategoryFormValues,
 } from "@/lib/schemas/master-management/job-category/job-category-schema";
 import { RequestMethod } from "@/lib/types/api";
 import { JobCategoryPutPayload } from "@/lib/types/api/job-category";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
+
+export async function getJobCategoriesClient(
+  query: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<JobCategoryData>> {
+  try {
+    const response = await api({
+      path: "/admin/job-categories",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response.data ? jobCategoryApiDataSchema.parse(response.data) : [],
+    };
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
 
 export async function createJobCategory(
   payload: JobCategoryFormValues,
@@ -16,11 +36,8 @@ export async function createJobCategory(
       method: RequestMethod.POST,
       body: payload,
     });
-  } catch {
-    return {
-      success: false,
-      message: "Something went wrong",
-    };
+  } catch (e) {
+    return handleApiError(e);
   }
 }
 

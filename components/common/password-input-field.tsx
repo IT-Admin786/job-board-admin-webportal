@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const PasswordInputField = ({
   label,
   labelProps,
-  inputProps,
+  inputProps: { value: inputValue, ...inputProps },
   containerClassName,
   required,
   error,
@@ -34,6 +34,7 @@ const PasswordInputField = ({
           className={cn(
             "border-input bg-transparent p-4 pr-12 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
           )}
+          value={inputValue ?? ""}
           {...inputProps}
         />
         <Button

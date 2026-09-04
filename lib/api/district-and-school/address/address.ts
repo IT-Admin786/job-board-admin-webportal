@@ -3,7 +3,7 @@
 import {
   addressApiDataSchema,
   AddressData,
-} from "@/lib/schemas/district-and-school/address";
+} from "@/lib/schemas/district-and-school";
 import { AddressFindParams } from "@/lib/types/api/address";
 import { debugLog, handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
