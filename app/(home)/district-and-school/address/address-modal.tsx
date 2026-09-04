@@ -25,13 +25,18 @@ import {
   addressSchema,
 } from "@/lib/schemas/district-and-school/address/address-schema";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import { debugLog, getApiMessage } from "@/lib/utils";
+import { getApiMessage } from "@/lib/utils";
 
 type AddressModalProps = ModalPropsWithoutChildren & {
   defaultValues?: Address;
+  onCreated?: (address: Address) => void;
 };
 
-const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
+const AddressModal = ({
+  defaultValues,
+  onCreated,
+  ...props
+}: AddressModalProps) => {
   const isEdit = defaultValues !== undefined;
   const operation = isEdit ? "Update" : "Add";
   const router = useRouter();
@@ -60,17 +65,30 @@ const AddressModal = ({ defaultValues, ...props }: AddressModalProps) => {
   };
 
   const onSubmit = async (payload: AddressFormValues) => {
-    debugLog.info(payload);
-    const response = isEdit
-      ? await updateAddressMutation({
-          addressId: defaultValues.addressId,
-          address: payload,
-        })
-      : await createAddressMutation(payload);
+    if (isEdit) {
+      const response = await updateAddressMutation({
+        addressId: defaultValues.addressId,
+        address: payload,
+      });
+
+      if (!response.success) {
+        toast.error(getApiMessage(response));
+        return;
+      }
+      handleClose();
+      router.refresh();
+      toast.success(getApiMessage(response));
+      return;
+    }
+
+    const response = await createAddressMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
       return;
+    }
+    if (response.data) {
+      onCreated?.(response.data);
     }
     handleClose();
     router.refresh();
