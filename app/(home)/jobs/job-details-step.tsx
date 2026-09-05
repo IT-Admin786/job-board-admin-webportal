@@ -138,7 +138,7 @@ export function JobDetailsStep() {
             containerClassName="lg:col-span-12"
             inputProps={{
               ...field,
-              placeholder: "e.g. Software Developer",
+              placeholder: "e.g. Special Education Teacher",
               autoComplete: "off",
             }}
             error={fieldState.error?.message}
@@ -223,7 +223,7 @@ export function JobDetailsStep() {
           return (
             <SelectWithLabel
               label="Staff Manager"
-              placeholder="e.g. John Doe"
+              placeholder="e.g. Sam Smith"
               emptyText="No Managers Found"
               isLoading={areStaffsLoading}
               comboboxProps={{

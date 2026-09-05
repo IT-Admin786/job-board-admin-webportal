@@ -69,27 +69,48 @@ function HtmlEditorToolbar({
         return null;
       }
 
+      let heading: string = "paragraph";
+
+      if (editor.isActive("heading", { level: 1 })) {
+        heading = "1";
+      } else if (editor.isActive("heading", { level: 2 })) {
+        heading = "2";
+      } else if (editor.isActive("heading", { level: 3 })) {
+        heading = "3";
+      }
+      const activeMarks: string[] = [];
+
+      if (editor.isActive("bold")) {
+        activeMarks.push("bold");
+      }
+      if (editor.isActive("italic")) {
+        activeMarks.push("italic");
+      }
+      if (editor.isActive("underline")) {
+        activeMarks.push("underline");
+      }
+      if (editor.isActive("strike")) {
+        activeMarks.push("strike");
+      }
+
+      const activeBlocks: string[] = [];
+
+      if (editor.isActive("bulletList")) {
+        activeBlocks.push("bulletList");
+      }
+      if (editor.isActive("orderedList")) {
+        activeBlocks.push("orderedList");
+      }
+      if (editor.isActive("blockquote")) {
+        activeBlocks.push("blockquote");
+      }
+
       return {
-        heading: editor.isActive("heading", { level: 1 })
-          ? "1"
-          : editor.isActive("heading", { level: 2 })
-            ? "2"
-            : editor.isActive("heading", { level: 3 })
-              ? "3"
-              : "paragraph",
-        activeMarks: [
-          editor.isActive("bold") && "bold",
-          editor.isActive("italic") && "italic",
-          editor.isActive("underline") && "underline",
-          editor.isActive("strike") && "strike",
-        ].filter(Boolean) as string[],
-        activeBlocks: [
-          editor.isActive("bulletList") && "bulletList",
-          editor.isActive("orderedList") && "orderedList",
-          editor.isActive("blockquote") && "blockquote",
-        ].filter(Boolean) as string[],
+        heading,
+        activeMarks,
+        activeBlocks,
         isLink: editor.isActive("link"),
-        linkHref: editor.getAttributes("link").href as string | undefined,
+        linkHref: editor.getAttributes("link").href,
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
       };

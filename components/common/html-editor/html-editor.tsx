@@ -3,12 +3,13 @@
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import * as React from "react";
 
 import { HtmlEditorToolbar } from "@/components/common/html-editor";
 import { Separator } from "@/components/ui/separator";
 
+import { HtmlEditorProps } from "@/lib/types/common-components";
 import { cn } from "@/lib/utils";
 
 const htmlEditorVariants = cva(
@@ -25,23 +26,6 @@ const htmlEditorVariants = cva(
     },
   },
 );
-
-type HtmlEditorVariantProps = VariantProps<typeof htmlEditorVariants>;
-
-export interface HtmlEditorHandle {
-  focus: () => void;
-}
-
-export interface HtmlEditorProps extends HtmlEditorVariantProps {
-  value?: string | null;
-  onChange?: (html: string) => void;
-  onBlur?: () => void;
-  placeholder?: string;
-  editable?: boolean;
-  disabled?: boolean;
-  className?: string;
-  ref?: React.Ref<HtmlEditorHandle>;
-}
 
 function HtmlEditor({
   value,

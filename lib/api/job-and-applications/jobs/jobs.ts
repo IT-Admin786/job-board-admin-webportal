@@ -12,7 +12,7 @@ export async function getJobs(
   query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiJob[]>> {
   try {
-    const response = await serverApi({ path: "/admin/jobs", query });
+    const response = await serverApi({ path: "/jobs", query });
 
     return {
       ...response,
@@ -25,7 +25,7 @@ export async function getJobs(
 
 export async function getJob(jobId: string): Promise<ApiResponse<ApiJob>> {
   try {
-    const response = await serverApi({ path: `/admin/jobs/${jobId}` });
+    const response = await serverApi({ path: `/jobs/${jobId}` });
 
     return {
       ...response,

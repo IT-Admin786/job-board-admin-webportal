@@ -19,9 +19,8 @@ import {
   JobDetails,
   jobDetailsDefaultValues,
   jobDetailsSchema,
-  jobSchema,
 } from "@/lib/schemas/jobs-and-applications";
-import { debugLog } from "@/lib/utils";
+import { debugLog, handleApiError } from "@/lib/utils";
 
 export function useJobForm(job?: ApiJob) {
   const stepLength = 4;
@@ -31,17 +30,17 @@ export function useJobForm(job?: ApiJob) {
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(jobDetailsSchema),
-    defaultValues: (job as JobDetails | undefined) ?? jobDetailsDefaultValues,
+    defaultValues: job ? jobDetailsSchema.parse(job) : jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues: job as JobDescription | undefined,
+    defaultValues: job && jobDescriptionSchema.parse(job),
   });
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: job as JobCompensation | undefined,
+    defaultValues: job && jobCompensationSchema.parse(job),
   });
 
   const onDetailSubmit = async (data: JobDetails) => {
@@ -113,23 +112,30 @@ export function useJobForm(job?: ApiJob) {
             toast.error(DEFAULT_API_ERROR_MESSAGE);
             return false;
           }
-          const formJob: Partial<Job> = jobSchema.partial().parse({
-            ...detailForm.getValues(),
-            ...descriptionForm.getValues(),
-            ...compensationForm.getValues(),
-          });
+          try {
+            const formJob: Partial<Job> = {
+              ...jobDetailsSchema.partial().parse(detailForm.getValues()),
+              ...jobDescriptionSchema
+                .partial()
+                .parse(descriptionForm.getValues()),
+              ...jobCompensationSchema.parse(compensationForm.getValues()),
+            };
 
-          const response = await updateJob(jobId, formJob);
+            const response = await updateJob(jobId, formJob);
 
-          if (response.success) {
-            toast.success(
-              isEdit ? "Job updated successfully" : "Job posted successfully",
-            );
-            router.push(PATHS.JOBS_AND_APPLICATIONS.JOBS);
-            return true;
-          } else {
+            if (response.success) {
+              toast.success(
+                isEdit ? "Job updated successfully" : "Job posted successfully",
+              );
+              router.push(PATHS.JOBS_AND_APPLICATIONS.JOBS);
+              return true;
+            } else {
+              toast.error(response.message);
+              return false;
+            }
+          } catch (e) {
+            const response = handleApiError(e);
             toast.error(response.message);
-            return false;
           }
 
         default:

@@ -1,9 +1,10 @@
 import { VariantProps } from "class-variance-authority";
 
-import { HtmlEditor, HtmlEditorProps } from "@/components/common/html-editor";
+import { HtmlEditor } from "@/components/common/html-editor";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 
 import { FIELD_VARIANTS } from "@/lib/constants";
+import type { HtmlEditorProps } from "@/lib/types/common-components";
 import { cn } from "@/lib/utils";
 
 interface HtmlEditorWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {

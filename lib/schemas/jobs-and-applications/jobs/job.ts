@@ -31,6 +31,7 @@ const jobDescriptionSchemaPlain = {
   requirements: htmlSchema({ required: false }),
   benefits: htmlSchema({ required: false }),
   preferredQualifications: htmlSchema({ required: false }),
+  workSchedule: htmlSchema({ required: false }),
   expectedHours: z.coerce.number().min(0).nullish(),
 };
 export const jobDescriptionSchema = z.object(jobDescriptionSchemaPlain);

@@ -122,6 +122,25 @@ export function JobDescriptionStep() {
       />
 
       <Controller
+        name="workSchedule"
+        control={control}
+        render={({ field, fieldState }) => (
+          <HtmlEditorWithLabel
+            label="Work Schedule"
+            className="lg:col-span-12"
+            editorProps={{
+              ref: field.ref,
+              value: field.value,
+              onChange: field.onChange,
+              onBlur: field.onBlur,
+              placeholder: "Work schedule for this job...",
+            }}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+
+      <Controller
         name="expectedHours"
         control={control}
         render={({ field }) => (
