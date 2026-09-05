@@ -12,7 +12,7 @@ import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
-import { ApiSchool } from "@/lib/schemas/district-and-school/school-schema";
+import { ApiSchool } from "@/lib/schemas/district-and-school/school";
 import { JobDetails } from "@/lib/schemas/jobs-and-applications";
 import { JobCategoryData } from "@/lib/schemas/master-management";
 import { SelectOption } from "@/lib/types";
