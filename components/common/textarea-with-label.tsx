@@ -14,6 +14,7 @@ interface TextareaWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: string;
   error?: string;
   className?: string;
+  required?: boolean;
 }
 
 export function TextareaWithLabel({
@@ -23,10 +24,13 @@ export function TextareaWithLabel({
   labelProps,
   orientation,
   className,
+  required = false,
 }: TextareaWithLabelProps) {
   return (
     <Field orientation={orientation} className={cn("col-span-8", className)}>
-      <FieldLabel {...labelProps}>{label}</FieldLabel>
+      <FieldLabel {...labelProps} required={required}>
+        {label}
+      </FieldLabel>
       <Textarea value={textAreaValue ?? ""} {...textareaProps} />
       {error && <FieldError>{error}</FieldError>}
     </Field>
