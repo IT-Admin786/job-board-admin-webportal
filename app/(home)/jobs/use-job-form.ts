@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -7,11 +8,11 @@ import {
   createJob,
   updateJob,
 } from "@/lib/api/job-and-applications/jobs/jobs-client";
-import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
+import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
 import {
+  ApiJob,
   Job,
   JobCompensation,
-  jobCompensationDefaultValues,
   jobCompensationSchema,
   JobDescription,
   jobDescriptionSchema,
@@ -19,23 +20,32 @@ import {
   jobDetailsDefaultValues,
   jobDetailsSchema,
 } from "@/lib/schemas/jobs-and-applications";
+import { debugLog, handleApiError } from "@/lib/utils";
 
-export function useJobForm() {
+export function useJobForm(job?: ApiJob) {
   const stepLength = 4;
-  const [jobId, setJobId] = useState<string>();
+  const isEdit = job !== undefined;
+  const router = useRouter();
+  const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(jobDetailsSchema),
-    defaultValues: jobDetailsDefaultValues,
+    defaultValues: job ? jobDetailsSchema.parse(job) : jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
+    defaultValues:
+      job &&
+      jobDescriptionSchema.parse({
+        ...job,
+        description: job.description ?? "",
+      }),
   });
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: jobCompensationDefaultValues,
+    defaultValues: job && jobCompensationSchema.parse(job),
   });
 
   const onDetailSubmit = async (data: JobDetails) => {
@@ -60,6 +70,7 @@ export function useJobForm() {
       toast.success(response.message);
     } else {
       toast.error(response.message || DEFAULT_API_ERROR_MESSAGE);
+      throw new Error(DEFAULT_API_ERROR_MESSAGE);
     }
   };
 
@@ -98,6 +109,40 @@ export function useJobForm() {
             handleCompensationSubmit(onJobUpdate);
           await triggerCompensationSubmit();
           return isCompensationFormValid;
+        case 4:
+          if (!jobId) {
+            debugLog.error(
+              "No Job ID during review, Please check the job list",
+            );
+            toast.error(DEFAULT_API_ERROR_MESSAGE);
+            return false;
+          }
+          try {
+            const formJob: Partial<Job> = {
+              ...jobDetailsSchema.partial().parse(detailForm.getValues()),
+              ...jobDescriptionSchema
+                .partial()
+                .parse(descriptionForm.getValues()),
+              ...jobCompensationSchema.parse(compensationForm.getValues()),
+            };
+
+            const response = await updateJob(jobId, formJob);
+
+            if (response.success) {
+              toast.success(
+                isEdit ? "Job updated successfully" : "Job posted successfully",
+              );
+              router.push(PATHS.JOBS_AND_APPLICATIONS.JOBS);
+              return true;
+            } else {
+              toast.error(response.message);
+              return false;
+            }
+          } catch (e) {
+            const response = handleApiError(e);
+            toast.error(response.message);
+          }
+
         default:
           return false;
       }
@@ -109,6 +154,7 @@ export function useJobForm() {
   const isSubmitting =
     isDetailSubmitting || isDescriptionSubmitting || isCompensationSubmitting;
   return {
+    isEdit,
     detailForm,
     descriptionForm,
     compensationForm,

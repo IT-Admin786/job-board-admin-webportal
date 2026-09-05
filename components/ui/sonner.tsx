@@ -37,7 +37,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: "cn-toast",
         },
-        closeButton: true,
       }}
       {...props}
     />

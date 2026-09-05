@@ -55,6 +55,17 @@ export function getPathLabelHeaderKeyFromPath(path: string): PathLabelKey {
   return key;
 }
 
+export function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+export const stripHtml = (htmlString: string): string => {
+  if (typeof window === "undefined") return htmlString; // Fallback for Server-Side Rendering pass
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlString, "text/html");
+  return doc.body.textContent?.trim() || "";
+};
+
 export function getPathLabelKeyFromPath(path: string): PathLabelKey {
   const entries = getPathTreeEntries(PATHS);
   let key: PathLabelKey = "HOME";

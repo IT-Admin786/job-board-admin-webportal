@@ -9,7 +9,7 @@ export const getStaffsClient = async (
   try {
     const response = await api({
       method: RequestMethod.GET,
-      path: "/admin/staffs",
+      path: "/staffs",
       query,
     });
 

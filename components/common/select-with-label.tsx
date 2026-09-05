@@ -86,6 +86,7 @@ export const SelectWithLabel = ({
               {...comboInputProps}
               placeholder={inputPlaceholder}
               disabled={isLoading}
+              aria-invalid={Boolean(error)}
             />
           )}
 

@@ -27,7 +27,8 @@ const InputWithLabel = ({
           className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
           error={error}
           errorClassName="mt-1"
-          value={inputValue ?? ""}
+          value={inputValue === null ? "" : inputValue}
+          aria-invalid={Boolean(error)}
           {...inputProps}
         />
       </div>

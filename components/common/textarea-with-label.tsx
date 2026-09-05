@@ -31,7 +31,10 @@ export function TextareaWithLabel({
       <FieldLabel {...labelProps} required={required}>
         {label}
       </FieldLabel>
-      <Textarea value={textAreaValue ?? ""} {...textareaProps} />
+      <Textarea
+        value={textAreaValue === null ? "" : textAreaValue}
+        {...textareaProps}
+      />
       {error && <FieldError>{error}</FieldError>}
     </Field>
   );

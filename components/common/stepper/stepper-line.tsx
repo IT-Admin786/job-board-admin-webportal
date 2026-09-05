@@ -55,7 +55,10 @@ export function StepperLine({
 
               onClick={async () => {
                 if (enableClick) {
-                  const isValid = await validateStep?.(selectedStep);
+                  const isValid =
+                    selectedStep > step
+                      ? true
+                      : await validateStep?.(selectedStep);
                   if (isValid === undefined || isValid) setStep(step);
                 }
               }}
