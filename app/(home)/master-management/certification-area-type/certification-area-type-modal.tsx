@@ -110,7 +110,7 @@ const CertificationAreaTypeModal = ({
         />
         <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save & Publish"}
+            {isSubmitting ? "Saving..." : "Save"}
           </Button>
         </DialogFooter>
       </form>
