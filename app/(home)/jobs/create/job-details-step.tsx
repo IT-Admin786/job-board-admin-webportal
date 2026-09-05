@@ -12,7 +12,7 @@ import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
-import { School } from "@/lib/schemas/district-and-school/school";
+import { ApiSchool } from "@/lib/schemas/district-and-school/school";
 import { JobDetails } from "@/lib/schemas/jobs-and-applications";
 import { JobCategoryData } from "@/lib/schemas/master-management";
 import { SelectOption } from "@/lib/types";
@@ -67,7 +67,7 @@ export function JobDetailsStep() {
     data: schools,
     isLoading: areSchoolsLoading,
     refetch: refetchSchools,
-  } = useQuery<School[]>({
+  } = useQuery<ApiSchool[]>({
     queryKey: ["jobs-schools-dropdown"],
     queryFn: async () => {
       const response = await getSchoolsClient({

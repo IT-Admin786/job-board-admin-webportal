@@ -1,18 +1,16 @@
 "use server";
 
 import {
-  School,
+  ApiSchool,
   schoolApiDataSchema,
   schoolApiSchema,
-  SchoolData,
 } from "@/lib/schemas/district-and-school/school";
-import { SchoolFindParams } from "@/lib/types/api/school";
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getSchools(
-  query: SchoolFindParams,
-): Promise<ApiPaginationResponse<SchoolData>> {
+  query: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiSchool[]>> {
   try {
     const response = await serverApi({
       path: "/schools",
@@ -30,7 +28,7 @@ export async function getSchools(
 
 export async function getSchoolById(
   schoolId: string,
-): Promise<ApiResponse<School>> {
+): Promise<ApiResponse<ApiSchool>> {
   try {
     const response = await serverApi({
       path: `/schools/${schoolId}`,

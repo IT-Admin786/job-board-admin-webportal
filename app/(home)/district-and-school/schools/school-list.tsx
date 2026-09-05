@@ -16,7 +16,7 @@ import {
 
 import { deleteSchool } from "@/lib/api/district-and-school/school";
 import { PATHS } from "@/lib/constants";
-import { School } from "@/lib/schemas/district-and-school/school";
+import { ApiSchool } from "@/lib/schemas/district-and-school/school";
 import { ActionOption } from "@/lib/types/common";
 import { getAddressLabel, getApiMessage } from "@/lib/utils/common";
 import { getSchoolUpdateLink } from "@/lib/utils/district-and-school/school";
@@ -24,9 +24,9 @@ import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 function getSchoolColumns(
-  onEdit: (school: School) => void,
-  onDelete: (school: School) => void,
-): ColumnDef<School>[] {
+  onEdit: (school: ApiSchool) => void,
+  onDelete: (school: ApiSchool) => void,
+): ColumnDef<ApiSchool>[] {
   return [
     {
       accessorKey: "name",
@@ -74,7 +74,7 @@ function getSchoolColumns(
 }
 
 interface SchoolListProps {
-  response: ApiPaginationResponse<School[]>;
+  response: ApiPaginationResponse<ApiSchool[]>;
 }
 
 export function SchoolList({ response }: SchoolListProps) {
@@ -87,7 +87,7 @@ export function SchoolList({ response }: SchoolListProps) {
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
-  const [selectedSchool, setSelectedSchool] = useState<School>();
+  const [selectedSchool, setSelectedSchool] = useState<ApiSchool>();
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
@@ -96,11 +96,11 @@ export function SchoolList({ response }: SchoolListProps) {
     setSelectedSchool(undefined);
   };
 
-  const onEdit = (school: School) => {
+  const onEdit = (school: ApiSchool) => {
     router.push(getSchoolUpdateLink(school.schoolId));
   };
 
-  const onDelete = (school: School) => {
+  const onDelete = (school: ApiSchool) => {
     setSelectedSchool(school);
     setIsDeleteModalOpen(true);
   };
@@ -122,7 +122,7 @@ export function SchoolList({ response }: SchoolListProps) {
   };
 
   const columns = getSchoolColumns(onEdit, onDelete);
-  const table = useTable<School>(response.data || [], columns);
+  const table = useTable<ApiSchool>(response.data || [], columns);
 
   return (
     <div className="space-y-4">
@@ -133,7 +133,7 @@ export function SchoolList({ response }: SchoolListProps) {
         onSearch={(query) => setParams({ search: query })}
       />
 
-      <CommonTable<School> table={table} errorMessage={errorMessage} />
+      <CommonTable<ApiSchool> table={table} errorMessage={errorMessage} />
 
       <CommonPagination total={total} page={page} limit={limit} />
       <ConfirmModal

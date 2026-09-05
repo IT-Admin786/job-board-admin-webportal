@@ -15,15 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 
-import { getAddresses } from "@/lib/api/district-and-school/address/address";
-import { getDistricts } from "@/lib/api/district-and-school/districts/districts";
+import { getAddresses } from "@/lib/api/district-and-school/address";
+import { getDistricts } from "@/lib/api/district-and-school/districts";
 import {
   createSchool,
   updateSchool,
 } from "@/lib/api/district-and-school/school";
 import { PATHS } from "@/lib/constants";
 import {
-  School,
+  ApiSchool,
   schoolDefaultValues,
   SchoolFormValues,
   schoolSchema,
@@ -31,7 +31,7 @@ import {
 import { getApiMessage } from "@/lib/utils";
 
 interface SchoolFormProps {
-  defaultValues?: School;
+  defaultValues?: ApiSchool;
 }
 
 export function SchoolForm({ defaultValues }: SchoolFormProps) {
@@ -78,14 +78,7 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
   useEffect(() => {
     if (isEdit) {
       reset({
-        districtId: defaultValues.districtId,
-        addressId: defaultValues.addressId,
-        name: defaultValues.name,
-        slug: defaultValues.slug,
-        description: defaultValues.description ?? "",
-        website: defaultValues.website ?? "",
-        logoUrl: defaultValues.logoUrl ?? "",
-        contactMobile: defaultValues.contactMobile ?? "",
+        ...defaultValues,
       });
     }
   }, [defaultValues, isEdit, reset]);

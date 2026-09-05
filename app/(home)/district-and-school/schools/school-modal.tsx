@@ -22,7 +22,7 @@ import {
   updateSchool,
 } from "@/lib/api/district-and-school/school";
 import {
-  School,
+  ApiSchool,
   schoolDefaultValues,
   SchoolFormValues,
   schoolSchema,
@@ -31,7 +31,7 @@ import { ModalPropsWithoutChildren } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 
 type SchoolModalProps = ModalPropsWithoutChildren & {
-  defaultValues?: School;
+  defaultValues?: ApiSchool;
 };
 
 const SchoolModal = ({ defaultValues, ...props }: SchoolModalProps) => {

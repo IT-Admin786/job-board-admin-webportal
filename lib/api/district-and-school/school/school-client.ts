@@ -1,17 +1,16 @@
 import {
-  School,
+  ApiSchool,
   schoolApiDataSchema,
-  SchoolData,
   SchoolFormValues,
 } from "@/lib/schemas/district-and-school/school";
 import { RequestMethod } from "@/lib/types/api";
-import { SchoolFindParams, SchoolPutPayload } from "@/lib/types/api/school";
+import { SchoolPutPayload } from "@/lib/types/api/school";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function getSchoolsClient(
-  query: SchoolFindParams,
-): Promise<ApiPaginationResponse<SchoolData>> {
+  query: BaseApiQueryParams,
+): Promise<ApiPaginationResponse<ApiSchool[]>> {
   try {
     const response = await api({
       path: "/schools",
@@ -29,7 +28,7 @@ export async function getSchoolsClient(
 
 export async function createSchool(
   payload: SchoolFormValues,
-): Promise<ApiResponse<School>> {
+): Promise<ApiResponse<ApiSchool>> {
   try {
     return await api<SchoolFormValues>({
       path: "/schools",
@@ -43,7 +42,7 @@ export async function createSchool(
 
 export async function updateSchool(
   payload: SchoolPutPayload,
-): Promise<ApiResponse<School>> {
+): Promise<ApiResponse<ApiSchool>> {
   try {
     const response = await api<Partial<SchoolFormValues>>({
       path: `/schools/${payload.schoolId}`,
@@ -57,10 +56,10 @@ export async function updateSchool(
 }
 
 export async function deleteSchool(
-  school: School,
-): Promise<ApiResponse<School>> {
+  school: ApiSchool,
+): Promise<ApiResponse<ApiSchool>> {
   try {
-    const response = await api<School>({
+    const response = await api<ApiSchool>({
       path: `/schools/${school.schoolId}`,
       method: RequestMethod.DELETE,
     });
@@ -72,9 +71,9 @@ export async function deleteSchool(
 
 export async function restoreSchool(
   schoolId: string,
-): Promise<ApiResponse<School>> {
+): Promise<ApiResponse<ApiSchool>> {
   try {
-    const response = await api<School>({
+    const response = await api<ApiSchool>({
       path: `/schools/${schoolId}/restore`,
       method: RequestMethod.PATCH,
     });
