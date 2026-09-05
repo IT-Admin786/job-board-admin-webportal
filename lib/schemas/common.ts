@@ -24,7 +24,7 @@ export function nameSchema(
 export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
-
+  const pattern = options?.regex ?? NAME_REGEX;
   const base = z
     .string()
     .trim()
@@ -33,10 +33,7 @@ export function nameSchema(options?: CommonSchemaOptions) {
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
-    .regex(
-      options?.regex ?? NAME_REGEX,
-      `${fieldName} contains invalid characters.`,
-    );
+    .regex(pattern, `${fieldName} contains invalid characters.`);
 
   if (!isRequired) {
     return base.nullish();

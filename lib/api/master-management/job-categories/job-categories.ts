@@ -12,7 +12,7 @@ export async function getJobCategories(
 ): Promise<ApiPaginationResponse<JobCategoryData>> {
   try {
     const response = await serverApi({
-      path: "/admin/job-categories",
+      path: "/job-categories",
       query,
     });
 

@@ -118,6 +118,8 @@ export interface SelectWithLabelProps extends VariantProps<
   placeholder?: string;
   loadingText?: string;
   emptyText?: string;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
 
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
