@@ -1,7 +1,7 @@
 import { SelectOption } from "@/lib/types";
 
 export enum InputType {
-  TEXT = "text",
+  TEXT = "string",
   NUMBER = "number",
   BOOLEAN = "boolean",
 }
