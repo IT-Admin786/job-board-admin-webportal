@@ -76,7 +76,7 @@ export type Job = z.input<typeof jobSchema>;
 export const jobApiSchema = jobSchema.extend({
   jobId: idSchema({ name: "Job" }),
   postedOn: z.date().nullish(),
-  staffManagerId: idSchema({ name: "Job", required: false }),
+  staffManagerId: idSchema({ name: "Staff Manager", required: false }),
   description: z.string().nullish(),
   category: jobCategoryApiSchema.nullish(),
 });

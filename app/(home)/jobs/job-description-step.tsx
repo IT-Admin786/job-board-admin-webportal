@@ -149,8 +149,8 @@ export function JobDescriptionStep() {
             containerClassName="lg:col-span-6"
             inputProps={{
               ...field,
-              value: (field.value as number | null | undefined) ?? "",
               type: "number",
+              value: field.value as number | undefined | null,
               placeholder: "e.g. 40",
               autoComplete: "off",
               onKeyDown: onlyPositiveInteger,

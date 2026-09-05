@@ -35,7 +35,12 @@ export function useJobForm(job?: ApiJob) {
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues: job && jobDescriptionSchema.parse(job),
+    defaultValues:
+      job &&
+      jobDescriptionSchema.parse({
+        ...job,
+        description: job.description ?? "",
+      }),
   });
 
   const compensationForm = useForm<JobCompensation>({

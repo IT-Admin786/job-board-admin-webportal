@@ -27,6 +27,7 @@ export async function getJob(jobId: string): Promise<ApiResponse<ApiJob>> {
   try {
     const response = await serverApi({ path: `/jobs/${jobId}` });
 
+    console.log(response);
     return {
       ...response,
       data: response?.data ? jobApiSchema.parse(response.data) : undefined,

@@ -121,10 +121,38 @@ function HtmlEditorToolbar({
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
 
   if (!editor || !state) {
-    return null;
+    return <></>;
   }
 
   const isFull = variant === "full";
+
+  const onToggleGroupValueChange = (value: string) => {
+    if (!value) {
+      return;
+    }
+
+    if (value === "paragraph") {
+      editor.chain().focus().setParagraph().run();
+      return;
+    }
+
+    editor
+      .chain()
+      .focus()
+      .toggleHeading({ level: Number(value) as 1 | 2 | 3 })
+      .run();
+  };
+
+  const onApplyLink = () => {
+    const href = linkUrl.trim();
+    const chain = editor.chain().focus().extendMarkRange("link");
+    if (href) {
+      chain.setLink({ href }).run();
+    } else {
+      chain.unsetLink().run();
+    }
+    setIsLinkPopoverOpen(false);
+  };
 
   return (
     <TooltipProvider>
@@ -135,22 +163,7 @@ function HtmlEditorToolbar({
               type="single"
               size="sm"
               value={state.heading}
-              onValueChange={(value) => {
-                if (!value) {
-                  return;
-                }
-
-                if (value === "paragraph") {
-                  editor.chain().focus().setParagraph().run();
-                  return;
-                }
-
-                editor
-                  .chain()
-                  .focus()
-                  .toggleHeading({ level: Number(value) as 1 | 2 | 3 })
-                  .run();
-              }}
+              onValueChange={onToggleGroupValueChange}
             >
               <ToolbarTooltip label="Paragraph">
                 <ToggleGroupItem value="paragraph" aria-label="Paragraph">
@@ -295,23 +308,7 @@ function HtmlEditorToolbar({
                     Remove
                   </Button>
                 )}
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    const href = linkUrl.trim();
-                    const chain = editor
-                      .chain()
-                      .focus()
-                      .extendMarkRange("link");
-                    if (href) {
-                      chain.setLink({ href }).run();
-                    } else {
-                      chain.unsetLink().run();
-                    }
-                    setIsLinkPopoverOpen(false);
-                  }}
-                >
+                <Button type="button" size="sm" onClick={onApplyLink}>
                   Apply
                 </Button>
               </div>

@@ -59,7 +59,7 @@ function HtmlEditor({
       },
       immediatelyRender: false,
       onUpdate: ({ editor }) => onChange?.(editor.getHTML()),
-      onBlur: () => onBlur?.(),
+      onBlur,
     },
     [variant],
   );
