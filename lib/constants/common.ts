@@ -1,5 +1,4 @@
-import { cva } from "class-variance-authority";
-import { LockKeyhole } from "lucide-react";
+import { BriefcaseBusiness, LockKeyhole, School, Settings } from "lucide-react";
 
 import {
   PathIcon,
@@ -13,12 +12,20 @@ export const PATH_LABELS = {
   MASTER_MANAGEMENT: "Master Management",
   DISTRICT_AND_SCHOOL: "District and School",
   ADDRESS: "Address",
+  SCHOOLS: "Schools",
+  DISTRICTS: "Districts",
+  SCHOOL_CREATE: "School Create",
+  SCHOOL_UPDATE: "School Edit",
   SCHOOL_TYPES: "School Types",
   HOME: "Home",
   STAFF_AUTH: "Staff Auth",
   AUTH: "Auth",
   SIGN_IN: "Sign In",
   SYSTEM_CONFIG: "System Config",
+  JOBS_AND_APPLICATIONS: "Jobs & Applications",
+  JOBS: "Job",
+  JOB_CREATE: "Job Create",
+  JOB_UPDATE: "Job Update",
   LANGUAGE: "Language",
   ROLE: "Role",
   CONTACT_UPDATE: "Contact Edit",
@@ -42,46 +49,44 @@ export const PATHS = {
   },
   DISTRICT_AND_SCHOOL: {
     ADDRESS: "/district-and-school/address",
+    SCHOOLS: "/district-and-school/schools",
+    DISTRICTS: "/district-and-school/districts",
+    SCHOOL_CREATE: "/district-and-school/schools/create",
+    SCHOOL_UPDATE: "/district-and-school/schools/:id/update",
   },
   STAFF_AUTH: {
     SIGN_IN: "/sign-in",
   },
-  SYSTEM_CONFIG: "/system-config",
   AUTH: {
     ROLE: "/auth/role",
     CONTACT_CREATE: "/auth/contact/create",
     CONTACT_UPDATE: "/auth/contact/:id/update",
     CONTACT_LIST: "/auth/contact",
   },
+  JOBS_AND_APPLICATIONS: {
+    JOBS: "/jobs",
+    JOB_CREATE: "/jobs/create",
+    JOB_UPDATE: "/jobs/:id/update",
+  },
+  SYSTEM_CONFIG: "/system-config",
 } satisfies PathTree;
 
 export const PATH_ICONS = {
   AUTH: LockKeyhole,
+  SYSTEM_CONFIG: Settings,
+  JOBS_AND_APPLICATIONS: BriefcaseBusiness,
+  DISTRICT_AND_SCHOOL: School,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "STAFF_AUTH",
   "CONTACT_UPDATE",
   "CONTACT_CREATE",
+  "JOB_CREATE",
+  "JOB_UPDATE",
+  "SCHOOL_CREATE",
+  "SCHOOL_UPDATE",
 ];
-
-export const FIELD_VARIANTS = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive col-span-12 md:col-span-6 lg:col-span-4",
-  {
-    variants: {
-      orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
-        horizontal:
-          "flex-row justify-between items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-        responsive:
-          "flex-col *:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
-      },
-    },
-    defaultVariants: {
-      orientation: "vertical",
-    },
-  },
-);
 
 export enum DateFormat {
   DATE = "dd/MM/yyyy",

@@ -25,7 +25,10 @@ export type SwitchProps = RadixSwitchProps;
 export interface InputFieldProps extends VariantProps<typeof FIELD_VARIANTS> {
   label: React.ReactNode;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  inputProps: Omit<React.ComponentProps<"input">, "required" | "children">;
+  inputProps: Omit<
+    React.ComponentProps<"input">,
+    "required" | "children" | "value"
+  > & { value?: string | null | number | readonly string[] };
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -57,6 +60,7 @@ export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
 export type CommonSchemaOptions = {
   required?: boolean;
   name?: string;
+  regex?: RegExp;
 };
 
 export enum TextareaWithLabelVariant {
@@ -106,7 +110,7 @@ export interface SelectWithLabelProps extends VariantProps<
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
   comboboxProps: Combobox.Root.Props<SelectOption, false>;
-  comboInputProps?: Omit<ComboboxInputProps, "disabled">;
+  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   containerClassName?: string;
   required?: boolean;
   error?: string;
@@ -114,6 +118,8 @@ export interface SelectWithLabelProps extends VariantProps<
   placeholder?: string;
   loadingText?: string;
   emptyText?: string;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
 
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {

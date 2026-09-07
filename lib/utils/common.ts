@@ -10,6 +10,7 @@ import {
   PATHS,
   SIDEBAR_EXCLUDED_PATHS,
 } from "@/lib/constants";
+import { Address } from "@/lib/schemas/district-and-school";
 import { PathLabelKey, PathTree } from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -54,6 +55,17 @@ export function getPathLabelHeaderKeyFromPath(path: string): PathLabelKey {
   return key;
 }
 
+export function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+export const stripHtml = (htmlString: string): string => {
+  if (typeof window === "undefined") return htmlString; // Fallback for Server-Side Rendering pass
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlString, "text/html");
+  return doc.body.textContent?.trim() || "";
+};
+
 export function getPathLabelKeyFromPath(path: string): PathLabelKey {
   const entries = getPathTreeEntries(PATHS);
   let key: PathLabelKey = "HOME";
@@ -79,6 +91,10 @@ export function getPathLabelKeyFromPath(path: string): PathLabelKey {
 
 export function getSchemaFieldName(fieldName?: string) {
   return fieldName ?? "This Field";
+}
+
+export function getAddressLabel(address: Address) {
+  return `${address.addressLine1}, ${address.city || "No City"}, ${address.state || "No State"}- ${address.zipCode}`;
 }
 
 export function handleApiError(e: unknown) {
@@ -136,6 +152,10 @@ export function safeDateParse(
     debugLog.error(e);
     return null;
   }
+}
+
+export function getFullName(firstName: string, lastName?: string | null) {
+  return `${firstName} ${lastName ?? ""}`;
 }
 
 export function getPaginationRange(

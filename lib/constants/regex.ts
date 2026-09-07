@@ -2,6 +2,7 @@ export const PHONE_CODE_REGEX = /^\+?[1-9]\d{0,3}$/;
 export const MOBILE_NUMBER_REGEX = /^\d{7,15}$/;
 export const ISO_ALPHA_REGEX = /^[A-Za-z]+$/;
 export const NAME_REGEX = /^[a-zA-Z\u00C0-\u024F\s'-]+$/;
+export const ALPHA_WITH_SPACE_REGEX = /^[a-zA-Z0-9\s]+$/;
 export const STATE_CODE_REGEX = /^[A-Za-z0-9_-]+$/;
 export const PASSWORD_UPPERCASE_REGEX = /[A-Z]/;
 export const PASSWORD_LOWERCASE_REGEX = /[a-z]/;

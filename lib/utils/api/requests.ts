@@ -11,7 +11,7 @@ export async function customFetch(
   headers?: Header,
   query?: Record<string, string>,
 ) {
-  const url = new URL(`${apiUrl}/${apiVer}${path}`);
+  const url = new URL(`${apiUrl}/${apiVer}/admin${path}`);
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
@@ -32,6 +32,7 @@ export async function api<TBody extends Record<string, unknown>>({
   method = RequestMethod.GET,
   unwrapResponse = true,
   body,
+  query,
   customHeaders,
 }: RequestOptions<TBody>) {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
@@ -54,6 +55,7 @@ export async function api<TBody extends Record<string, unknown>>({
       method,
       body,
       headers,
+      query,
     );
 
     if (unwrapResponse) {

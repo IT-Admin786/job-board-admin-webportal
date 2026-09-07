@@ -7,19 +7,12 @@ import {
 import { debugLog } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
-type GetJobCategoriesParams = {
-  search?: string;
-  page?: string;
-  limit?: string;
-  status?: string;
-};
-
 export async function getJobCategories(
-  query: GetJobCategoriesParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<JobCategoryData>> {
   try {
     const response = await serverApi({
-      path: "/admin/job-categories",
+      path: "/job-categories",
       query,
     });
 

@@ -3,6 +3,7 @@ export * from "./avatar-image-input";
 export * from "./common-pagination";
 export * from "./common-table";
 export * from "./confirm-modal";
+export * from "./html-editor";
 export * from "./input-with-label";
 export * from "./modal";
 export * from "./modal-header";
