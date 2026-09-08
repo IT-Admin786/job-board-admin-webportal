@@ -19,10 +19,10 @@ import {
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup } from "@/components/ui/input-group";
 
-import { SelectWithLabelProps } from "@/lib/types";
+import { SelectOption, SelectWithLabelProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const SelectWithLabel = ({
+export function SelectWithLabel<SOpt extends SelectOption>({
   label,
   labelProps,
   comboboxProps,
@@ -37,9 +37,8 @@ export const SelectWithLabel = ({
   onAddNew,
   addNewLabel,
   error,
-}: SelectWithLabelProps) => {
+}: SelectWithLabelProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
-
   return (
     <Field orientation={orientation} className={containerClassName}>
       <FieldLabel
@@ -50,7 +49,12 @@ export const SelectWithLabel = ({
         {label}
       </FieldLabel>
       <div>
-        <Combobox modal disabled={isLoading} {...comboboxProps}>
+        <Combobox
+          modal
+          disabled={isLoading}
+          isItemEqualToValue={(item, value) => item.value === value.value}
+          {...comboboxProps}
+        >
           {comboboxProps?.onInputValueChange ? (
             <InputGroup>
               <ComboboxTrigger
@@ -73,7 +77,8 @@ export const SelectWithLabel = ({
                   </Button>
                 }
               />
-              {!isLoading && (
+              {(comboInputProps?.showClear === undefined ||
+                comboInputProps?.showClear === true) && (
                 <ComboboxClear
                   disabled={isLoading}
                   className="absolute inset-y-0 right-1 my-auto text-muted-foregound hover:text-foreground"
@@ -102,7 +107,7 @@ export const SelectWithLabel = ({
             )}
             <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
             <ComboboxList className="custom-scrollbar max-h-72 mt-1">
-              {(option) => (
+              {(option: SOpt) => (
                 <ComboboxItem key={option.value} value={option}>
                   {option.label}
                 </ComboboxItem>
@@ -122,4 +127,4 @@ export const SelectWithLabel = ({
       </div>
     </Field>
   );
-};
+}

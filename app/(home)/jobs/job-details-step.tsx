@@ -1,124 +1,101 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { SelectWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
-import { FieldLegend } from "@/components/ui/field";
+import { Button } from "@/components/ui/button";
+import { FieldError, FieldLegend } from "@/components/ui/field";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
+import { Address } from "@/lib/schemas/district-and-school";
 import { ApiSchool } from "@/lib/schemas/district-and-school/school";
-import { JobDetails } from "@/lib/schemas/jobs-and-applications";
-import { JobCategoryData } from "@/lib/schemas/master-management";
-import { SelectOption } from "@/lib/types";
-import { getAddressLabel, getFullName } from "@/lib/utils";
-import { useDebounce } from "@/hooks/use-debounce";
+import { ApiJob, JobDetails } from "@/lib/schemas/jobs-and-applications";
+import { ApiJobCategory } from "@/lib/schemas/master-management";
+import { getAddressLabel, getFullName, slugify } from "@/lib/utils";
+import { useApiSelect } from "@/hooks/use-api-select";
 
-export function JobDetailsStep() {
+type JobDetailsStepProps = {
+  job?: ApiJob;
+  isEdit?: boolean;
+};
+
+export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
   const {
     control,
     setValue,
     formState: { errors },
   } = useFormContext<JobDetails>();
-  const [contactSearch, setContactSearch] = useState<string>("");
-  const [jobCategorySearch, setJobCategorySearch] = useState<string>("");
-  const [schoolSearch, setSchoolSearch] = useState<string>("");
 
-  const debouncedCategorySearch = useDebounce(jobCategorySearch);
-  const debouncedContactSearch = useDebounce(contactSearch);
-  const debouncedSchoolSearch = useDebounce(schoolSearch);
+  const [address, setAddress] = useState<Address | undefined | null>(
+    job?.address,
+  );
 
-  const {
-    data: staffs,
-    isLoading: areStaffsLoading,
-    refetch: refetchStaffs,
-  } = useQuery<ApiStaff[]>({
-    queryKey: ["jobs-staffs-dropdown"],
-    queryFn: async () => {
-      const response = await getStaffsClient({
-        limit: "20",
-        search: debouncedContactSearch,
-      });
-      return response?.data || [];
-    },
-  });
+  const schoolId = useWatch({ name: "schoolId", control });
 
   const {
-    data: jobCategories,
-    isLoading: areJobCategoriesLoading,
-    refetch: refetchJobCategories,
-  } = useQuery<JobCategoryData>({
-    queryKey: ["jobs-categories-dropdown"],
-    queryFn: async () => {
-      const response = await getJobCategoriesClient({
-        limit: "20",
-        search: debouncedCategorySearch,
-      });
-      return response?.data || [];
-    },
-  });
-
-  const {
+    selectOptions: schoolOptions,
+    selectedOption: selectedSchoolOption,
     data: schools,
     isLoading: areSchoolsLoading,
-    refetch: refetchSchools,
-  } = useQuery<ApiSchool[]>({
-    queryKey: ["jobs-schools-dropdown"],
-    queryFn: async () => {
-      const response = await getSchoolsClient({
-        limit: "20",
-        search: debouncedSchoolSearch,
-      });
-      return response?.data || [];
-    },
+    setSearch: setSchoolSearch,
+  } = useApiSelect<ApiSchool, string>({
+    queryKey: ["jobs-school-dropdown", job?.jobId],
+    fetchFunction: getSchoolsClient,
+    selectedItemValue: schoolId,
+    objectToSelectOption: (obj) => ({ label: obj.name, value: obj.schoolId }),
+    defaultItem: job?.school,
   });
 
   const jobCategoryId = useWatch({ name: "jobCategoryId", control });
-  const jobCategory = jobCategories?.find(
-    (category) => category.jobCategoryId === jobCategoryId,
-  );
-  const jobCategoryOption = jobCategory
-    ? { label: jobCategory.name, value: jobCategory.jobCategoryId }
-    : null;
 
-  const schoolId = useWatch({ name: "schoolId", control });
-  const school = schools?.find((category) => category.schoolId === schoolId);
-  const schoolOption = school
-    ? { label: school.name, value: school.schoolId }
-    : null;
-  const address = school?.address ?? undefined;
+  const {
+    selectOptions: jobCategoryOptions,
+    selectedOption: selectedJobCategoryOption,
+    isLoading: areJobCategoriesLoading,
+    setSearch: setJobCategorySearch,
+  } = useApiSelect<ApiJobCategory, string>({
+    queryKey: ["jobs-categories-dropdown", job?.jobId],
+    fetchFunction: getJobCategoriesClient,
+    selectedItemValue: jobCategoryId,
+    objectToSelectOption: (obj) => ({
+      label: obj.name,
+      value: obj.jobCategoryId,
+    }),
+    defaultItem: job?.category,
+  });
 
   const managerId = useWatch({ name: "staffManagerId", control });
-  const contact = staffs?.find((contact) => contact.staffId === managerId);
-  const contactOption = contact
-    ? {
-        label: getFullName(contact.firstName, contact.lastName),
-        value: contact.staffId,
-      }
-    : null;
 
-  useEffect(() => {
-    refetchStaffs();
-  }, [debouncedContactSearch, refetchStaffs]);
+  const {
+    selectOptions: staffOptions,
+    selectedOption: selectedStaffOption,
+    isLoading: areStaffsLoading,
+    setSearch: setStaffSearch,
+  } = useApiSelect<ApiStaff, string | null | undefined>({
+    queryKey: ["jobs-staffs-dropdown", job?.jobId],
+    fetchFunction: getStaffsClient,
+    selectedItemValue: managerId,
+    objectToSelectOption: (obj) => ({
+      label: getFullName(obj.firstName, obj.lastName),
+      value: obj.staffId,
+    }),
+    defaultItem: job?.staffManager,
+  });
 
-  useEffect(() => {
-    refetchJobCategories();
-  }, [debouncedCategorySearch, refetchJobCategories]);
+  const jobTitle = useWatch({ name: "title", control });
 
-  useEffect(() => {
-    refetchSchools();
-  }, [debouncedSchoolSearch, refetchSchools]);
-
-  useEffect(() => {
-    setValue("addressId", school?.address?.addressId ?? "", {
-      shouldValidate: true,
-    });
-  }, [school, setValue]);
+  function setSlugFromTitle() {
+    if (jobTitle.length > 0) {
+      setValue("slug", slugify(jobTitle) ?? "", {
+        shouldValidate: true,
+      });
+    }
+  }
 
   return (
     <>
@@ -148,15 +125,35 @@ export function JobDetailsStep() {
       />
 
       <Controller
+        name="slug"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label={
+              <div className="flex items-center justify-between w-full gap-2">
+                <span>
+                  Slug <span className="text-red-500">*</span>
+                </span>
+                <Button size="xs" variant="outline" onClick={setSlugFromTitle}>
+                  Copy from title
+                </Button>
+              </div>
+            }
+            containerClassName="lg:col-span-12"
+            inputProps={{
+              ...field,
+              placeholder: "e.g. special-Education-teacher",
+              autoComplete: "off",
+            }}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+
+      <Controller
         name="jobCategoryId"
         control={control}
         render={({ field, fieldState }) => {
-          const options: SelectOption[] | undefined = jobCategories?.map(
-            (category) => ({
-              label: category.name,
-              value: category.jobCategoryId,
-            }),
-          );
           return (
             <SelectWithLabel
               label="Category"
@@ -165,13 +162,13 @@ export function JobDetailsStep() {
               isLoading={areJobCategoriesLoading}
               comboboxProps={{
                 autoComplete: "off",
-                items: options,
-                filteredItems: options,
+                items: jobCategoryOptions,
+                filteredItems: jobCategoryOptions,
                 onInputValueChange: setJobCategorySearch,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
                 },
-                value: jobCategoryOption,
+                value: selectedJobCategoryOption,
               }}
               loadingText="Loading Managers..."
               error={fieldState.error?.message}
@@ -185,9 +182,6 @@ export function JobDetailsStep() {
         name="schoolId"
         control={control}
         render={({ field, fieldState }) => {
-          const options: SelectOption[] | undefined = schools?.map(
-            (school) => ({ label: school.name, value: school.schoolId }),
-          );
           return (
             <SelectWithLabel
               label="School"
@@ -196,13 +190,23 @@ export function JobDetailsStep() {
               isLoading={areSchoolsLoading}
               comboboxProps={{
                 autoComplete: "off",
-                items: options,
-                filteredItems: options,
+                items: schoolOptions,
+                filteredItems: schoolOptions,
                 onInputValueChange: setSchoolSearch,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
+
+                  const schoolId = option?.value;
+                  const school = schools?.find(
+                    (school) => school.schoolId === schoolId,
+                  );
+
+                  setAddress(school?.address);
+                  setValue("addressId", school?.address?.addressId ?? "", {
+                    shouldValidate: true,
+                  });
                 },
-                value: schoolOption,
+                value: selectedSchoolOption,
               }}
               loadingText="Loading Schools..."
               error={fieldState.error?.message}
@@ -216,10 +220,6 @@ export function JobDetailsStep() {
         name="staffManagerId"
         control={control}
         render={({ field, fieldState }) => {
-          const options: SelectOption[] | undefined = staffs?.map((staff) => ({
-            label: getFullName(staff.firstName, staff.lastName),
-            value: staff.staffId,
-          }));
           return (
             <SelectWithLabel
               label="Staff Manager"
@@ -228,17 +228,20 @@ export function JobDetailsStep() {
               isLoading={areStaffsLoading}
               comboboxProps={{
                 autoComplete: "off",
-                items: options,
-                filteredItems: options,
-                onInputValueChange: setContactSearch,
+                items: staffOptions,
+                filteredItems: staffOptions,
+                onInputValueChange: setStaffSearch,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
                 },
-                value: contactOption,
+                value: selectedStaffOption,
+              }}
+              comboInputProps={{
+                showClear: false,
               }}
               loadingText="Loading Managers..."
               error={fieldState.error?.message}
-              required
+              required={!isEdit}
             />
           );
         }}
@@ -253,8 +256,12 @@ export function JobDetailsStep() {
             value: getAddressLabel(address),
             readOnly: true,
           }}
-          error={errors.addressId?.message}
         />
+      )}
+      {Object.values(errors).length === 1 && errors.addressId?.message && (
+        <FieldError className="col-span-12">
+          {errors.addressId?.message}
+        </FieldError>
       )}
     </>
   );

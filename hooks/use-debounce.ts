@@ -1,18 +1,26 @@
 import { useEffect, useState } from "react";
 
-export function useDebounce<T extends string>(
-  value: T,
-  delay: number = 300,
-): T {
+type UseDebounce<T extends string> = {
+  value: T;
+  delay?: number;
+  callback?: (value: T) => void;
+};
+
+export function useDebounce<T extends string>({
+  value,
+  delay = 300,
+  callback,
+}: UseDebounce<T>): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedValue(value);
+      setDebouncedValue(() => value);
+      callback?.(value);
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [value, delay]);
+  }, [value, delay, callback]);
 
   return debouncedValue;
 }

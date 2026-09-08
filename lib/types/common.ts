@@ -104,12 +104,12 @@ export interface ComboboxInputProps extends Combobox.Input.Props {
   showClear?: boolean;
 }
 
-export interface SelectWithLabelProps extends VariantProps<
-  typeof FIELD_VARIANTS
-> {
+export interface SelectWithLabelProps<
+  SOpt extends SelectOption,
+> extends VariantProps<typeof FIELD_VARIANTS> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: Combobox.Root.Props<SelectOption, false>;
+  comboboxProps: Combobox.Root.Props<SOpt, false>;
   comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
   containerClassName?: string;
   required?: boolean;
