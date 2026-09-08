@@ -7,12 +7,7 @@ import {
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
-type GetStaffRoleParams = {
-  search?: string;
-  page?: string;
-  limit?: string;
-  status?: string;
-};
+type GetStaffRoleParams = BaseApiQueryParams;
 
 export async function getStaffRoles(
   query: GetStaffRoleParams,
