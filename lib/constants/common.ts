@@ -32,6 +32,9 @@ export const PATH_LABELS = {
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
   CONTACT_LIST: "Contact",
+  STAFF_UPDATE: "Staff Edit",
+  STAFF_CREATE: "Staff Create",
+  STAFF_LIST: "Staff",
   MASTER: "Master",
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
@@ -64,6 +67,9 @@ export const PATHS = {
     CONTACT_CREATE: "/auth/contact/create",
     CONTACT_UPDATE: "/auth/contact/:id/update",
     CONTACT_LIST: "/auth/contact",
+    STAFF_CREATE: "/auth/staff/create",
+    STAFF_UPDATE: "/auth/staff/:id/update",
+    STAFF_LIST: "/auth/staff",
   },
   JOBS_AND_APPLICATIONS: {
     JOBS: "/jobs",
@@ -88,6 +94,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_UPDATE",
   "SCHOOL_CREATE",
   "SCHOOL_UPDATE",
+  "STAFF_CREATE",
+  "STAFF_UPDATE",
 ];
 
 export enum DateFormat {

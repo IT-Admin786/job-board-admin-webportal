@@ -23,6 +23,10 @@ export function getPathTreeEntries(tree: PathTree) {
   );
 }
 
+export function isPathMatch(path: string, value: string) {
+  return path === value || path.startsWith(`${value}/`);
+}
+
 export function isDev() {
   return process.env.NODE_ENV === "development";
 }
@@ -38,14 +42,14 @@ export function getPathLabelHeaderKeyFromPath(path: string): PathLabelKey {
 
   entries.forEach(([pathKey, value]) => {
     if (typeof value === "string") {
-      if (path.startsWith(value)) {
+      if (isPathMatch(path, value)) {
         key = pathKey;
       }
     } else {
       const entries = getPathTreeEntries(value);
 
       entries.forEach(([, value]) => {
-        if (typeof value === "string" && path.startsWith(value)) {
+        if (typeof value === "string" && isPathMatch(path, value)) {
           key = pathKey;
         }
       });
@@ -72,14 +76,14 @@ export function getPathLabelKeyFromPath(path: string): PathLabelKey {
 
   entries.forEach(([pathKey, value]) => {
     if (typeof value === "string") {
-      if (path.startsWith(value)) {
+      if (isPathMatch(path, value)) {
         key = pathKey;
       }
     } else {
       const entries = getPathTreeEntries(value);
 
       entries.forEach(([subPathKey, value]) => {
-        if (typeof value === "string" && path.startsWith(value)) {
+        if (typeof value === "string" && isPathMatch(path, value)) {
           key = subPathKey;
         }
       });

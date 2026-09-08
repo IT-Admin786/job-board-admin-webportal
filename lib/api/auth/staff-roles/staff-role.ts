@@ -7,10 +7,8 @@ import {
 import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
-type GetStaffRoleParams = BaseApiQueryParams;
-
 export async function getStaffRoles(
-  query: GetStaffRoleParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiStaffRole[]>> {
   try {
     const response = await serverApi({ path: "/staff-roles", query });

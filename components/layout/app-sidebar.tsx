@@ -18,7 +18,11 @@ import {
 import { PATH_ICONS, PATH_LABELS, PATHS } from "@/lib/constants";
 import { PathIconKeys, PathLabelKey } from "@/lib/types";
 import { SidebarItemLink } from "@/lib/types/layout";
-import { getPathLabelHeaderKeyFromPath, getPathTreeEntries } from "@/lib/utils";
+import {
+  getPathLabelHeaderKeyFromPath,
+  getPathTreeEntries,
+  isPathMatch,
+} from "@/lib/utils";
 import { SidebarAccordion } from "./sidebar-accordion";
 
 export function AppSidebar() {
@@ -72,7 +76,7 @@ export function AppSidebar() {
                   links.push({
                     name: PATH_LABELS[key],
                     href: subPathValue as Route,
-                    isSelected: pathname.startsWith(subPathValue as string),
+                    isSelected: isPathMatch(pathname, subPathValue as string),
                   });
                 });
               }
