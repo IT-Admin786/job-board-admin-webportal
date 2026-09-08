@@ -18,7 +18,7 @@ import { DistrictModal } from "@/app/(home)/district-and-school/districts/distri
 import { deleteDistrict } from "@/lib/api/district-and-school/districts";
 import { District } from "@/lib/schemas/district-and-school/district";
 import { ActionOption } from "@/lib/types/common";
-import { getApiMessage } from "@/lib/utils/common";
+import { getAddressLabel, getApiMessage } from "@/lib/utils/common";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
@@ -32,20 +32,12 @@ function getDistrictColumns(
       header: "Name",
     },
     {
-      accessorKey: "address.addressLine1",
+      accessorKey: "address",
       header: "Address",
-    },
-    {
-      accessorKey: "address.city",
-      header: "City",
-    },
-    {
-      accessorKey: "address.state",
-      header: "State",
-    },
-    {
-      accessorKey: "address.zipCode",
-      header: "Zip Code",
+      cell: ({ row }) => {
+        const address = row.original.address;
+        return address ? getAddressLabel(address) : "-";
+      },
     },
     {
       id: "actions",

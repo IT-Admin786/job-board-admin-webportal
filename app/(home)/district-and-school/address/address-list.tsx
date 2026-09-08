@@ -40,6 +40,14 @@ function getAddressColumns(
       header: "Country",
     },
     {
+      accessorKey: "countryCode",
+      header: "Country Code",
+    },
+    {
+      accessorKey: "stateCode",
+      header: "State Code",
+    },
+    {
       accessorKey: "state",
       header: "State",
     },
