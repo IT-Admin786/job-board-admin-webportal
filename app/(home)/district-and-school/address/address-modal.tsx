@@ -169,6 +169,24 @@ const AddressModal = ({
           )}
         />
         <Controller
+          name="countryCode"
+          control={control}
+          render={({ field, fieldState }) => (
+            <InputWithLabel
+              label="Country Code"
+              inputProps={{
+                ...field,
+                autoComplete: "off",
+                placeholder: "Enter country code",
+                disabled: isSubmitting,
+              }}
+              required
+              orientation="horizontal"
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
           name="state"
           control={control}
           render={({ field, fieldState }) => (
@@ -178,6 +196,24 @@ const AddressModal = ({
                 ...field,
                 autoComplete: "off",
                 placeholder: "Enter state",
+                disabled: isSubmitting,
+              }}
+              required
+              orientation="horizontal"
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          name="stateCode"
+          control={control}
+          render={({ field, fieldState }) => (
+            <InputWithLabel
+              label="State Code"
+              inputProps={{
+                ...field,
+                autoComplete: "off",
+                placeholder: "Enter state code",
                 disabled: isSubmitting,
               }}
               required

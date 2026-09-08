@@ -12,6 +12,8 @@ export const addressSchema = z.object({
   country: nameSchema({ name: "Country" }),
   state: nameSchema({ name: "State" }),
   city: nameSchema({ name: "City" }),
+  countryCode: z.string().trim().min(1, "Country Code is required."),
+  stateCode: z.string().trim().min(1, "State Code is required."),
   zipCode: z
     .string()
     .trim()
@@ -47,6 +49,8 @@ export const addressDefaultValues: AddressFormInput = {
   zipCode: "",
   latitude: "",
   longitude: "",
+  stateCode: "",
+  countryCode: "",
 };
 
 export const addressApiSchema = addressSchema
