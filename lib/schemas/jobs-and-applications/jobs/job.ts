@@ -22,7 +22,7 @@ const jobDetailsSchemaPlain = {
   jobCategoryId: idSchema({ name: "Job Category" }),
   noOfPositions: z.number().nullish(),
   status: z.enum(JobStatusEnum).nullish(),
-  expiresAt: z.coerce.date().nullish(),
+  expiresAt: z.coerce.date("Enter a valid Expiration"),
   title: nameSchema({ name: "Job", regex: /.*/ }),
   slug: nameSchema({ name: "Slug", regex: SLUG_REGEX }),
   locationType: z.string().nullish(),
@@ -111,4 +111,5 @@ export type ApiJob = z.infer<typeof jobApiSchema>;
 export const jobDetailsDefaultValues: Partial<JobDetails> = {
   title: "",
   slug: "",
+  status: JobStatusEnum.PENDING,
 };

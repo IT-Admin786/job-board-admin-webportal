@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { SelectWithLabel } from "@/components/common";
+import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldLegend } from "@/components/ui/field";
@@ -11,18 +12,32 @@ import { FieldError, FieldLegend } from "@/components/ui/field";
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
+import { DateFormat } from "@/lib/constants";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
 import { Address } from "@/lib/schemas/district-and-school";
 import { ApiSchool } from "@/lib/schemas/district-and-school/school";
 import { ApiJob, JobDetails } from "@/lib/schemas/jobs-and-applications";
 import { ApiJobCategory } from "@/lib/schemas/master-management";
-import { getAddressLabel, getFullName, slugify } from "@/lib/utils";
+import { SelectOption } from "@/lib/types";
+import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
+import {
+  capitalize,
+  getAddressLabel,
+  getFullName,
+  safeDateFormat,
+  safeDateParse,
+  slugify,
+} from "@/lib/utils";
 import { useApiSelect } from "@/hooks/use-api-select";
 
 type JobDetailsStepProps = {
   job?: ApiJob;
   isEdit?: boolean;
 };
+
+const JOB_STATUS_OPTIONS: SelectOption[] = Object.values(JobStatusEnum).map(
+  (key) => ({ label: capitalize(key), value: key }),
+);
 
 export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
   const {
@@ -99,7 +114,7 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
 
   return (
     <>
-      <FieldLegend>
+      <FieldLegend className="w-full">
         Job Details
         <p className="text-muted-foreground text-sm">
           Start with the basic details
@@ -263,6 +278,58 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
           {errors.addressId?.message}
         </FieldError>
       )}
+      <Controller
+        control={control}
+        name="status"
+        render={({ field, fieldState }) => {
+          return (
+            <SelectWithLabel
+              label="Status"
+              placeholder="e.g. Open"
+              emptyText="No Status Found"
+              comboboxProps={{
+                autoComplete: "off",
+                items: JOB_STATUS_OPTIONS,
+                onValueChange: (option) => {
+                  field.onChange(option?.value);
+                },
+                value: JOB_STATUS_OPTIONS.find(
+                  (option) => option.value === field.value,
+                ),
+              }}
+              comboInputProps={{
+                showClear: false,
+              }}
+              loadingText="Loading Statuses..."
+              error={fieldState.error?.message}
+              required
+            />
+          );
+        }}
+      />
+
+      <Controller
+        control={control}
+        name="expiresAt"
+        render={({ field, fieldState }) => (
+          <DatePicker
+            label="Expiration Date"
+            placeholder="e.g. 2023-01-01"
+            selected={
+              safeDateParse(String(field.value), DateFormat.DATE_IN_Y_M_D) ??
+              job?.expiresAt ??
+              undefined
+            }
+            onSelect={(date) =>
+              field.onChange(
+                safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, null),
+              )
+            }
+            error={fieldState.error?.message}
+            required
+          />
+        )}
+      />
     </>
   );
 }
