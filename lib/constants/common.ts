@@ -28,6 +28,7 @@ export const PATH_LABELS = {
   JOB_UPDATE: "Job Update",
   LANGUAGE: "Language",
   ROLE: "Role",
+  STAFF_ROLE: "Staff Role",
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
   CONTACT_LIST: "Contact",
@@ -59,6 +60,7 @@ export const PATHS = {
   },
   AUTH: {
     ROLE: "/auth/role",
+    STAFF_ROLE: "/auth/staff-role",
     CONTACT_CREATE: "/auth/contact/create",
     CONTACT_UPDATE: "/auth/contact/:id/update",
     CONTACT_LIST: "/auth/contact",
