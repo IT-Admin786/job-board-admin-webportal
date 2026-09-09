@@ -13,19 +13,18 @@ export const staffSchema = z.object({
   firstName: nameSchema({ name: "First Name" }),
   lastName: nameSchema({ name: "Last Name", required: false }),
   email: emailSchema,
-  profileUrl: urlSchema({ name: "Profile URL" }),
-  staffRoleId: idSchema({ name: "Staff Role", required: false }),
+  profileUrl: urlSchema({ name: "Profile URL", required: false }),
+  staffRoleId: idSchema({ name: "Staff Role" }),
   password: passwordSchema.optional(),
   deactivated: z.boolean().nullish(),
 });
 
 export type Staff = z.input<typeof staffSchema>;
 
-export const staffDefaultValues: Staff = {
+export const staffDefaultValues: Partial<Staff> = {
   firstName: "",
   lastName: "",
   email: "",
-  profileUrl: "",
   staffRoleId: undefined,
   password: "",
   deactivated: true,

@@ -57,11 +57,21 @@ export interface ModalProps {
 }
 export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
 
-export type CommonSchemaOptions = {
-  required?: boolean;
+export interface CommonSchemaOptionsBase {
   name?: string;
   regex?: RegExp;
-};
+}
+export interface CommonSchemaOptionsOptional extends CommonSchemaOptionsBase {
+  required?: false;
+}
+
+export interface CommonSchemaOptionsRequired extends CommonSchemaOptionsBase {
+  required?: true;
+}
+
+export interface CommonSchemaOptions extends CommonSchemaOptionsBase {
+  required?: boolean;
+}
 
 export enum TextareaWithLabelVariant {
   ROW = "row",

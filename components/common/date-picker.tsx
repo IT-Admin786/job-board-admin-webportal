@@ -47,7 +47,7 @@ export function DatePicker({
             <Button
               variant="outline"
               id="date-picker-simple"
-              className="flex-col gap-4 font-normal w-full"
+              className="flex-col h-8 border-input gap-4 font-normal w-full"
               loading={isLoading}
             >
               <div className="flex items-center justify-between w-full">
