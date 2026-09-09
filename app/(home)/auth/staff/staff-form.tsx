@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { AvatarImageInput } from "@/components/common/avatar-image-input";
 import InputWithLabel from "@/components/common/input-with-label";
 import { PageHeading } from "@/components/common/page-heading";
 import { PasswordInputField } from "@/components/common/password-input-field";
@@ -130,7 +131,18 @@ export function StaffForm({ defaultValues }: StaffFormProps) {
                   )}
                 />
               </FieldLegend>
-
+              <Controller
+                name="profileUrl"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <AvatarImageInput
+                    value={field.value ?? undefined}
+                    onChange={field.onChange}
+                    error={fieldState.error?.message}
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
               <Controller
                 name="firstName"
                 control={control}
@@ -246,27 +258,6 @@ export function StaffForm({ defaultValues }: StaffFormProps) {
                     />
                   );
                 }}
-              />
-
-              <Controller
-                name="profileUrl"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <InputWithLabel
-                    label="Profile URL"
-                    inputProps={{
-                      ...field,
-                      value: field.value ?? "",
-                      type: "url",
-                      placeholder: "https://example.com/image-url",
-                      autoComplete: "off",
-                      disabled: isSubmitting,
-                    }}
-                    required
-                    containerClassName="md:col-span-4"
-                    error={fieldState.error?.message}
-                  />
-                )}
               />
             </FieldSet>
 

@@ -1,5 +1,6 @@
 import z from "zod";
 
+import { staffRoleApiSchema } from "@/lib/schemas/auth/staff-role";
 import {
   emailSchema,
   idSchema,
@@ -42,9 +43,10 @@ export const staffApiSchema = staffSchema
     deactivatedAt: z.coerce.date().nullish(),
     createdAt: z.coerce.date().nullish(),
     updatedAt: z.coerce.date().nullish(),
+    staffRole: staffRoleApiSchema.nullish(),
   })
   .omit({ password: true, deactivated: true });
 
 export const staffApiDataSchema = z.array(staffApiSchema);
 
-export type ApiStaff = z.infer<typeof staffApiSchema>;
+export type ApiStaff = z.output<typeof staffApiSchema>;

@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -17,11 +16,9 @@ import {
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 
-import { getStaffRoles } from "@/lib/api/auth/staff-roles";
 import { deleteStaff } from "@/lib/api/auth/staffs";
 import { PATHS } from "@/lib/constants";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
-import { ApiStaffRole } from "@/lib/schemas/auth/staff-role";
 import { ActionOption } from "@/lib/types";
 import { getApiMessage, getFullName } from "@/lib/utils";
 import { getStaffUpdateLink } from "@/lib/utils/auth/staff";
@@ -44,12 +41,6 @@ export function StaffList({ response }: StaffListProps) {
   const limit = searchParams.get("limit");
 
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
-
-  const { data: staffRolesResponse } = useQuery({
-    queryKey: ["staff-roles-for-select"],
-    queryFn: () => getStaffRoles({}),
-  });
-  const staffRoles = staffRolesResponse?.data ?? [];
 
   const onEdit = (staff: ApiStaff) => {
     router.push(getStaffUpdateLink(staff.staffId));
@@ -76,7 +67,7 @@ export function StaffList({ response }: StaffListProps) {
     setIsDeleteLoading(false);
   };
 
-  const columns = getStaffColumns(staffRoles, onEdit, onDelete);
+  const columns = getStaffColumns(onEdit, onDelete);
 
   const table = useTable<ApiStaff>(response?.data || [], columns);
 
@@ -114,7 +105,6 @@ export function StaffList({ response }: StaffListProps) {
 }
 
 function getStaffColumns(
-  staffRoles: ApiStaffRole[],
   onEdit: (staff: ApiStaff) => void,
   onDelete: (staff: ApiStaff) => void,
 ): ColumnDef<ApiStaff>[] {
@@ -132,10 +122,7 @@ function getStaffColumns(
     {
       id: "role",
       header: "Role",
-      cell: ({ row }) =>
-        staffRoles.find(
-          (staffRole) => staffRole.staffRoleId === row.original.staffRoleId,
-        )?.name ?? "—",
+      cell: ({ row }) => row.original.staffRole?.name ?? "—",
     },
     {
       accessorKey: "deactivatedAt",
