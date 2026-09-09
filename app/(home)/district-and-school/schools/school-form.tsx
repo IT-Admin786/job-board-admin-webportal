@@ -13,7 +13,8 @@ import { SelectWithLabel } from "@/components/common/select-with-label";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldLabel, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 import { getAddresses } from "@/lib/api/district-and-school/address";
 import { getDistricts } from "@/lib/api/district-and-school/districts";
@@ -28,7 +29,7 @@ import {
   SchoolFormValues,
   schoolSchema,
 } from "@/lib/schemas/district-and-school/school/school-schema";
-import { getApiMessage } from "@/lib/utils";
+import { getApiMessage, slugify } from "@/lib/utils";
 
 interface SchoolFormProps {
   defaultValues?: ApiSchool;
@@ -43,6 +44,7 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { isSubmitting },
   } = useForm<SchoolFormValues>({
     resolver: zodResolver(schoolSchema),
@@ -50,6 +52,14 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
+
+  const nameValue = useWatch({ name: "name", control });
+
+  function setSlugFromName() {
+    if (nameValue && nameValue.length > 0) {
+      setValue("slug", slugify(nameValue) ?? "", { shouldValidate: true });
+    }
+  }
 
   const { mutateAsync: createSchoolMutation } = useMutation({
     mutationFn: createSchool,
@@ -151,18 +161,34 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
                 name="slug"
                 control={control}
                 render={({ field, fieldState }) => (
-                  <InputWithLabel
-                    label="Slug"
-                    inputProps={{
-                      ...field,
-                      autoComplete: "off",
-                      placeholder: "Enter school slug",
-                      disabled: isSubmitting,
-                    }}
-                    required
-                    containerClassName="md:col-span-4"
-                    error={fieldState.error?.message}
-                  />
+                  <Field className="md:col-span-4">
+                    <div className="flex items-center justify-between w-full gap-2">
+                      <FieldLabel required className="whitespace-nowrap">
+                        Slug
+                      </FieldLabel>
+                      <Button
+                        type="button"
+                        size="xs"
+                        className="max-w-max"
+                        variant="outline"
+                        disabled={isSubmitting}
+                        onClick={setSlugFromName}
+                      >
+                        Copy from name
+                      </Button>
+                    </div>
+                    <div>
+                      <Input
+                        className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
+                        error={fieldState.error?.message}
+                        errorClassName="mt-1"
+                        placeholder="Enter school slug"
+                        aria-invalid={Boolean(fieldState.error?.message)}
+                        disabled={isSubmitting}
+                        {...field}
+                      />
+                    </div>
+                  </Field>
                 )}
               />
               <Controller
