@@ -78,12 +78,13 @@ export function SelectWithLabel<SOpt extends SelectOption>({
                 }
               />
               {(comboInputProps?.showClear === undefined ||
-                comboInputProps?.showClear === true) && (
-                <ComboboxClear
-                  disabled={isLoading}
-                  className="absolute inset-y-0 right-1 my-auto text-muted-foregound hover:text-foreground"
-                />
-              )}
+                comboInputProps?.showClear === true) &&
+                !isLoading && (
+                  <ComboboxClear
+                    disabled={isLoading}
+                    className="absolute inset-y-0 right-1 my-auto text-muted-foregound hover:text-foreground"
+                  />
+                )}
             </InputGroup>
           ) : (
             <ComboboxInput

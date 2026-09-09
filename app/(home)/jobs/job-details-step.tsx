@@ -185,6 +185,9 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
                 },
                 value: selectedJobCategoryOption,
               }}
+              comboInputProps={{
+                showClear: false,
+              }}
               loadingText="Loading Managers..."
               error={fieldState.error?.message}
               required
@@ -222,6 +225,9 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
                   });
                 },
                 value: selectedSchoolOption,
+              }}
+              comboInputProps={{
+                showClear: false,
               }}
               loadingText="Loading Schools..."
               error={fieldState.error?.message}
