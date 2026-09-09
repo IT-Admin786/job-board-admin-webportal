@@ -7,7 +7,13 @@ import { SelectWithLabel } from "@/components/common";
 import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
-import { FieldError, FieldLegend } from "@/components/ui/field";
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldLegend,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
@@ -143,25 +149,31 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
         name="slug"
         control={control}
         render={({ field, fieldState }) => (
-          <InputWithLabel
-            label={
-              <div className="flex items-center justify-between w-full gap-2">
-                <span>
-                  Slug <span className="text-red-500">*</span>
-                </span>
-                <Button size="xs" variant="outline" onClick={setSlugFromTitle}>
-                  Copy from title
-                </Button>
-              </div>
-            }
-            containerClassName="lg:col-span-12"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. special-Education-teacher",
-              autoComplete: "off",
-            }}
-            error={fieldState.error?.message}
-          />
+          <Field className="md:col-span-12 lg:col-span-12">
+            <div className="flex items-center justify-between w-full gap-2">
+              <FieldLabel required className="whitespace-nowrap">
+                Slug
+              </FieldLabel>
+              <Button
+                size="xs"
+                className="max-w-max"
+                variant="outline"
+                onClick={setSlugFromTitle}
+              >
+                Copy from title
+              </Button>
+            </div>
+            <div>
+              <Input
+                className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
+                error={fieldState.error?.message}
+                errorClassName="mt-1"
+                placeholder="e.g. special-Education-teacher"
+                aria-invalid={Boolean(fieldState.error?.message)}
+                {...field}
+              />
+            </div>
+          </Field>
         )}
       />
 

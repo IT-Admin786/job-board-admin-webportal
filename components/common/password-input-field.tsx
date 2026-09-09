@@ -35,6 +35,7 @@ const PasswordInputField = ({
             "border-input bg-transparent p-4 pr-12 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
           )}
           value={inputValue ?? ""}
+          aria-invalid={Boolean(error)}
           {...inputProps}
         />
         <Button
