@@ -94,7 +94,10 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
     }
   }, [defaultValues, isEdit, reset]);
 
-  const debouncedAddressSearch = useDebounce(addressSearch, 500);
+  const debouncedAddressSearch = useDebounce({
+    value: addressSearch,
+    delay: 500,
+  });
   const {
     data: addresses = [],
     isFetching: isLoadingAddresses,

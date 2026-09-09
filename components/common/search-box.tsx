@@ -26,7 +26,10 @@ export function SearchBox({
   className,
 }: SearchBoxProps) {
   const [query, setQuery] = React.useState("");
-  const debouncedQuery = useDebounce(query, debounceMs);
+  const debouncedQuery = useDebounce({
+    value: query,
+    delay: debounceMs,
+  });
 
   // Keep a ref to the latest onSearch so the effect below
   // doesn't need it as a dependency, but always calls the current version.

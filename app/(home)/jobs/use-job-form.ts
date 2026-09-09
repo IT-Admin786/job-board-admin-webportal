@@ -19,6 +19,7 @@ import {
   JobDetails,
   jobDetailsDefaultValues,
   jobDetailsSchema,
+  jobDetailsUpdateSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
 
@@ -29,18 +30,22 @@ export function useJobForm(job?: ApiJob) {
   const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
 
   const detailForm = useForm<JobDetails>({
-    resolver: zodResolver(jobDetailsSchema),
-    defaultValues: job ? jobDetailsSchema.parse(job) : jobDetailsDefaultValues,
+    resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
+    defaultValues: job
+      ? jobDetailsUpdateSchema.parse(job)
+      : jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues:
-      job &&
-      jobDescriptionSchema.parse({
-        ...job,
-        description: job.description ?? "",
-      }),
+    defaultValues: job
+      ? jobDescriptionSchema.parse({
+          ...job,
+          description: job.description ?? "",
+        })
+      : {
+          expectedHours: null,
+        },
   });
 
   const compensationForm = useForm<JobCompensation>({
@@ -118,8 +123,11 @@ export function useJobForm(job?: ApiJob) {
             return false;
           }
           try {
+            const detailFormValues = detailForm.getValues();
             const formJob: Partial<Job> = {
-              ...jobDetailsSchema.partial().parse(detailForm.getValues()),
+              ...(isEdit
+                ? jobDetailsUpdateSchema.parse(detailFormValues)
+                : jobDetailsSchema.parse(detailFormValues)),
               ...jobDescriptionSchema
                 .partial()
                 .parse(descriptionForm.getValues()),

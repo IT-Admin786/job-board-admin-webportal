@@ -59,7 +59,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
                 stepLength={stepLength}
                 steps={[
                   <FormProvider {...detailForm} key={"job-detail-form"}>
-                    <JobDetailsStep />
+                    <JobDetailsStep job={job} isEdit={isEdit} />
                   </FormProvider>,
                   <FormProvider
                     {...descriptionForm}
