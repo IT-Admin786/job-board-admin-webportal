@@ -9,6 +9,7 @@ import {
   updateJob,
 } from "@/lib/api/job-and-applications/jobs/jobs-client";
 import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { Address } from "@/lib/schemas/district-and-school";
 import {
   ApiJob,
   Job,
@@ -19,6 +20,7 @@ import {
   JobDetails,
   jobDetailsDefaultValues,
   jobDetailsSchema,
+  jobDetailsUpdateSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
 
@@ -27,25 +29,33 @@ export function useJobForm(job?: ApiJob) {
   const isEdit = job !== undefined;
   const router = useRouter();
   const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
+  const [isJobSubmitting, setIsJobSubmitting] = useState(false);
+  const [address, setAddress] = useState<Address | undefined | null>(
+    job?.address,
+  );
 
   const detailForm = useForm<JobDetails>({
-    resolver: zodResolver(jobDetailsSchema),
-    defaultValues: job ? jobDetailsSchema.parse(job) : jobDetailsDefaultValues,
+    resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
+    defaultValues: isEdit
+      ? jobDetailsUpdateSchema.parse(job)
+      : jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues:
-      job &&
-      jobDescriptionSchema.parse({
-        ...job,
-        description: job.description ?? "",
-      }),
+    defaultValues: isEdit
+      ? jobDescriptionSchema.parse({
+          ...job,
+          description: job.description ?? "",
+        })
+      : {
+          expectedHours: null,
+        },
   });
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: job && jobCompensationSchema.parse(job),
+    defaultValues: isEdit ? jobCompensationSchema.parse(job) : undefined,
   });
 
   const onDetailSubmit = async (data: JobDetails) => {
@@ -117,9 +127,13 @@ export function useJobForm(job?: ApiJob) {
             toast.error(DEFAULT_API_ERROR_MESSAGE);
             return false;
           }
+          setIsJobSubmitting(true);
           try {
+            const detailFormValues = detailForm.getValues();
             const formJob: Partial<Job> = {
-              ...jobDetailsSchema.partial().parse(detailForm.getValues()),
+              ...(isEdit
+                ? jobDetailsUpdateSchema.parse(detailFormValues)
+                : jobDetailsSchema.parse(detailFormValues)),
               ...jobDescriptionSchema
                 .partial()
                 .parse(descriptionForm.getValues()),
@@ -141,6 +155,8 @@ export function useJobForm(job?: ApiJob) {
           } catch (e) {
             const response = handleApiError(e);
             toast.error(response.message);
+          } finally {
+            setIsJobSubmitting(false);
           }
 
         default:
@@ -152,7 +168,10 @@ export function useJobForm(job?: ApiJob) {
   };
 
   const isSubmitting =
-    isDetailSubmitting || isDescriptionSubmitting || isCompensationSubmitting;
+    isDetailSubmitting ||
+    isDescriptionSubmitting ||
+    isCompensationSubmitting ||
+    isJobSubmitting;
   return {
     isEdit,
     detailForm,
@@ -161,5 +180,7 @@ export function useJobForm(job?: ApiJob) {
     stepLength,
     isSubmitting,
     stepValidations,
+    address,
+    setAddress,
   };
 }

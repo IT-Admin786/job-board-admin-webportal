@@ -18,12 +18,22 @@ export async function customFetch(
       url.searchParams.set(key, String(value));
     }
   });
+  let bodyJson: string | undefined;
+
+  if (body) {
+    const filteredBodyEntries = Object.entries(body).filter(([, value]) => {
+      return value !== undefined && value !== null && value !== "";
+    });
+    const filteredBodyObject = Object.fromEntries(filteredBodyEntries);
+
+    bodyJson = JSON.stringify(filteredBodyObject);
+  }
 
   return fetch(url, {
     method: method,
     ...headers,
     credentials: "include",
-    body: body ? JSON.stringify(body) : undefined,
+    body: bodyJson,
   });
 }
 

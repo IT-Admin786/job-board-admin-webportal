@@ -174,7 +174,10 @@ export function JobReviewStep({
           />
           <ReviewItem
             label="Expires On"
-            value={safeDateFormat(details.expiresAt, DateFormat.DATE)}
+            value={safeDateFormat(
+              new Date(String(details.expiresAt)),
+              DateFormat.DATE,
+            )}
           />
         </CardContent>
       </Card>

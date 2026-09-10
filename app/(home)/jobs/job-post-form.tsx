@@ -31,6 +31,8 @@ export function JobPostForm({ job }: JobPostFormProps) {
     compensationForm,
     stepLength,
     isSubmitting,
+    address,
+    setAddress,
     stepValidations,
   } = useJobForm(job);
 
@@ -48,6 +50,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
           <StepperLine
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
+            disabled={isSubmitting}
             stepLabels={["Details", "Description", "Compensation", "Review"]}
             maxStep={stepLength}
           />
@@ -59,7 +62,12 @@ export function JobPostForm({ job }: JobPostFormProps) {
                 stepLength={stepLength}
                 steps={[
                   <FormProvider {...detailForm} key={"job-detail-form"}>
-                    <JobDetailsStep />
+                    <JobDetailsStep
+                      address={address}
+                      setAddress={setAddress}
+                      job={job}
+                      isEdit={isEdit}
+                    />
                   </FormProvider>,
                   <FormProvider
                     {...descriptionForm}

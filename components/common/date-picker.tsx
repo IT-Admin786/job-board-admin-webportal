@@ -33,29 +33,34 @@ export function DatePicker({
   placeholder = "Pick a Date",
   disabled,
   onSelect,
+  required,
   ...props
 }: DatePickerProps) {
   return (
     <Field className={cn("mx-auto", fieldClassName)}>
-      <FieldLabel htmlFor="date-picker-simple">{label}</FieldLabel>
+      <FieldLabel required={required} htmlFor="date-picker-simple">
+        {label}
+      </FieldLabel>
       <Popover>
         <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            id="date-picker-simple"
-            className="flex-col gap-4 font-normal"
-            loading={isLoading}
-          >
-            <div className="flex items-center justify-between w-full">
-              {selected ? (
-                safeDateFormat(selected, DateFormat.DATE)
-              ) : (
-                <span>{placeholder}</span>
-              )}
-              <CalendarDays />
-            </div>
-            {error && <FieldError>{error}</FieldError>}
-          </Button>
+          <div>
+            <Button
+              variant="outline"
+              id="date-picker-simple"
+              className="flex-col h-8 border-input gap-4 font-normal w-full"
+              loading={isLoading}
+            >
+              <div className="flex items-center justify-between w-full">
+                {selected ? (
+                  safeDateFormat(selected, DateFormat.DATE)
+                ) : (
+                  <span>{placeholder}</span>
+                )}
+                <CalendarDays />
+              </div>
+            </Button>
+            {error && <FieldError className="mt-1">{error}</FieldError>}
+          </div>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0 space-y-2" align="start">
           <Calendar
@@ -63,6 +68,7 @@ export function DatePicker({
             captionLayout="dropdown"
             onSelect={onSelect}
             disabled={isLoading || disabled}
+            required={required}
             {...props}
             mode="single"
           />

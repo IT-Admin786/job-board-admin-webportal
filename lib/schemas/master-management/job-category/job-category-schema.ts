@@ -3,7 +3,7 @@ import z from "zod";
 import { nameSchema } from "@/lib/schemas/common";
 
 const jobCategoryNameSchema = z.object({
-  name: nameSchema({ name: "name" }),
+  name: nameSchema({ name: "Name", regex: /.*/ }),
 });
 
 export const jobCategorySchema = jobCategoryNameSchema.extend({

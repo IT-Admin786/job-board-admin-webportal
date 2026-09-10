@@ -11,15 +11,19 @@ import {
   PASSWORD_UPPERCASE_REGEX,
   PHONE_CODE_REGEX,
 } from "@/lib/constants";
-import { CommonSchemaOptions } from "@/lib/types";
+import {
+  CommonSchemaOptions,
+  CommonSchemaOptionsOptional,
+  CommonSchemaOptionsRequired,
+} from "@/lib/types";
 import { getSchemaFieldName, stripHtml } from "@/lib/utils";
 
 /**
  * Validates a Name field
  */
-export function nameSchema(options?: CommonSchemaOptions): z.ZodString;
+export function nameSchema(options?: CommonSchemaOptionsRequired): z.ZodString;
 export function nameSchema(
-  options: CommonSchemaOptions,
+  options?: CommonSchemaOptionsOptional,
 ): z.ZodOptional<z.ZodNullable<z.ZodString>>;
 export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
@@ -28,7 +32,6 @@ export function nameSchema(options?: CommonSchemaOptions) {
   const base = z
     .string()
     .trim()
-    .min(1, `${fieldName} is required.`)
     .max(
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
@@ -39,7 +42,7 @@ export function nameSchema(options?: CommonSchemaOptions) {
     return base.nullish();
   }
 
-  return base;
+  return base.min(1, `${fieldName} is required.`);
 }
 
 export function htmlSchema(options?: CommonSchemaOptions): z.ZodString;
@@ -63,17 +66,11 @@ export function htmlSchema(options?: CommonSchemaOptions) {
 /**
  * Validates an ID field
  */
-export function idSchema(options?: {
-  required?: true;
-  name?: string;
-  regex?: RegExp;
-}): z.ZodUUID;
+export function idSchema(options?: CommonSchemaOptionsRequired): z.ZodUUID;
 
-export function idSchema(options: {
-  required: false;
-  name?: string;
-  regex?: RegExp;
-}): z.ZodOptional<z.ZodNullable<z.ZodUUID>>;
+export function idSchema(
+  options: CommonSchemaOptionsOptional,
+): z.ZodOptional<z.ZodNullable<z.ZodUUID>>;
 
 export function idSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
@@ -110,18 +107,22 @@ export const emailSchema = z
   .trim()
   .min(1, "Email is required");
 
-export const urlSchema = (options?: CommonSchemaOptions) => {
+export function urlSchema(options?: CommonSchemaOptionsRequired): z.ZodURL;
+export function urlSchema(
+  options: CommonSchemaOptionsOptional,
+): z.ZodOptional<z.ZodNullable<z.ZodURL>>;
+export function urlSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? false;
   const fieldName = getSchemaFieldName(options?.name);
 
   const base = z.url(`Please enter a valid ${fieldName}`);
 
   if (!isRequired) {
-    return z.literal("").or(base).nullish();
+    return base.nullish();
   }
 
   return base;
-};
+}
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {
   const isRequired = options?.required ?? true;
