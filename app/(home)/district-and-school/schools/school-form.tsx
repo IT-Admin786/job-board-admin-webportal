@@ -28,7 +28,7 @@ import {
   SchoolFormValues,
   schoolSchema,
 } from "@/lib/schemas/district-and-school/school/school-schema";
-import { getApiMessage } from "@/lib/utils";
+import { getApiMessage, slugify } from "@/lib/utils";
 
 interface SchoolFormProps {
   defaultValues?: ApiSchool;
@@ -43,6 +43,7 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { isSubmitting },
   } = useForm<SchoolFormValues>({
     resolver: zodResolver(schoolSchema),
@@ -50,6 +51,14 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
+
+  const nameValue = useWatch({ name: "name", control });
+
+  function setSlugFromName() {
+    if (nameValue && nameValue.length > 0) {
+      setValue("slug", slugify(nameValue) ?? "", { shouldValidate: true });
+    }
+  }
 
   const { mutateAsync: createSchoolMutation } = useMutation({
     mutationFn: createSchool,
@@ -137,6 +146,10 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
                     label="Name"
                     inputProps={{
                       ...field,
+                      onBlur: () => {
+                        field.onBlur();
+                        setSlugFromName();
+                      },
                       autoComplete: "off",
                       placeholder: "Enter school name",
                       disabled: isSubmitting,

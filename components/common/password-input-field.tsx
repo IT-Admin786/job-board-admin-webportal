@@ -31,6 +31,7 @@ const PasswordInputField = ({
       </FieldLabel>
       <div className="relative">
         <Input
+          type={showPassword ? "text" : "password"}
           className={cn(
             "border-input bg-transparent p-4 pr-12 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full",
           )}
@@ -45,14 +46,13 @@ const PasswordInputField = ({
           aria-label={showPassword ? "Hide password" : "Show password"}
           onClick={() => setShowPassword((prev) => !prev)}
           className={cn(
-            "absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
-            "top-1/2 -translate-y-1/2",
+            "absolute inset-y-0 right-2 my-auto flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground",
           )}
         >
           {showPassword ? (
-            <Eye className="size-4" />
-          ) : (
             <EyeOff className="size-4" />
+          ) : (
+            <Eye className="size-4" />
           )}
         </Button>
       </div>
