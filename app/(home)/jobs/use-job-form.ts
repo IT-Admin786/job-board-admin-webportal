@@ -9,6 +9,7 @@ import {
   updateJob,
 } from "@/lib/api/job-and-applications/jobs/jobs-client";
 import { DEFAULT_API_ERROR_MESSAGE, PATHS } from "@/lib/constants";
+import { Address } from "@/lib/schemas/district-and-school";
 import {
   ApiJob,
   Job,
@@ -29,6 +30,9 @@ export function useJobForm(job?: ApiJob) {
   const router = useRouter();
   const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
   const [isJobSubmitting, setIsJobSubmitting] = useState(false);
+  const [address, setAddress] = useState<Address | undefined | null>(
+    job?.address,
+  );
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
@@ -176,5 +180,7 @@ export function useJobForm(job?: ApiJob) {
     stepLength,
     isSubmitting,
     stepValidations,
+    address,
+    setAddress,
   };
 }

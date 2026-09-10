@@ -1,19 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { SelectWithLabel } from "@/components/common";
 import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
-import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-  FieldLegend,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldError, FieldLegend } from "@/components/ui/field";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
@@ -39,22 +31,25 @@ import { useApiSelect } from "@/hooks/use-api-select";
 type JobDetailsStepProps = {
   job?: ApiJob;
   isEdit?: boolean;
+  address: Address | undefined | null;
+  setAddress: React.Dispatch<React.SetStateAction<Address | undefined | null>>;
 };
 
 const JOB_STATUS_OPTIONS: SelectOption[] = Object.values(JobStatusEnum).map(
   (key) => ({ label: capitalize(key), value: key }),
 );
 
-export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
+export function JobDetailsStep({
+  job,
+  isEdit,
+  address,
+  setAddress,
+}: JobDetailsStepProps) {
   const {
     control,
     setValue,
     formState: { errors },
   } = useFormContext<JobDetails>();
-
-  const [address, setAddress] = useState<Address | undefined | null>(
-    job?.address,
-  );
 
   const schoolId = useWatch({ name: "schoolId", control });
 
@@ -137,7 +132,10 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
             inputProps={{
               ...field,
               placeholder: "e.g. Special Education Teacher",
-              autoComplete: "off",
+              onBlur: () => {
+                field.onBlur();
+                setSlugFromTitle();
+              },
             }}
             error={fieldState.error?.message}
             required
@@ -149,31 +147,16 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
         name="slug"
         control={control}
         render={({ field, fieldState }) => (
-          <Field className="md:col-span-12 lg:col-span-12">
-            <div className="flex items-center justify-between w-full gap-2">
-              <FieldLabel required className="whitespace-nowrap">
-                Slug
-              </FieldLabel>
-              <Button
-                size="xs"
-                className="max-w-max"
-                variant="outline"
-                onClick={setSlugFromTitle}
-              >
-                Copy from title
-              </Button>
-            </div>
-            <div>
-              <Input
-                className="border-input bg-transparent p-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-primary w-full"
-                error={fieldState.error?.message}
-                errorClassName="mt-1"
-                placeholder="e.g. special-Education-teacher"
-                aria-invalid={Boolean(fieldState.error?.message)}
-                {...field}
-              />
-            </div>
-          </Field>
+          <InputWithLabel
+            label="Slug"
+            inputProps={{
+              placeholder: "e.g. special-Education-teacher",
+              ...field,
+            }}
+            error={fieldState.error?.message}
+            containerClassName="md:col-span-12 lg:col-span-12"
+            required
+          />
         )}
       />
 
@@ -188,7 +171,6 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
               emptyText="No Categories Found"
               isLoading={areJobCategoriesLoading}
               comboboxProps={{
-                autoComplete: "off",
                 items: jobCategoryOptions,
                 filteredItems: jobCategoryOptions,
                 onInputValueChange: setJobCategorySearch,
@@ -219,7 +201,6 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
               emptyText="No Schools Found"
               isLoading={areSchoolsLoading}
               comboboxProps={{
-                autoComplete: "off",
                 items: schoolOptions,
                 filteredItems: schoolOptions,
                 onInputValueChange: setSchoolSearch,
@@ -260,7 +241,6 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
               emptyText="No Managers Found"
               isLoading={areStaffsLoading}
               comboboxProps={{
-                autoComplete: "off",
                 items: staffOptions,
                 filteredItems: staffOptions,
                 onInputValueChange: setStaffSearch,
@@ -306,7 +286,6 @@ export function JobDetailsStep({ job, isEdit }: JobDetailsStepProps) {
               placeholder="e.g. Open"
               emptyText="No Status Found"
               comboboxProps={{
-                autoComplete: "off",
                 items: JOB_STATUS_OPTIONS,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
