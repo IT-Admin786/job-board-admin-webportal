@@ -9,6 +9,7 @@ type StepperLineProps = {
   maxStep: number;
   stepLabels: string[];
   enableClick?: boolean;
+  disabled?: boolean;
   validateStep?: (step: number) => Promise<boolean>;
 };
 
@@ -16,6 +17,7 @@ export function StepperLine({
   maxStep,
   enableClick,
   stepLabels,
+  disabled,
   validateStep,
 }: StepperLineProps) {
   const { step: selectedStep, setStep } = useStepper();
@@ -51,7 +53,9 @@ export function StepperLine({
                 isSelected &&
                   "border-primary text-primary dark:border-primary dark:text-primary font-bold",
               )}
-              disabled={!enableClick && Number(step) !== selectedStep}
+              disabled={
+                (!enableClick && Number(step) !== selectedStep) || disabled
+              }
 
               onClick={async () => {
                 if (enableClick) {

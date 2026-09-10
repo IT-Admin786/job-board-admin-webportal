@@ -48,6 +48,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
           <StepperLine
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
+            disabled={isSubmitting}
             stepLabels={["Details", "Description", "Compensation", "Review"]}
             maxStep={stepLength}
           />

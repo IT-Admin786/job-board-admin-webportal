@@ -28,17 +28,18 @@ export function useJobForm(job?: ApiJob) {
   const isEdit = job !== undefined;
   const router = useRouter();
   const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
+  const [isJobSubmitting, setIsJobSubmitting] = useState(false);
 
   const detailForm = useForm<JobDetails>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
-    defaultValues: job
+    defaultValues: isEdit
       ? jobDetailsUpdateSchema.parse(job)
       : jobDetailsDefaultValues,
   });
 
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
-    defaultValues: job
+    defaultValues: isEdit
       ? jobDescriptionSchema.parse({
           ...job,
           description: job.description ?? "",
@@ -50,7 +51,7 @@ export function useJobForm(job?: ApiJob) {
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: job && jobCompensationSchema.parse(job),
+    defaultValues: isEdit ? jobCompensationSchema.parse(job) : undefined,
   });
 
   const onDetailSubmit = async (data: JobDetails) => {
@@ -122,6 +123,7 @@ export function useJobForm(job?: ApiJob) {
             toast.error(DEFAULT_API_ERROR_MESSAGE);
             return false;
           }
+          setIsJobSubmitting(true);
           try {
             const detailFormValues = detailForm.getValues();
             const formJob: Partial<Job> = {
@@ -149,6 +151,8 @@ export function useJobForm(job?: ApiJob) {
           } catch (e) {
             const response = handleApiError(e);
             toast.error(response.message);
+          } finally {
+            setIsJobSubmitting(false);
           }
 
         default:
@@ -160,7 +164,10 @@ export function useJobForm(job?: ApiJob) {
   };
 
   const isSubmitting =
-    isDetailSubmitting || isDescriptionSubmitting || isCompensationSubmitting;
+    isDetailSubmitting ||
+    isDescriptionSubmitting ||
+    isCompensationSubmitting ||
+    isJobSubmitting;
   return {
     isEdit,
     detailForm,

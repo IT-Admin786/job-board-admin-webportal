@@ -137,7 +137,7 @@ export function StaffForm({ defaultValues }: StaffFormProps) {
                 render={({ field, fieldState }) => (
                   <AvatarImageInput
                     value={field.value ?? undefined}
-                    onChange={field.onChange}
+                    onChange={() => {}}
                     error={fieldState.error?.message}
                     disabled={isSubmitting}
                   />
