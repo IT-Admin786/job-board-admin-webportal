@@ -17,9 +17,11 @@ import {
   Strikethrough,
   Underline,
   Undo2,
+  Variable,
 } from "lucide-react";
 import * as React from "react";
 
+import { ActionMenu } from "@/components/common/action-menu";
 import { htmlEditorVariants } from "@/components/common/html-editor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,10 +40,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { InsertableFieldLabels } from "@/lib/types/common-components";
+
 interface HtmlEditorToolbarProps extends VariantProps<
   typeof htmlEditorVariants
 > {
   editor: Editor | null;
+  insertableFields?: InsertableFieldLabels;
 }
 
 interface ToolbarTooltipProps {
@@ -61,6 +66,7 @@ function ToolbarTooltip({ label, children }: ToolbarTooltipProps) {
 function HtmlEditorToolbar({
   editor,
   variant = "simple",
+  insertableFields,
 }: HtmlEditorToolbarProps) {
   const state = useEditorState({
     editor,
@@ -315,6 +321,30 @@ function HtmlEditorToolbar({
             </div>
           </PopoverContent>
         </Popover>
+
+        {insertableFields && Object.keys(insertableFields).length > 0 && (
+          <>
+            <Separator orientation="vertical" className="h-6" />
+
+            <ActionMenu
+              icon={Variable}
+              ariaLabel="Insert Field"
+              align="start"
+              tooltip="Insert Field"
+              options={Object.entries(insertableFields).map(
+                ([fieldPath, fieldLabel]) => ({
+                  label: fieldLabel,
+                  onClick: () =>
+                    editor
+                      .chain()
+                      .focus()
+                      .insertFieldChip({ fieldPath, fieldLabel })
+                      .run(),
+                }),
+              )}
+            />
+          </>
+        )}
 
         <Separator orientation="vertical" className="h-6" />
 

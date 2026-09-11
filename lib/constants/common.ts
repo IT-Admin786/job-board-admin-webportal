@@ -119,3 +119,19 @@ export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.INACTIVE, label: "Inactive" },
   { value: StatusEnum.ALL, label: "All" },
 ];
+
+export const SLUG_STOP_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "of",
+  "in",
+  "on",
+  "at",
+  "to",
+  "for",
+  "with",
+  "by",
+]);

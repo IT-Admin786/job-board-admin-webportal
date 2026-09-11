@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import z from "zod";
 
 import {
   createJob,
@@ -19,6 +20,7 @@ import {
   jobDescriptionSchema,
   JobDetails,
   jobDetailsDefaultValues,
+  JobDetailsOutput,
   jobDetailsSchema,
   jobDetailsUpdateSchema,
 } from "@/lib/schemas/jobs-and-applications";
@@ -34,7 +36,7 @@ export function useJobForm(job?: ApiJob) {
     job?.address,
   );
 
-  const detailForm = useForm<JobDetails>({
+  const detailForm = useForm<JobDetails, unknown, JobDetailsOutput>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
     defaultValues: isEdit
       ? jobDetailsUpdateSchema.parse(job)
@@ -44,7 +46,7 @@ export function useJobForm(job?: ApiJob) {
   const descriptionForm = useForm<JobDescription>({
     resolver: zodResolver(jobDescriptionSchema),
     defaultValues: isEdit
-      ? jobDescriptionSchema.parse({
+      ? jobDescriptionSchema.extend({ description: z.string() }).parse({
           ...job,
           description: job.description ?? "",
         })
@@ -58,7 +60,7 @@ export function useJobForm(job?: ApiJob) {
     defaultValues: isEdit ? jobCompensationSchema.parse(job) : undefined,
   });
 
-  const onDetailSubmit = async (data: JobDetails) => {
+  const onDetailSubmit = async (data: JobDetailsOutput) => {
     const response = jobId
       ? await updateJob(jobId, data)
       : await createJob(data);

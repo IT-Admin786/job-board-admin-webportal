@@ -20,3 +20,9 @@ export function getJobStatusBadgeVariant(
 export function getJobUpdateLink(jobId: string) {
   return PATHS.JOBS_AND_APPLICATIONS.JOB_UPDATE.replace(":id", jobId) as Route;
 }
+
+export function getIsJobPostedOnRequired(
+  status: JobStatusEnum | null | undefined,
+) {
+  return JobStatusEnum.PENDING !== status;
+}

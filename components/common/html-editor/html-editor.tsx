@@ -6,7 +6,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
-import { HtmlEditorToolbar } from "@/components/common/html-editor";
+import { FieldChip, HtmlEditorToolbar } from "@/components/common/html-editor";
 import { Separator } from "@/components/ui/separator";
 
 import { HtmlEditorProps } from "@/lib/types/common-components";
@@ -36,6 +36,7 @@ function HtmlEditor({
   editable = true,
   disabled = false,
   className,
+  insertableFields,
   ref,
 }: HtmlEditorProps) {
   const isEditable = editable && !disabled;
@@ -49,6 +50,7 @@ function HtmlEditor({
           link: { openOnClick: false },
         }),
         Placeholder.configure({ placeholder }),
+        FieldChip,
       ],
       content: value ?? "",
       editable: isEditable,
@@ -95,7 +97,11 @@ function HtmlEditor({
       aria-disabled={disabled}
       className={cn(htmlEditorVariants({ variant }), className)}
     >
-      <HtmlEditorToolbar editor={editor} variant={variant} />
+      <HtmlEditorToolbar
+        editor={editor}
+        variant={variant}
+        insertableFields={insertableFields}
+      />
       <Separator />
       <EditorContent editor={editor} className="px-2.5 py-2" />
     </div>

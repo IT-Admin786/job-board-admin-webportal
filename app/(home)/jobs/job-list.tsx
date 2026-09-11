@@ -97,8 +97,8 @@ export function JobList({ response }: JobListProps) {
       <CommonPagination total={total} page={page} limit={limit} />
 
       <ConfirmModal
-        title="Delete this Role?"
-        subtitle="Are you sure you want to delete this Role?"
+        title="Delete this Job?"
+        subtitle="Are you sure you want to delete this Job?"
         isOpen={isDeleteModalOpen}
         onClose={handleOnClose}
         onConfirm={onDeleteConfirm}

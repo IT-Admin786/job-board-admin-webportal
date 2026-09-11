@@ -9,6 +9,8 @@ import {
   DEFAULT_API_ERROR_MESSAGE,
   PATHS,
   SIDEBAR_EXCLUDED_PATHS,
+  SLUG_MAX_LENGTH,
+  SLUG_STOP_WORDS,
 } from "@/lib/constants";
 import { Address } from "@/lib/schemas/district-and-school";
 import { PathLabelKey, PathTree } from "@/lib/types";
@@ -183,9 +185,26 @@ export function getPaginationRange(
 }
 
 export function slugify(value: string): string {
-  return value
+  const allWords = value
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^a-z0-9\s-]+/g, "")
+    .split(/[\s-]+/)
+    .filter(Boolean);
+
+  const meaningfulWords = allWords.filter((word) => !SLUG_STOP_WORDS.has(word));
+  const words = meaningfulWords.length > 0 ? meaningfulWords : allWords;
+
+  let slug = "";
+  for (const word of words) {
+    const nextSlug = slug ? `${slug}-${word}` : word;
+
+    if (nextSlug.length > SLUG_MAX_LENGTH) {
+      break;
+    }
+
+    slug = nextSlug;
+  }
+
+  return slug || words.join("-").slice(0, SLUG_MAX_LENGTH).replace(/-+$/, "");
 }

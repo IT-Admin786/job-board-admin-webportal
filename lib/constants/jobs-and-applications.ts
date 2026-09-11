@@ -1,3 +1,4 @@
+import { ApiJob } from "@/lib/schemas/jobs-and-applications";
 import {
   JobContractTypeEnum,
   JobPayCycleEnum,
@@ -61,3 +62,44 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
     label: capitalize(JobShowPayByEnum.ANNUALLY),
   },
 ];
+
+type JobTemplateFieldLabelKeys = keyof Omit<
+  ApiJob,
+  | "jobId"
+  | "addressId"
+  | "schoolId"
+  | "jobCategoryId"
+  | "managerId"
+  | "staffManagerId"
+  | "doNotDisclosePay"
+  | "status"
+>;
+
+export const JOB_TEMPLATE_FIELD_LABELS: Record<
+  JobTemplateFieldLabelKeys,
+  string
+> = {
+  title: "Job Title",
+  slug: "Job Slug",
+  description: "Job Description",
+  requirements: "Requirements",
+  responsibilities: "Responsibilities",
+  preferredQualifications: "Preferred Qualifications",
+  category: "Category",
+  manager: "Manager",
+  staffManager: "Staff Manager",
+  workSchedule: "Work Schedule",
+  locationType: "Location Type",
+  expectedHours: "Expected Hours",
+  expiresAt: "Expiration",
+  maxPay: "Max Pay",
+  minPay: "Min Pay",
+  paymentCycle: "Payment Cycle",
+  noOfPositions: "No. of Positions",
+  postedOn: "Posted On",
+  school: "School",
+  contractType: "Contract Type",
+  showPayBy: "Show Pay By",
+  address: "Address",
+  benefits: "Benefits",
+};

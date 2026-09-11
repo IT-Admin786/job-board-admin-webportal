@@ -4,6 +4,8 @@ import { htmlEditorVariants } from "@/components/common";
 
 export type HtmlEditorVariantProps = VariantProps<typeof htmlEditorVariants>;
 
+export type InsertableFieldLabels = Record<string, string>;
+
 interface HtmlEditorHandle {
   focus: () => void;
 }
@@ -16,5 +18,6 @@ export interface HtmlEditorProps extends HtmlEditorVariantProps {
   editable?: boolean;
   disabled?: boolean;
   className?: string;
+  insertableFields?: InsertableFieldLabels;
   ref?: React.Ref<HtmlEditorHandle>;
 }

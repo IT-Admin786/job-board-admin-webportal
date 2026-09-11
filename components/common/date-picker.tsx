@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDays } from "lucide-react";
+import { Matcher } from "react-day-picker";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -20,6 +21,8 @@ type DatePickerProps = Omit<CalendarProps, "mode"> & {
   error?: string;
   isLoading?: boolean;
   placeholder?: string;
+  minDate?: Date;
+  maxDate?: Date;
   fieldClassName?: string;
   onSelect?: (date: Date | undefined) => void;
 };
@@ -33,9 +36,24 @@ export function DatePicker({
   placeholder = "Pick a Date",
   disabled,
   onSelect,
+  minDate,
+  maxDate,
   required,
   ...props
 }: DatePickerProps) {
+  let disabledMatchers: Matcher[] | boolean = [];
+
+  if (isLoading || disabled) {
+    disabledMatchers = false;
+  } else if (minDate) {
+    disabledMatchers.push({
+      before: minDate,
+    });
+  } else if (maxDate) {
+    disabledMatchers.push({
+      after: maxDate,
+    });
+  }
   return (
     <Field className={cn("mx-auto", fieldClassName)}>
       <FieldLabel required={required} htmlFor="date-picker-simple">
@@ -67,9 +85,10 @@ export function DatePicker({
             selected={selected}
             captionLayout="dropdown"
             onSelect={onSelect}
-            disabled={isLoading || disabled}
+            disabled={disabledMatchers}
             required={required}
             {...props}
+            defaultMonth={props.defaultMonth || selected}
             mode="single"
           />
         </PopoverContent>
