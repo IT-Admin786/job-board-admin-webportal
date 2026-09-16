@@ -92,11 +92,18 @@ function HtmlEditor({
     [editor],
   );
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key.toLowerCase() === "b" && (event.ctrlKey || event.metaKey)) {
+      event.stopPropagation();
+    }
+  };
+
   return (
     <div
       data-slot="html-editor"
       aria-disabled={disabled}
       className={cn(htmlEditorVariants({ variant }), className)}
+      onKeyDown={handleKeyDown}
     >
       <HtmlEditorToolbar
         editor={editor}

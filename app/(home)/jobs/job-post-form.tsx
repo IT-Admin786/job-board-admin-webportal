@@ -62,7 +62,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
             disabled={isSubmitting}
-            stepLabels={["Details", "Description", "Compensation", "Review"]}
+            stepLabels={["Details", "Compensation", "Description", "Review"]}
             maxStep={stepLength}
           />
         </div>
@@ -79,6 +79,12 @@ export function JobPostForm({ job }: JobPostFormProps) {
                       job={job}
                       isEdit={isEdit}
                     />
+                  </FormProvider>,
+                  <FormProvider
+                    {...compensationForm}
+                    key={"job-compensation-form"}
+                  >
+                    <JobCompensationStep />
                   </FormProvider>,
                   <FormProvider
                     {...descriptionForm}
@@ -115,12 +121,6 @@ export function JobPostForm({ job }: JobPostFormProps) {
                         setSelectedJobPreferredQualificationsTemplate
                       }
                     />
-                  </FormProvider>,
-                  <FormProvider
-                    {...compensationForm}
-                    key={"job-compensation-form"}
-                  >
-                    <JobCompensationStep />
                   </FormProvider>,
                   <JobReviewStep
                     key={"job-review-step"}

@@ -1,10 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -17,7 +16,6 @@ import {
 } from "@/components/common";
 import { SwitchInput } from "@/components/common/switch-input";
 
-import { getJobProfilesClient } from "@/lib/api/job-and-applications/job-profiles";
 import {
   activateJobProfileTemplate,
   deactivateJobProfileTemplate,
@@ -33,17 +31,20 @@ import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 function getJobProfileTemplateColumns(
-  jobProfileNameById: Record<string, string>,
   onEdit: (jobProfileTemplate: ApiJobProfileTemplate) => void,
   onDelete: (jobProfileTemplate: ApiJobProfileTemplate) => void,
   onToggleStatus: (jobProfileTemplate: ApiJobProfileTemplate) => void,
 ): ColumnDef<ApiJobProfileTemplate>[] {
   return [
     {
-      accessorKey: "jobProfileId",
+      accessorKey: "profile",
       header: "Job Profile",
       enableSorting: false,
-      cell: ({ cell }) => jobProfileNameById[cell.getValue<string>()] ?? "-",
+      cell: ({ row }) => row.original.profile.name ?? "-",
+    },
+    {
+      accessorKey: "name",
+      header: "Name",
     },
     {
       accessorKey: "type",
@@ -118,22 +119,6 @@ export function JobProfileTemplateList({
 
   const router = useRouter();
 
-  const { data: jobProfilesResponse } = useQuery({
-    queryKey: ["template-management-job-profiles-lookup"],
-    queryFn: () => getJobProfilesClient({ limit: "100", status: "all" }),
-  });
-
-  const jobProfileNameById = useMemo(
-    () =>
-      Object.fromEntries(
-        (jobProfilesResponse?.data ?? []).map((jobProfile) => [
-          jobProfile.jobProfileId,
-          jobProfile.name,
-        ]),
-      ),
-    [jobProfilesResponse],
-  );
-
   const { searchParams, setParams } = useQueryParams();
   const total = response.total;
 
@@ -206,7 +191,6 @@ export function JobProfileTemplateList({
   };
 
   const columns = getJobProfileTemplateColumns(
-    jobProfileNameById,
     onEdit,
     onDelete,
     onToggleStatus,

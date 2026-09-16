@@ -114,12 +114,7 @@ export function JobProfileTemplateForm({
 
   useEffect(() => {
     if (isEdit) {
-      reset({
-        jobProfileId: defaultValues.jobProfileId,
-        type: defaultValues.type,
-        content: defaultValues.content,
-        deactivated: Boolean(defaultValues.deactivatedAt),
-      });
+      reset(defaultValues);
     }
   }, [defaultValues, isEdit, reset]);
 

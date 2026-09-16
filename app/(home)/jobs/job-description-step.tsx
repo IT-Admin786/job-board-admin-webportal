@@ -22,7 +22,7 @@ import {
   JobTemplateSelectOption,
 } from "@/lib/types/jobs-and-applications";
 import { JobProfileTemplateTypeEnum } from "@/lib/types/template-management";
-import { getAddressLabel, safeDateFormat } from "@/lib/utils";
+import { formatMoney, getAddressLabel, safeDateFormat } from "@/lib/utils";
 import { replaceFieldsInTemplate } from "@/lib/utils/template-management";
 import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
 import { useApiSelect } from "@/hooks/use-api-select";
@@ -82,7 +82,7 @@ export function JobDescriptionStep({
 
       response.data?.forEach((template) => {
         const templateOption = {
-          label: template.profile.name,
+          label: template.name,
           value: template.jobProfileTemplateId,
           content: template.content,
         };
@@ -170,6 +170,9 @@ export function JobDescriptionStep({
             return hasNameProperty(value) ? value.name : "";
           case "category":
             return hasNameProperty(value) ? value.name : "";
+          case "minPay":
+          case "maxPay":
+            return formatMoney(value as number);
           default:
             if (typeof value === "string" || typeof value === "number")
               return value.toString();
@@ -292,6 +295,7 @@ export function JobDescriptionStep({
               value: field.value,
               onChange: field.onChange,
               onBlur: field.onBlur,
+              variant: "full",
               placeholder: "List the key responsibilities...",
             }}
             error={fieldState.error?.message}
@@ -340,6 +344,7 @@ export function JobDescriptionStep({
               ref: field.ref,
               value: field.value,
               onChange: field.onChange,
+              variant: "full",
               onBlur: field.onBlur,
               placeholder: "List the requirements for this role...",
             }}
@@ -391,6 +396,7 @@ export function JobDescriptionStep({
               value: field.value,
               onChange: field.onChange,
               onBlur: field.onBlur,
+              variant: "full",
               placeholder: "List the benefits offered...",
             }}
             error={fieldState.error?.message}
@@ -441,6 +447,7 @@ export function JobDescriptionStep({
               ref: field.ref,
               value: field.value,
               onChange: field.onChange,
+              variant: "full",
               onBlur: field.onBlur,
               placeholder: "List any preferred qualifications...",
             }}
@@ -460,6 +467,7 @@ export function JobDescriptionStep({
               ref: field.ref,
               value: field.value,
               onChange: field.onChange,
+              variant: "full",
               onBlur: field.onBlur,
               placeholder: "Work schedule for this job...",
             }}

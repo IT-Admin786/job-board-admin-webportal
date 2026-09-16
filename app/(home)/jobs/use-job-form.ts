@@ -14,6 +14,7 @@ import { Address } from "@/lib/schemas/district-and-school";
 import {
   ApiJob,
   Job,
+  jobApiSchema,
   JobCompensation,
   jobCompensationSchema,
   JobDescription,
@@ -28,13 +29,12 @@ import { debugLog, handleApiError } from "@/lib/utils";
 
 export function useJobForm(job?: ApiJob) {
   const stepLength = 4;
-  const isEdit = job !== undefined;
   const router = useRouter();
-  const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
   const [currentJob, setCurrentJob] = useState<ApiJob | undefined>(job);
+  const isEdit = currentJob !== undefined;
   const [isJobSubmitting, setIsJobSubmitting] = useState(false);
   const [address, setAddress] = useState<Address | undefined | null>(
-    job?.address,
+    currentJob?.address,
   );
   const [selectedJobBenefitTemplate, setSelectedJobBenefitTemplate] =
     useState<string>("");
@@ -54,7 +54,7 @@ export function useJobForm(job?: ApiJob) {
   const detailForm = useForm<JobDetails, unknown, JobDetailsOutput>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
     defaultValues: isEdit
-      ? jobDetailsUpdateSchema.parse(job)
+      ? jobDetailsUpdateSchema.parse(currentJob)
       : jobDetailsDefaultValues,
   });
 
@@ -62,8 +62,8 @@ export function useJobForm(job?: ApiJob) {
     resolver: zodResolver(jobDescriptionSchema),
     defaultValues: isEdit
       ? jobDescriptionSchema.extend({ description: z.string() }).parse({
-          ...job,
-          description: job.description ?? "",
+          ...currentJob,
+          description: currentJob.description ?? "",
         })
       : {
           expectedHours: null,
@@ -72,17 +72,16 @@ export function useJobForm(job?: ApiJob) {
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: isEdit ? jobCompensationSchema.parse(job) : undefined,
+    defaultValues: isEdit ? jobCompensationSchema.parse(currentJob) : undefined,
   });
 
   const onDetailSubmit = async (data: JobDetailsOutput) => {
-    const response = jobId
-      ? await updateJob(jobId, data)
+    const response = currentJob?.jobId
+      ? await updateJob(currentJob.jobId, data)
       : await createJob(data);
     if (response.success) {
       toast.success(response.message);
-      setJobId(response?.data?.jobId);
-      setCurrentJob(response?.data);
+      setCurrentJob(jobApiSchema.parse(response?.data));
     } else {
       toast.error(response.message || DEFAULT_API_ERROR_MESSAGE);
       throw new Error(DEFAULT_API_ERROR_MESSAGE);
@@ -90,12 +89,17 @@ export function useJobForm(job?: ApiJob) {
   };
 
   const onJobUpdate = async (data: Partial<Job>) => {
-    if (!jobId) {
-      return toast.error("No Job found to update, Please check the job list");
+    if (!currentJob?.jobId) {
+      return toast.error(
+        "No Job found to update, Please check the currentJob list",
+      );
     }
-    const response = await updateJob(jobId, data);
+    const response = await updateJob(currentJob.jobId, data);
     if (response.success) {
       toast.success(response.message);
+      if (response?.data) {
+        setCurrentJob(jobApiSchema.parse(response.data));
+      }
     } else {
       toast.error(response.message || DEFAULT_API_ERROR_MESSAGE);
       throw new Error(DEFAULT_API_ERROR_MESSAGE);
@@ -129,18 +133,18 @@ export function useJobForm(job?: ApiJob) {
           await triggerDetailSubmit();
           return isDetailFormValid;
         case 2:
-          const triggerDescriptionSubmit = handleDescriptionSubmit(onJobUpdate);
-          await triggerDescriptionSubmit();
-          return isDescriptionFormValid;
-        case 3:
           const triggerCompensationSubmit =
             handleCompensationSubmit(onJobUpdate);
           await triggerCompensationSubmit();
           return isCompensationFormValid;
+        case 3:
+          const triggerDescriptionSubmit = handleDescriptionSubmit(onJobUpdate);
+          await triggerDescriptionSubmit();
+          return isDescriptionFormValid;
         case 4:
-          if (!jobId) {
+          if (!currentJob?.jobId) {
             debugLog.error(
-              "No Job ID during review, Please check the job list",
+              "No Job ID during review, Please check the currentJob list",
             );
             toast.error(DEFAULT_API_ERROR_MESSAGE);
             return false;
@@ -158,7 +162,7 @@ export function useJobForm(job?: ApiJob) {
               ...jobCompensationSchema.parse(compensationForm.getValues()),
             };
 
-            const response = await updateJob(jobId, formJob);
+            const response = await updateJob(currentJob.jobId, formJob);
 
             if (response.success) {
               toast.success(

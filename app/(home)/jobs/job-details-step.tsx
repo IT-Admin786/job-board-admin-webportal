@@ -23,7 +23,10 @@ import {
 import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import { ApiJobCategory } from "@/lib/schemas/master-management";
 import { SelectOption } from "@/lib/types";
-import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
+import {
+  JobStatusEnum,
+  SetSlugOptions,
+} from "@/lib/types/jobs-and-applications";
 import {
   capitalize,
   getAddressLabel,
@@ -134,16 +137,25 @@ export function JobDetailsStep({
   const expiresAt = useWatch({ name: "expiresAt", control }) as
     Date | undefined;
 
-  function setSlugFromInputs(city?: string | null) {
+  function setSlugFromInputs(options?: SetSlugOptions) {
     const title = jobTitle?.trim();
+    const foundCity = options?.city ?? address?.city;
+    const foundState = options?.state ?? address?.state;
+    const jobProfileName =
+      options?.jobProfileName ?? selectedJobProfileOption?.label;
 
-    if (!title) {
+    if (!(title || foundCity || foundState || jobProfileName)) {
       return;
     }
 
-    const slugSource = [title];
-    const foundCity = city ?? address?.city;
-    const foundState = address?.state;
+    const slugSource: string[] = [];
+    if (jobProfileName) {
+      slugSource.push(jobProfileName);
+    }
+
+    if (title) {
+      slugSource.push(title);
+    }
 
     if (foundCity) {
       slugSource.push(foundCity);
@@ -183,6 +195,9 @@ export function JobDetailsStep({
                 onInputValueChange: setJobProfileSearch,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
+                  setSlugFromInputs({
+                    jobProfileName: option?.label,
+                  });
                 },
                 value: selectedJobProfileOption,
               }}
@@ -270,10 +285,13 @@ export function JobDetailsStep({
                   );
 
                   setAddress(school?.address);
+                  setSlugFromInputs({
+                    city: school?.address?.city,
+                    state: school?.address?.state,
+                  });
                   setValue("addressId", school?.address?.addressId ?? "", {
                     shouldValidate: true,
                   });
-                  setSlugFromInputs(school?.address?.city);
                 },
                 value: selectedSchoolOption,
               }}

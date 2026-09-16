@@ -208,3 +208,12 @@ export function slugify(value: string): string {
 
   return slug || words.join("-").slice(0, SLUG_MAX_LENGTH).replace(/-+$/, "");
 }
+
+/** Formats a single amount as USD, e.g. "$140K" (compact) or "$140,000.00" (standard). */
+export function formatMoney(value: number, isCompact = false): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: isCompact ? "compact" : "standard",
+  }).format(value);
+}

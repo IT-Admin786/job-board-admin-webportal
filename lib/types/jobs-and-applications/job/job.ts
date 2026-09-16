@@ -52,3 +52,9 @@ export interface JobProfileTemplateSelectOptions {
   requirements: JobTemplateSelectOption[];
   preferredQualifications: JobTemplateSelectOption[];
 }
+
+export interface SetSlugOptions {
+  city?: string | null;
+  state?: string | null;
+  jobProfileName?: string;
+}
