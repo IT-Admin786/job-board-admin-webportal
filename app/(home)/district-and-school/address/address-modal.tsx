@@ -298,7 +298,7 @@ const AddressModal = ({
         />
         <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save"}
+            Save
           </Button>
         </DialogFooter>
       </form>

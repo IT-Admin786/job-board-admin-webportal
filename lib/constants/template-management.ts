@@ -18,7 +18,6 @@ export const JOB_PROFILE_TEMPLATE_TYPE_OPTIONS: SelectOption[] = [
 type JobPlaceholderFieldKeys = keyof Pick<
   ApiJob,
   | "title"
-  | "slug"
   | "status"
   | "category"
   | "school"
@@ -36,7 +35,6 @@ type JobPlaceholderFieldKeys = keyof Pick<
 
 export const JOB_PLACEHOLDER_FIELDS: Record<JobPlaceholderFieldKeys, string> = {
   title: "Job Title",
-  slug: "Job Slug",
   status: "Job Status",
   category: "Job Category",
   school: "School Name",

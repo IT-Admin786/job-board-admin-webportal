@@ -107,7 +107,7 @@ const SchoolTypeModal = ({ defaultValues, ...props }: SchoolTypeModalProps) => {
         />
         <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save & Publish"}
+            Save
           </Button>
         </DialogFooter>
       </form>

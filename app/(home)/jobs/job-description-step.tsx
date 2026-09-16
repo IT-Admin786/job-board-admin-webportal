@@ -14,7 +14,6 @@ import {
   getJobProfileTemplatesClient,
 } from "@/lib/api/template-management";
 import { DateFormat } from "@/lib/constants";
-import { Address } from "@/lib/schemas/district-and-school";
 import { ApiJob, JobDescription } from "@/lib/schemas/jobs-and-applications";
 import { ApiJobBenefitTemplate } from "@/lib/schemas/template-management";
 import {
@@ -157,22 +156,19 @@ export function JobDescriptionStep({
     (key: keyof ApiJob, job: ApiJob): string => {
       const value = key in job ? job[key] : undefined;
 
-      const hasNameProperty = (givenValue: typeof value) =>
-        givenValue instanceof Object && "name" in givenValue;
-
       if (value) {
         switch (key) {
           case "address":
-            return getAddressLabel(value as Address);
+            return job?.address ? getAddressLabel(job.address) : "";
           case "school":
-            return hasNameProperty(value) ? value.name : "";
+            return job?.school?.name ?? "";
           case "profile":
-            return hasNameProperty(value) ? value.name : "";
+            return job?.profile?.name ?? "";
           case "category":
-            return hasNameProperty(value) ? value.name : "";
+            return job?.category?.name ?? "";
           case "minPay":
           case "maxPay":
-            return formatMoney(value as number);
+            return job[key] ? formatMoney(job[key]) : "";
           default:
             if (typeof value === "string" || typeof value === "number")
               return value.toString();
@@ -184,6 +180,7 @@ export function JobDescriptionStep({
             return "";
         }
       }
+
       return "";
     },
     [],

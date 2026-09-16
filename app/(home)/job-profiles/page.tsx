@@ -3,12 +3,11 @@ import { JobProfileList } from "@/app/(home)/job-profiles/job-profiles-list";
 import { getJobProfiles } from "@/lib/api/job-and-applications/job-profiles";
 
 interface PageProps {
-  searchParams: Promise<{
-    search?: string;
-    page?: string;
-    limit?: string;
-    status?: string;
-  }>;
+  searchParams: Promise<
+    BaseApiQueryParams & {
+      status?: string;
+    }
+  >;
 }
 
 export default async function Page({ searchParams }: PageProps) {

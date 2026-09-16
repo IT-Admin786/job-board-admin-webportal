@@ -126,7 +126,7 @@ const JobProfileModal = ({ defaultValues, ...props }: JobProfileModalProps) => {
         />
         <DialogFooter>
           <Button type="submit" variant="default" loading={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save & Publish"}
+            Save
           </Button>
         </DialogFooter>
       </form>

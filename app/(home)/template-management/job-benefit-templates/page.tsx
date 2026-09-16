@@ -3,12 +3,11 @@ import { JobBenefitTemplateList } from "@/app/(home)/template-management/job-ben
 import { getJobBenefitTemplates } from "@/lib/api/template-management/job-benefit-templates";
 
 interface PageProps {
-  searchParams: Promise<{
-    search?: string;
-    page?: string;
-    limit?: string;
-    status?: string;
-  }>;
+  searchParams: Promise<
+    BaseApiQueryParams & {
+      status?: string;
+    }
+  >;
 }
 
 export default async function Page({ searchParams }: PageProps) {

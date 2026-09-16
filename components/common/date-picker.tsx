@@ -45,14 +45,18 @@ export function DatePicker({
 
   if (isLoading || disabled) {
     disabledMatchers = false;
-  } else if (minDate) {
-    disabledMatchers.push({
-      before: minDate,
-    });
-  } else if (maxDate) {
-    disabledMatchers.push({
-      after: maxDate,
-    });
+  } else {
+    if (minDate) {
+      disabledMatchers.push({
+        before: minDate,
+      });
+    }
+
+    if (maxDate) {
+      disabledMatchers.push({
+        after: maxDate,
+      });
+    }
   }
   return (
     <Field className={cn("mx-auto", fieldClassName)}>
