@@ -36,6 +36,7 @@ function HtmlEditor({
   editable = true,
   disabled = false,
   className,
+  editorClassName,
   insertableFields,
   ref,
 }: HtmlEditorProps) {
@@ -56,7 +57,7 @@ function HtmlEditor({
       editable: isEditable,
       editorProps: {
         attributes: {
-          class: "tiptap",
+          class: cn(editorClassName),
         },
       },
       immediatelyRender: false,

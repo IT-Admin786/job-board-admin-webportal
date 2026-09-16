@@ -17,6 +17,7 @@ export interface HtmlEditorProps extends HtmlEditorVariantProps {
   placeholder?: string;
   editable?: boolean;
   disabled?: boolean;
+  editorClassName?: string;
   className?: string;
   insertableFields?: InsertableFieldLabels;
   ref?: React.Ref<HtmlEditorHandle>;

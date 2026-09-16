@@ -9,6 +9,7 @@ import { FieldError, FieldLegend } from "@/components/ui/field";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
+import { getJobProfilesClient } from "@/lib/api/job-and-applications/job-profiles";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
 import { DateFormat } from "@/lib/constants";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
@@ -19,6 +20,7 @@ import {
   JobDetails,
   JobDetailsOutput,
 } from "@/lib/schemas/jobs-and-applications";
+import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import { ApiJobCategory } from "@/lib/schemas/master-management";
 import { SelectOption } from "@/lib/types";
 import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
@@ -89,6 +91,24 @@ export function JobDetailsStep({
     defaultItem: job?.category,
   });
 
+  const jobProfileId = useWatch({ name: "jobProfileId", control });
+
+  const {
+    selectOptions: jobProfileOptions,
+    selectedOption: selectedJobProfileOption,
+    isLoading: areJobProfilesLoading,
+    setSearch: setJobProfileSearch,
+  } = useApiSelect<ApiJobProfile, string | null | undefined>({
+    queryKey: ["jobs-profiles-dropdown", job?.jobId],
+    fetchFunction: getJobProfilesClient,
+    selectedItemValue: jobProfileId,
+    objectToSelectOption: (obj) => ({
+      label: obj.name,
+      value: obj.jobProfileId,
+    }),
+    defaultItem: job?.profile,
+  });
+
   const managerId = useWatch({ name: "staffManagerId", control });
 
   const {
@@ -148,12 +168,41 @@ export function JobDetailsStep({
       </FieldLegend>
 
       <Controller
+        name="jobProfileId"
+        control={control}
+        render={({ field, fieldState }) => {
+          return (
+            <SelectWithLabel
+              label="Job Profile"
+              placeholder="e.g. Special Education Teacher"
+              emptyText="No Job Profiles Found"
+              isLoading={areJobProfilesLoading}
+              comboboxProps={{
+                items: jobProfileOptions,
+                filteredItems: jobProfileOptions,
+                onInputValueChange: setJobProfileSearch,
+                onValueChange: (option) => {
+                  field.onChange(option?.value);
+                },
+                value: selectedJobProfileOption,
+              }}
+              comboInputProps={{
+                showClear: true,
+              }}
+              loadingText="Loading Job Profiles..."
+              error={fieldState.error?.message}
+            />
+          );
+        }}
+      />
+
+      <Controller
         name="title"
         control={control}
         render={({ field, fieldState }) => (
           <InputWithLabel
             label="Job Title"
-            containerClassName="lg:col-span-12"
+            containerClassName="lg:col-span-8"
             inputProps={{
               ...field,
               placeholder: "e.g. Special Education Teacher",

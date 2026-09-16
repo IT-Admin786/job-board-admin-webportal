@@ -69,6 +69,7 @@ type JobTemplateFieldLabelKeys = keyof Omit<
   | "addressId"
   | "schoolId"
   | "jobCategoryId"
+  | "jobProfileId"
   | "managerId"
   | "staffManagerId"
   | "doNotDisclosePay"
@@ -86,6 +87,7 @@ export const JOB_TEMPLATE_FIELD_LABELS: Record<
   responsibilities: "Responsibilities",
   preferredQualifications: "Preferred Qualifications",
   category: "Category",
+  profile: "Job Profile",
   manager: "Manager",
   staffManager: "Staff Manager",
   workSchedule: "Work Schedule",

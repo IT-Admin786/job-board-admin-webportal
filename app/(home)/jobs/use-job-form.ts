@@ -31,10 +31,25 @@ export function useJobForm(job?: ApiJob) {
   const isEdit = job !== undefined;
   const router = useRouter();
   const [jobId, setJobId] = useState<string | undefined>(job?.jobId);
+  const [currentJob, setCurrentJob] = useState<ApiJob | undefined>(job);
   const [isJobSubmitting, setIsJobSubmitting] = useState(false);
   const [address, setAddress] = useState<Address | undefined | null>(
     job?.address,
   );
+  const [selectedJobBenefitTemplate, setSelectedJobBenefitTemplate] =
+    useState<string>("");
+  const [selectedJobDescriptionTemplate, setSelectedJobDescriptionTemplate] =
+    useState<string>("");
+  const [
+    selectedJobResponsibilitiesTemplate,
+    setSelectedJobResponsibilitiesTemplate,
+  ] = useState<string>("");
+  const [selectedJobRequirementsTemplate, setSelectedJobRequirementsTemplate] =
+    useState<string>("");
+  const [
+    selectedJobPreferredQualificationsTemplate,
+    setSelectedJobPreferredQualificationsTemplate,
+  ] = useState<string>("");
 
   const detailForm = useForm<JobDetails, unknown, JobDetailsOutput>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
@@ -67,6 +82,7 @@ export function useJobForm(job?: ApiJob) {
     if (response.success) {
       toast.success(response.message);
       setJobId(response?.data?.jobId);
+      setCurrentJob(response?.data);
     } else {
       toast.error(response.message || DEFAULT_API_ERROR_MESSAGE);
       throw new Error(DEFAULT_API_ERROR_MESSAGE);
@@ -176,6 +192,7 @@ export function useJobForm(job?: ApiJob) {
     isJobSubmitting;
   return {
     isEdit,
+    currentJob,
     detailForm,
     descriptionForm,
     compensationForm,
@@ -184,5 +201,15 @@ export function useJobForm(job?: ApiJob) {
     stepValidations,
     address,
     setAddress,
+    selectedJobBenefitTemplate,
+    setSelectedJobBenefitTemplate,
+    selectedJobDescriptionTemplate,
+    setSelectedJobDescriptionTemplate,
+    selectedJobResponsibilitiesTemplate,
+    setSelectedJobResponsibilitiesTemplate,
+    selectedJobRequirementsTemplate,
+    setSelectedJobRequirementsTemplate,
+    selectedJobPreferredQualificationsTemplate,
+    setSelectedJobPreferredQualificationsTemplate,
   };
 }

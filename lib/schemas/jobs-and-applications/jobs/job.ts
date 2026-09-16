@@ -13,6 +13,7 @@ import {
   addressApiSchema,
   schoolApiSchema,
 } from "@/lib/schemas/district-and-school";
+import { jobProfileApiSchema } from "@/lib/schemas/jobs-and-applications/job-profile";
 import { jobCategoryApiSchema } from "@/lib/schemas/master-management";
 import {
   JobPayCycleEnum,
@@ -26,6 +27,7 @@ const jobDetailsSchemaPlain = {
   staffManagerId: idSchema({ name: "Staff Manager", required: false }),
   schoolId: idSchema({ name: "School" }),
   jobCategoryId: idSchema({ name: "Job Category" }),
+  jobProfileId: idSchema({ name: "Job Profile" }),
   noOfPositions: z.number().nullish(),
   status: z.enum(JobStatusEnum).nullish(),
   postedOn: dateSchema({ name: "Posted Date", required: false }),
@@ -128,6 +130,7 @@ export const jobApiSchema = jobSchema.extend({
   staffManagerId: idSchema({ name: "Staff Manager", required: false }),
   description: z.string().nullish(),
   category: jobCategoryApiSchema.nullish(),
+  profile: jobProfileApiSchema.nullish(),
   school: schoolApiSchema.nullish(),
   address: addressApiSchema.nullish(),
   manager: contactApiSchema.nullish(),

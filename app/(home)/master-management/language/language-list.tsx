@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import {
   ActionMenu,
-  ActionOption,
   CommonPagination,
   CommonTable,
   ConfirmModal,
@@ -18,6 +17,7 @@ import { LanguageModal } from "@/app/(home)/master-management/language/language-
 
 import { deleteLanguage } from "@/lib/api/master-management/languages";
 import { Language } from "@/lib/schemas/master-management/language";
+import { ActionOption } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
