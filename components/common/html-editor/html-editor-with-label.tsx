@@ -14,6 +14,7 @@ interface HtmlEditorWithLabelProps extends VariantProps<typeof FIELD_VARIANTS> {
   error?: string;
   className?: string;
   required?: boolean;
+  actions?: React.ReactNode;
 }
 
 export function HtmlEditorWithLabel({
@@ -24,12 +25,17 @@ export function HtmlEditorWithLabel({
   orientation,
   className,
   required = false,
+  actions,
 }: HtmlEditorWithLabelProps) {
   return (
     <Field orientation={orientation} className={cn("col-span-8", className)}>
-      <FieldLabel {...labelProps} required={required}>
-        {label}
-      </FieldLabel>
+      <div className="flex items-center justify-between gap-2 w-full">
+        <FieldLabel {...labelProps} required={required}>
+          {label}
+        </FieldLabel>
+        {actions}
+      </div>
+
       <HtmlEditor {...editorProps} />
       {error && <FieldError>{error}</FieldError>}
     </Field>

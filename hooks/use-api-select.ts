@@ -5,7 +5,11 @@ import type { ControllerRenderProps, FieldValues } from "react-hook-form";
 import { SelectOption } from "@/lib/types";
 import { useDebounce } from "./use-debounce";
 
-type UseApiSelectOptions<ItemType extends FieldValues, ValueType> = {
+type UseApiSelectOptions<
+  ItemType extends FieldValues,
+  ValueType,
+  OptionType extends SelectOption,
+> = {
   queryKey: readonly unknown[];
   fetchFunction: (
     query: BaseApiQueryParams,
@@ -13,17 +17,21 @@ type UseApiSelectOptions<ItemType extends FieldValues, ValueType> = {
   queryFn?: QueryFunction<ItemType[]>;
   defaultItem?: ItemType | null;
   selectedItemValue: ValueType;
-  objectToSelectOption: (obj: ItemType) => SelectOption;
+  objectToSelectOption: (obj: ItemType) => OptionType;
 };
 
-export function useApiSelect<ItemType extends FieldValues, ValueType>({
+export function useApiSelect<
+  ItemType extends FieldValues,
+  ValueType,
+  OptionType extends SelectOption = SelectOption,
+>({
   queryKey,
   queryFn,
   fetchFunction,
   objectToSelectOption,
   selectedItemValue,
   defaultItem,
-}: UseApiSelectOptions<ItemType, ValueType>) {
+}: UseApiSelectOptions<ItemType, ValueType, OptionType>) {
   const [search, setSearch] = useState<string>("");
   const debouncedSearch = useDebounce({ value: search });
 
@@ -43,7 +51,7 @@ export function useApiSelect<ItemType extends FieldValues, ValueType>({
     ? objectToSelectOption(defaultItem)
     : undefined;
 
-  const selectOptions: SelectOption[] = useMemo(() => {
+  const selectOptions: OptionType[] = useMemo(() => {
     let doesDefaultItemExist = false;
 
     const options =
@@ -88,7 +96,7 @@ export function useApiSelect<ItemType extends FieldValues, ValueType>({
 
   const onValueChange = (
     field: ControllerRenderProps<ItemType>,
-    option: SelectOption | null,
+    option: OptionType | null,
   ) => {
     field.onChange(option?.value);
   };

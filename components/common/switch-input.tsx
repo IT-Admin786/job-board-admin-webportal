@@ -7,7 +7,7 @@ import { FIELD_VARIANTS } from "@/lib/constants";
 import { SwitchProps } from "@/lib/types";
 
 type SwitchInputProps = {
-  label: string;
+  label?: string;
   className?: string;
   switchClassName?: string;
   startLabel?: string;
@@ -28,7 +28,7 @@ export function SwitchInput({
 }: SwitchInputProps) {
   return (
     <Field orientation={orientation} className={className}>
-      <FieldLabel>{label}</FieldLabel>
+      {label && <FieldLabel>{label}</FieldLabel>}
       <div className="flex items-center gap-2 text-sm">
         {startLabel && (
           <span className="text-muted-foreground">{startLabel}</span>

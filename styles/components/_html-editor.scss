@@ -1,6 +1,10 @@
 .tiptap {
   outline: none;
   min-height: calc(var(--spacing) * 24);
+  max-height: calc(var(--spacing) * 200);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-left: 0;
 
   p {
     line-height: 1.6;
@@ -57,4 +61,8 @@
     color: var(--muted-foreground);
     pointer-events: none;
   }
+}
+
+.tiptap--template {
+  min-height: calc(var(--spacing) * 100);
 }

@@ -6,3 +6,4 @@ export const STATE_CODE_MAX_LENGTH = 10;
 export const ZIP_CODE_MIN_LENGTH = 5;
 export const ZIP_CODE_MAX_LENGTH = 11;
 export const ALLOWED_NAME_REGEX = /^[a-zA-Z0-9\s-]+$/;
+export const SLUG_MAX_LENGTH = 60;

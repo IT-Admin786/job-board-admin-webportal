@@ -114,22 +114,35 @@ export interface ComboboxInputProps extends Combobox.Input.Props {
   showClear?: boolean;
 }
 
-export interface SelectWithLabelProps<
+type CommonSelectInputProps = Omit<
+  ComboboxInputProps,
+  "disabled" | "placeholder"
+>;
+type CommonSelectProps<SOpt> = Combobox.Root.Props<SOpt, false>;
+
+export interface SelectProps<
   SOpt extends SelectOption,
-> extends VariantProps<typeof FIELD_VARIANTS> {
+> extends CommonSelectProps<SOpt> {
+  emptyText?: string;
+  isInvalid?: boolean;
+  onAddNew?: () => void;
+  addNewLabel?: string;
+  comboInputProps?: CommonSelectInputProps;
+  isLoading?: boolean;
+  loadingText?: string;
+  placeholder?: string;
+}
+
+export interface SelectWithLabelProps<SOpt extends SelectOption>
+  extends
+    VariantProps<typeof FIELD_VARIANTS>,
+    Omit<SelectProps<SOpt>, "isInvalid"> {
   label: string;
   labelProps?: Omit<LabelProps, "required" | "children">;
-  comboboxProps: Combobox.Root.Props<SOpt, false>;
-  comboInputProps?: Omit<ComboboxInputProps, "disabled" | "placeholder">;
+  comboboxProps: CommonSelectProps<SOpt>;
   containerClassName?: string;
   required?: boolean;
   error?: string;
-  isLoading?: boolean;
-  placeholder?: string;
-  loadingText?: string;
-  emptyText?: string;
-  onAddNew?: () => void;
-  addNewLabel?: string;
 }
 
 export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {

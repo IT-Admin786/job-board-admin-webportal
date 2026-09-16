@@ -26,6 +26,7 @@ interface JobPostFormProps {
 export function JobPostForm({ job }: JobPostFormProps) {
   const {
     isEdit,
+    currentJob,
     detailForm,
     descriptionForm,
     compensationForm,
@@ -33,6 +34,16 @@ export function JobPostForm({ job }: JobPostFormProps) {
     isSubmitting,
     address,
     setAddress,
+    selectedJobBenefitTemplate,
+    setSelectedJobBenefitTemplate,
+    selectedJobDescriptionTemplate,
+    setSelectedJobDescriptionTemplate,
+    selectedJobResponsibilitiesTemplate,
+    setSelectedJobResponsibilitiesTemplate,
+    selectedJobRequirementsTemplate,
+    setSelectedJobRequirementsTemplate,
+    selectedJobPreferredQualificationsTemplate,
+    setSelectedJobPreferredQualificationsTemplate,
     stepValidations,
   } = useJobForm(job);
 
@@ -51,7 +62,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
             disabled={isSubmitting}
-            stepLabels={["Details", "Description", "Compensation", "Review"]}
+            stepLabels={["Details", "Compensation", "Description", "Review"]}
             maxStep={stepLength}
           />
         </div>
@@ -70,16 +81,46 @@ export function JobPostForm({ job }: JobPostFormProps) {
                     />
                   </FormProvider>,
                   <FormProvider
-                    {...descriptionForm}
-                    key={"job-description-form"}
-                  >
-                    <JobDescriptionStep />
-                  </FormProvider>,
-                  <FormProvider
                     {...compensationForm}
                     key={"job-compensation-form"}
                   >
                     <JobCompensationStep />
+                  </FormProvider>,
+                  <FormProvider
+                    {...descriptionForm}
+                    key={"job-description-form"}
+                  >
+                    <JobDescriptionStep
+                      job={currentJob}
+                      selectedJobBenefitTemplate={selectedJobBenefitTemplate}
+                      setSelectedJobBenefitTemplate={
+                        setSelectedJobBenefitTemplate
+                      }
+                      selectedJobDescriptionTemplate={
+                        selectedJobDescriptionTemplate
+                      }
+                      setSelectedJobDescriptionTemplate={
+                        setSelectedJobDescriptionTemplate
+                      }
+                      selectedJobResponsibilitiesTemplate={
+                        selectedJobResponsibilitiesTemplate
+                      }
+                      setSelectedJobResponsibilitiesTemplate={
+                        setSelectedJobResponsibilitiesTemplate
+                      }
+                      selectedJobRequirementsTemplate={
+                        selectedJobRequirementsTemplate
+                      }
+                      setSelectedJobRequirementsTemplate={
+                        setSelectedJobRequirementsTemplate
+                      }
+                      selectedJobPreferredQualificationsTemplate={
+                        selectedJobPreferredQualificationsTemplate
+                      }
+                      setSelectedJobPreferredQualificationsTemplate={
+                        setSelectedJobPreferredQualificationsTemplate
+                      }
+                    />
                   </FormProvider>,
                   <JobReviewStep
                     key={"job-review-step"}

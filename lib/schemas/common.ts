@@ -63,6 +63,24 @@ export function htmlSchema(options?: CommonSchemaOptions) {
   }
 }
 
+export function dateSchema(
+  options?: CommonSchemaOptionsRequired,
+): z.ZodCoercedDate;
+export function dateSchema(
+  options?: CommonSchemaOptionsOptional,
+): z.ZodOptional<z.ZodNullable<z.ZodCoercedDate>>;
+export function dateSchema(options?: CommonSchemaOptions) {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+  const base = z.coerce.date(`${fieldName} is required`);
+
+  if (!isRequired) {
+    return base.nullish();
+  } else {
+    return base;
+  }
+}
+
 /**
  * Validates an ID field
  */

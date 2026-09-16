@@ -9,23 +9,32 @@ import { FieldError, FieldLegend } from "@/components/ui/field";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
+import { getJobProfilesClient } from "@/lib/api/job-and-applications/job-profiles";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
 import { DateFormat } from "@/lib/constants";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
 import { Address } from "@/lib/schemas/district-and-school";
 import { ApiSchool } from "@/lib/schemas/district-and-school/school";
-import { ApiJob, JobDetails } from "@/lib/schemas/jobs-and-applications";
+import {
+  ApiJob,
+  JobDetails,
+  JobDetailsOutput,
+} from "@/lib/schemas/jobs-and-applications";
+import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import { ApiJobCategory } from "@/lib/schemas/master-management";
 import { SelectOption } from "@/lib/types";
-import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
+import {
+  JobStatusEnum,
+  SetSlugOptions,
+} from "@/lib/types/jobs-and-applications";
 import {
   capitalize,
   getAddressLabel,
   getFullName,
   safeDateFormat,
-  safeDateParse,
   slugify,
 } from "@/lib/utils";
+import { getIsJobPostedOnRequired } from "@/lib/utils/jobs-and-applications";
 import { useApiSelect } from "@/hooks/use-api-select";
 
 type JobDetailsStepProps = {
@@ -49,7 +58,7 @@ export function JobDetailsStep({
     control,
     setValue,
     formState: { errors },
-  } = useFormContext<JobDetails>();
+  } = useFormContext<JobDetails, unknown, JobDetailsOutput>();
 
   const schoolId = useWatch({ name: "schoolId", control });
 
@@ -85,6 +94,24 @@ export function JobDetailsStep({
     defaultItem: job?.category,
   });
 
+  const jobProfileId = useWatch({ name: "jobProfileId", control });
+
+  const {
+    selectOptions: jobProfileOptions,
+    selectedOption: selectedJobProfileOption,
+    isLoading: areJobProfilesLoading,
+    setSearch: setJobProfileSearch,
+  } = useApiSelect<ApiJobProfile, string | null | undefined>({
+    queryKey: ["jobs-profiles-dropdown", job?.jobId],
+    fetchFunction: getJobProfilesClient,
+    selectedItemValue: jobProfileId,
+    objectToSelectOption: (obj) => ({
+      label: obj.name,
+      value: obj.jobProfileId,
+    }),
+    defaultItem: job?.profile,
+  });
+
   const managerId = useWatch({ name: "staffManagerId", control });
 
   const {
@@ -104,13 +131,43 @@ export function JobDetailsStep({
   });
 
   const jobTitle = useWatch({ name: "title", control });
+  const status = useWatch({ name: "status", control });
+  const postedOn = useWatch({ name: "postedOn", control }) as
+    Date | null | undefined;
+  const expiresAt = useWatch({ name: "expiresAt", control }) as
+    Date | undefined;
 
-  function setSlugFromTitle() {
-    if (jobTitle.length > 0) {
-      setValue("slug", slugify(jobTitle) ?? "", {
-        shouldValidate: true,
-      });
+  function setSlugFromInputs(options?: SetSlugOptions) {
+    const title = jobTitle?.trim();
+    const foundCity = options?.city ?? address?.city;
+    const foundState = options?.state ?? address?.state;
+    const jobProfileName =
+      options?.jobProfileName ?? selectedJobProfileOption?.label;
+
+    if (!(title || foundCity || foundState || jobProfileName)) {
+      return;
     }
+
+    const slugSource: string[] = [];
+    if (jobProfileName) {
+      slugSource.push(jobProfileName);
+    }
+
+    if (title) {
+      slugSource.push(title);
+    }
+
+    if (foundCity) {
+      slugSource.push(foundCity);
+    }
+
+    if (foundState) {
+      slugSource.push(foundState);
+    }
+
+    setValue("slug", slugify(slugSource.join(" ")), {
+      shouldValidate: true,
+    });
   }
 
   return (
@@ -123,38 +180,53 @@ export function JobDetailsStep({
       </FieldLegend>
 
       <Controller
+        name="jobProfileId"
+        control={control}
+        render={({ field, fieldState }) => {
+          return (
+            <SelectWithLabel
+              label="Job Profile"
+              placeholder="e.g. Special Education Teacher"
+              emptyText="No Job Profiles Found"
+              isLoading={areJobProfilesLoading}
+              comboboxProps={{
+                items: jobProfileOptions,
+                filteredItems: jobProfileOptions,
+                onInputValueChange: setJobProfileSearch,
+                onValueChange: (option) => {
+                  field.onChange(option?.value);
+                  setSlugFromInputs({
+                    jobProfileName: option?.label,
+                  });
+                },
+                value: selectedJobProfileOption,
+              }}
+              comboInputProps={{
+                showClear: true,
+              }}
+              loadingText="Loading Job Profiles..."
+              error={fieldState.error?.message}
+            />
+          );
+        }}
+      />
+
+      <Controller
         name="title"
         control={control}
         render={({ field, fieldState }) => (
           <InputWithLabel
             label="Job Title"
-            containerClassName="lg:col-span-12"
+            containerClassName="lg:col-span-8"
             inputProps={{
               ...field,
               placeholder: "e.g. Special Education Teacher",
               onBlur: () => {
                 field.onBlur();
-                setSlugFromTitle();
+                setSlugFromInputs();
               },
             }}
             error={fieldState.error?.message}
-            required
-          />
-        )}
-      />
-
-      <Controller
-        name="slug"
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Slug"
-            inputProps={{
-              placeholder: "e.g. special-Education-teacher",
-              ...field,
-            }}
-            error={fieldState.error?.message}
-            containerClassName="md:col-span-12 lg:col-span-12"
             required
           />
         )}
@@ -213,6 +285,10 @@ export function JobDetailsStep({
                   );
 
                   setAddress(school?.address);
+                  setSlugFromInputs({
+                    city: school?.address?.city,
+                    state: school?.address?.state,
+                  });
                   setValue("addressId", school?.address?.addressId ?? "", {
                     shouldValidate: true,
                   });
@@ -307,14 +383,15 @@ export function JobDetailsStep({
 
       <Controller
         control={control}
-        name="expiresAt"
+        name="postedOn"
         render={({ field, fieldState }) => (
           <DatePicker
-            label="Expiration Date"
-            placeholder="e.g. 2023-01-01"
+            label="Posted On"
+            placeholder="e.g. 01/01/2026"
+            maxDate={expiresAt ?? job?.expiresAt}
             selected={
-              safeDateParse(String(field.value), DateFormat.DATE_IN_Y_M_D) ??
-              job?.expiresAt ??
+              (field.value as Date | null | undefined) ??
+              job?.postedOn ??
               undefined
             }
             onSelect={(date) =>
@@ -323,6 +400,43 @@ export function JobDetailsStep({
               )
             }
             error={fieldState.error?.message}
+            required={getIsJobPostedOnRequired(status)}
+          />
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="expiresAt"
+        render={({ field, fieldState }) => (
+          <DatePicker
+            label="Expiration Date"
+            placeholder="e.g. 01/01/2026"
+            minDate={postedOn ?? job?.postedOn ?? undefined}
+            selected={(field.value as Date | undefined) ?? job?.expiresAt}
+            onSelect={(date) =>
+              field.onChange(
+                safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, null),
+              )
+            }
+            error={fieldState.error?.message}
+            required
+          />
+        )}
+      />
+
+      <Controller
+        name="slug"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Slug"
+            inputProps={{
+              placeholder: "e.g. special-Education-teacher",
+              ...field,
+            }}
+            error={fieldState.error?.message}
+            containerClassName="md:col-span-12 lg:col-span-12"
             required
           />
         )}

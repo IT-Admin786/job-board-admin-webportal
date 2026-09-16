@@ -1,4 +1,10 @@
-import { BriefcaseBusiness, LockKeyhole, School, Settings } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  LayoutTemplate,
+  LockKeyhole,
+  School,
+  Settings,
+} from "lucide-react";
 
 import {
   PathIcon,
@@ -39,6 +45,14 @@ export const PATH_LABELS = {
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
   JOB_CATEGORIES: "Job Categories",
+  JOB_PROFILES: "Job Profiles",
+  TEMPLATE_MANAGEMENT: "Template Manager",
+  JOB_PROFILE_TEMPLATES: "Job Profile Templates",
+  JOB_PROFILE_TEMPLATE_CREATE: "Job Profile Template Create",
+  JOB_PROFILE_TEMPLATE_UPDATE: "Job Profile Template Update",
+  JOB_BENEFIT_TEMPLATES: "Job Benefit Templates",
+  JOB_BENEFIT_TEMPLATE_CREATE: "Job Benefit Template Create",
+  JOB_BENEFIT_TEMPLATE_UPDATE: "Job Benefit Template Update",
 } as const;
 
 export const PATHS = {
@@ -75,8 +89,21 @@ export const PATHS = {
     JOBS: "/jobs",
     JOB_CREATE: "/jobs/create",
     JOB_UPDATE: "/jobs/:id/update",
+    JOB_PROFILES: "/job-profiles",
   },
   SYSTEM_CONFIG: "/system-config",
+  TEMPLATE_MANAGEMENT: {
+    JOB_PROFILE_TEMPLATES: "/template-management/job-profile-templates",
+    JOB_PROFILE_TEMPLATE_CREATE:
+      "/template-management/job-profile-templates/create",
+    JOB_PROFILE_TEMPLATE_UPDATE:
+      "/template-management/job-profile-templates/:id/update",
+    JOB_BENEFIT_TEMPLATES: "/template-management/job-benefit-templates",
+    JOB_BENEFIT_TEMPLATE_CREATE:
+      "/template-management/job-benefit-templates/create",
+    JOB_BENEFIT_TEMPLATE_UPDATE:
+      "/template-management/job-benefit-templates/:id/update",
+  },
 } satisfies PathTree;
 
 export const PATH_ICONS = {
@@ -84,6 +111,7 @@ export const PATH_ICONS = {
   SYSTEM_CONFIG: Settings,
   JOBS_AND_APPLICATIONS: BriefcaseBusiness,
   DISTRICT_AND_SCHOOL: School,
+  TEMPLATE_MANAGEMENT: LayoutTemplate,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
@@ -96,6 +124,10 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "SCHOOL_UPDATE",
   "STAFF_CREATE",
   "STAFF_UPDATE",
+  "JOB_PROFILE_TEMPLATE_CREATE",
+  "JOB_PROFILE_TEMPLATE_UPDATE",
+  "JOB_BENEFIT_TEMPLATE_CREATE",
+  "JOB_BENEFIT_TEMPLATE_UPDATE",
 ];
 
 export enum DateFormat {
@@ -119,3 +151,19 @@ export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.INACTIVE, label: "Inactive" },
   { value: StatusEnum.ALL, label: "All" },
 ];
+
+export const SLUG_STOP_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "of",
+  "in",
+  "on",
+  "at",
+  "to",
+  "for",
+  "with",
+  "by",
+]);

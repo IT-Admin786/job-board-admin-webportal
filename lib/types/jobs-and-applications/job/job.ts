@@ -1,3 +1,5 @@
+import { SelectOption } from "@/lib/types";
+
 export enum JobStatusEnum {
   PENDING = "pending",
   OPEN = "open",
@@ -38,4 +40,21 @@ export enum JobPayCycleEnum {
 export enum JobShowPayByEnum {
   HOURLY = "hourly",
   ANNUALLY = "annually",
+}
+
+export interface JobTemplateSelectOption extends SelectOption {
+  content: string;
+}
+
+export interface JobProfileTemplateSelectOptions {
+  description: JobTemplateSelectOption[];
+  responsibilities: JobTemplateSelectOption[];
+  requirements: JobTemplateSelectOption[];
+  preferredQualifications: JobTemplateSelectOption[];
+}
+
+export interface SetSlugOptions {
+  city?: string | null;
+  state?: string | null;
+  jobProfileName?: string;
 }

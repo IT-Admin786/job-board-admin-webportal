@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import {
   ActionMenu,
-  ActionOption,
   CommonPagination,
   CommonTable,
   ConfirmModal,
@@ -20,6 +19,7 @@ import { ConfigModal } from "@/app/(home)/system-config/config-modal";
 
 import { deleteSystemConfig } from "@/lib/api/system-config/system-config-client";
 import { Config } from "@/lib/schemas/config-schema/config-schema";
+import { ActionOption } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";

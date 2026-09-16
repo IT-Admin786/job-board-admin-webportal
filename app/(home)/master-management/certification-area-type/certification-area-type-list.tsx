@@ -8,7 +8,6 @@ import { toast } from "sonner";
 
 import {
   ActionMenu,
-  ActionOption,
   CommonPagination,
   CommonTable,
   ConfirmModal,
@@ -18,6 +17,7 @@ import { CertificationAreaTypeModal } from "@/app/(home)/master-management/certi
 
 import { deleteCertificationAreaType } from "@/lib/api/master-management/certification-area-types";
 import { CertificationAreaType } from "@/lib/schemas/master-management/certification-area-type";
+import { ActionOption } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
