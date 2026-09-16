@@ -48,7 +48,6 @@ function getJobProfileColumns(
 
         return (
           <SwitchInput
-            label=""
             aria-label="Toggle job profile status"
             startLabel={isDeactivated ? "Inactive" : "Active"}
             checked={!isDeactivated}
@@ -166,6 +165,9 @@ export function JobProfileList({ response }: JobProfileListProps) {
 
   const table = useTable<ApiJobProfile>(response?.data || [], columns);
 
+  const statusModalLabel = selectedJobProfile?.deactivatedAt
+    ? "Activate"
+    : "Deactivate";
   return (
     <div className="space-y-4">
       <TableHeader
@@ -197,19 +199,9 @@ export function JobProfileList({ response }: JobProfileListProps) {
       />
 
       <ConfirmModal
-        title={
-          selectedJobProfile?.deactivatedAt
-            ? "Activate this job profile?"
-            : "Deactivate this job profile?"
-        }
-        subtitle={
-          selectedJobProfile?.deactivatedAt
-            ? "Are you sure you want to activate this job profile?"
-            : "Are you sure you want to deactivate this job profile?"
-        }
-        confirmLabel={
-          selectedJobProfile?.deactivatedAt ? "Activate" : "Deactivate"
-        }
+        title={`${statusModalLabel} this job profile?`}
+        subtitle={`Are you sure you want to ${statusModalLabel.toLowerCase()} this job profile?`}
+        confirmLabel={statusModalLabel}
         isOpen={isStatusModalOpen}
         onClose={handleOnClose}
         onConfirm={onToggleStatusConfirm}

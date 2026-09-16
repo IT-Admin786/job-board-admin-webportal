@@ -178,6 +178,9 @@ export function JobBenefitTemplateList({
   );
 
   const table = useTable<ApiJobBenefitTemplate>(response?.data || [], columns);
+  const statusModalLabel = selectedJobBenefitTemplate?.deactivatedAt
+    ? "Activate"
+    : "Deactivate";
 
   return (
     <div className="space-y-4">
@@ -210,19 +213,9 @@ export function JobBenefitTemplateList({
       />
 
       <ConfirmModal
-        title={
-          selectedJobBenefitTemplate?.deactivatedAt
-            ? "Activate this job benefit template?"
-            : "Deactivate this job benefit template?"
-        }
-        subtitle={
-          selectedJobBenefitTemplate?.deactivatedAt
-            ? "Are you sure you want to activate this job benefit template?"
-            : "Are you sure you want to deactivate this job benefit template?"
-        }
-        confirmLabel={
-          selectedJobBenefitTemplate?.deactivatedAt ? "Activate" : "Deactivate"
-        }
+        title={`${statusModalLabel} this job benefit template?`}
+        subtitle={`Are you sure you want to ${statusModalLabel.toLowerCase()} this job benefit template?`}
+        confirmLabel={statusModalLabel}
         isOpen={isStatusModalOpen}
         onClose={handleOnClose}
         onConfirm={onToggleStatusConfirm}
