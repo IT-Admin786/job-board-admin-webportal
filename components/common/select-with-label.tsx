@@ -13,6 +13,7 @@ export function SelectWithLabel<SOpt extends SelectOption>({
   comboInputProps,
   orientation = "vertical",
   containerClassName,
+  isFetching,
   required = false,
   emptyText,
   isLoading,
@@ -20,6 +21,7 @@ export function SelectWithLabel<SOpt extends SelectOption>({
   loadingText,
   addNewLabel,
   onAddNew,
+  comboboxListProps,
   error,
 }: SelectWithLabelProps<SOpt>) {
   return (
@@ -37,6 +39,8 @@ export function SelectWithLabel<SOpt extends SelectOption>({
           isLoading={isLoading}
           comboInputProps={comboInputProps}
           addNewLabel={addNewLabel}
+          isFetching={isFetching}
+          comboboxListProps={comboboxListProps}
           onAddNew={onAddNew}
           loadingText={loadingText}
           emptyText={emptyText}

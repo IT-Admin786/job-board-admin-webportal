@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { HtmlEditorWithLabel, SelectWithLabel } from "@/components/common";
@@ -61,8 +61,6 @@ export function JobProfileTemplateForm({
     reValidateMode: "onSubmit",
   });
 
-  const jobProfileId = useWatch({ name: "jobProfileId", control });
-
   const { data: jobProfileByIdResponse } = useQuery({
     queryKey: [
       "template-management-job-profile-by-id",
@@ -77,10 +75,9 @@ export function JobProfileTemplateForm({
     selectedOption: selectedJobProfileOption,
     isLoading: areJobProfilesLoading,
     setSearch: setJobProfileSearch,
-  } = useApiSelect<ApiJobProfile, string>({
+  } = useApiSelect<ApiJobProfile>({
     queryKey: ["template-management-job-profiles-dropdown"],
     fetchFunction: getJobProfilesClient,
-    selectedItemValue: jobProfileId,
     objectToSelectOption: (obj) => ({
       label: obj.name,
       value: obj.jobProfileId,

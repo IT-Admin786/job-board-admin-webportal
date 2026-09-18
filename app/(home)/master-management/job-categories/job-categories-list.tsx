@@ -15,7 +15,7 @@ import {
   TableHeader,
 } from "@/components/common";
 import { SwitchInput } from "@/components/common/switch-input";
-import { JobCategoryModal } from "@/app/(home)/master-management/job-categories/job-categories-modal";
+import { JobCategoryModal } from "@/components/features";
 
 import {
   activateJobCategory,

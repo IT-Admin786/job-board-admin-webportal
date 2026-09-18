@@ -1,5 +1,0 @@
-/* Combobox portals outside Dialog; restore clicks while dialog locks body pointer-events */
-[data-slot="combobox-content"],
-[data-slot="combobox-content"] * {
-  pointer-events: auto !important;
-}

@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -100,7 +100,8 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
   });
   const {
     data: addresses = [],
-    isFetching: isLoadingAddresses,
+    isLoading: isLoadingAddresses,
+    isFetching: isFetchingAddresses,
     refetch: refetchAddresses,
   } = useQuery({
     queryKey: ["addresses", debouncedAddressSearch],
@@ -109,19 +110,31 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
       return response.data ?? [];
     },
     enabled: props.isOpen,
+    placeholderData: keepPreviousData,
   });
-  const addressOptions = addresses.map((a) => ({
-    value: a.addressId,
-    label: a.addressLine1,
-  }));
+  const addressOptions = useMemo(
+    () =>
+      addresses.map((a) => ({
+        value: a.addressId,
+        label: a.addressLine1,
+      })),
+    [addresses],
+  );
   const selectedAddressId = useWatch({ control, name: "addressId" });
 
   const selectedAddress = addresses.find(
     (address) => address.addressId === selectedAddressId,
   );
-  const selectedAddressOption = selectedAddress
-    ? { value: selectedAddress.addressId, label: selectedAddress.addressLine1 }
-    : null;
+  const selectedAddressOption = useMemo(
+    () =>
+      selectedAddress
+        ? {
+            value: selectedAddress.addressId,
+            label: selectedAddress.addressLine1,
+          }
+        : null,
+    [selectedAddress],
+  );
 
   return (
     <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
@@ -155,7 +168,6 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
             <SelectWithLabel
               label="Address"
               required
-              orientation="horizontal"
               error={fieldState.error?.message}
               comboboxProps={{
                 value: selectedAddressOption,
@@ -169,6 +181,7 @@ const DistrictModal = ({ defaultValues, ...props }: DistrictModalProps) => {
                 },
               }}
               isLoading={isLoadingAddresses}
+              isFetching={isFetchingAddresses}
               placeholder="Select address"
               onAddNew={() => setIsAddressModalOpen(true)}
               addNewLabel="Add New Address"

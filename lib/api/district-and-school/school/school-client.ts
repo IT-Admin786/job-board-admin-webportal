@@ -9,7 +9,7 @@ import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function getSchoolsClient(
-  query: BaseApiQueryParams,
+  query?: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<ApiSchool[]>> {
   try {
     const response = await api({

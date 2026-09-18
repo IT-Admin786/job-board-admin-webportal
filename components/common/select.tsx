@@ -15,8 +15,10 @@ import {
   ComboboxValue,
 } from "@/components/ui/combobox";
 import { InputGroup } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 
 import { SelectOption, SelectProps } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function Select<SOpt extends SelectOption>({
   isLoading,
@@ -24,12 +26,19 @@ export function Select<SOpt extends SelectOption>({
   onAddNew,
   addNewLabel,
   emptyText,
+  isFetching,
   placeholder,
   isInvalid,
   comboInputProps,
+  comboboxListProps: {
+    className: comboboxListClassName,
+    ...comboboxListProps
+  } = {},
   ...props
 }: SelectProps<SOpt>) {
   const inputPlaceholder = isLoading ? loadingText : placeholder;
+  const items = props?.filteredItems ?? props?.items;
+  const hasAction = Boolean(onAddNew);
   return (
     <Combobox
       modal
@@ -89,19 +98,37 @@ export function Select<SOpt extends SelectOption>({
           />
         )}
         <ComboboxEmpty>{emptyText || "No Items Found"}</ComboboxEmpty>
-        <ComboboxList className="custom-scrollbar max-h-72 mt-1">
-          {(option: SOpt) => (
-            <ComboboxItem key={option.value} value={option}>
-              {option.label}
-            </ComboboxItem>
+        <ComboboxList
+          className={cn(
+            "custom-scrollbar overflow-auto mt-1",
+            comboboxListClassName,
           )}
+          {...comboboxListProps}
+        >
+          <div className="w-full">
+            {items?.map((option: SOpt) => (
+              <ComboboxItem key={option.value} value={option}>
+                {option.label}
+              </ComboboxItem>
+            ))}
+            {isFetching && (
+              <div className="w-full flex justify-center p-2 items-center gap-2 text-muted-foregorund text-xs">
+                Loading... <Spinner />
+              </div>
+            )}
+          </div>
         </ComboboxList>
-        {onAddNew && (
+        {hasAction && (
           <>
             <ComboboxSeparator />
-            <ComboboxAddNew onClick={onAddNew}>
-              {addNewLabel ?? "Add New"}
-            </ComboboxAddNew>
+
+            <div className="px-1 pb-1 flex gap-2 justify-start flex-wrap">
+              {onAddNew && (
+                <ComboboxAddNew onClick={onAddNew}>
+                  {addNewLabel ?? "Add New"}
+                </ComboboxAddNew>
+              )}
+            </div>
           </>
         )}
       </ComboboxContent>
