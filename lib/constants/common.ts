@@ -131,8 +131,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
 ];
 
 export enum DateFormat {
-  DATE = "dd/MM/yyyy",
-  DATE_TIME = "dd/MM/yyyy hh:mm a",
+  DATE = "MM/dd/yyyy",
+  DATE_TIME = "MM/dd/yyyy hh:mm a",
   TIME = "hh:mm a",
   DATE_IN_Y_M_D = "yyyy-MM-dd",
   ISO_DATE = "yyyy-MM-ddTHH:mm:ss.SSSZ",

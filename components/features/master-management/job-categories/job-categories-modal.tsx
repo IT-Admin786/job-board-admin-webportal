@@ -28,10 +28,12 @@ import { getApiMessage } from "@/lib/utils";
 
 type JobCategoryModalProps = ModalPropsWithoutChildren & {
   defaultValues?: ApiJobCategory;
+  onCreated?: (jobCategory: ApiJobCategory) => void;
 };
 
 const JobCategoryModal = ({
   defaultValues,
+  onCreated,
   ...props
 }: JobCategoryModalProps) => {
   const router = useRouter();
@@ -62,16 +64,30 @@ const JobCategoryModal = ({
   };
 
   const onSubmit = async (payload: JobCategoryFormValues) => {
-    const response = isEdit
-      ? await updateJobCategoryMutation({
-          jobCategoryId: defaultValues.jobCategoryId,
-          jobCategory: payload,
-        })
-      : await createJobCategoryMutation(payload);
+    if (isEdit) {
+      const response = await updateJobCategoryMutation({
+        jobCategoryId: defaultValues.jobCategoryId,
+        jobCategory: payload,
+      });
+
+      if (!response.success) {
+        toast.error(getApiMessage(response));
+        return;
+      }
+      handleClose();
+      router.refresh();
+      toast.success(getApiMessage(response));
+      return;
+    }
+
+    const response = await createJobCategoryMutation(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
       return;
+    }
+    if (response.data) {
+      onCreated?.(response.data);
     }
     handleClose();
     router.refresh();

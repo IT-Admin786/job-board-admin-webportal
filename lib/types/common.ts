@@ -52,7 +52,7 @@ export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactElement;
   isDissmissable?: boolean;
 }
 export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
@@ -104,9 +104,12 @@ export enum Gender {
   PREFER_NOT_TO_SAY = "PREFER_NOT_TO_SAY",
 }
 
+export type SelectOptionValue = string | number;
+export type SelectOptionLabel = string;
+
 export interface SelectOption {
-  value: string | number;
-  label: string;
+  value: SelectOptionValue;
+  label: SelectOptionLabel;
 }
 
 export interface ComboboxInputProps extends Combobox.Input.Props {
@@ -128,6 +131,8 @@ export interface SelectProps<
   onAddNew?: () => void;
   addNewLabel?: string;
   comboInputProps?: CommonSelectInputProps;
+  comboboxListProps?: Combobox.List.Props;
+  isFetching?: boolean;
   isLoading?: boolean;
   loadingText?: string;
   placeholder?: string;

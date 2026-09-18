@@ -1,17 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { SelectWithLabel } from "@/components/common";
 import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
+import { JobCategoryModal } from "@/components/features";
 import { FieldError, FieldLegend } from "@/components/ui/field";
 
 import { getStaffsClient } from "@/lib/api/auth/staffs";
 import { getSchoolsClient } from "@/lib/api/district-and-school";
 import { getJobProfilesClient } from "@/lib/api/job-and-applications/job-profiles";
 import { getJobCategoriesClient } from "@/lib/api/master-management";
-import { DateFormat } from "@/lib/constants";
+import { DateFormat, PATHS } from "@/lib/constants";
 import { ApiStaff } from "@/lib/schemas/auth/staff";
 import { Address } from "@/lib/schemas/district-and-school";
 import { ApiSchool } from "@/lib/schemas/district-and-school/school";
@@ -60,33 +62,37 @@ export function JobDetailsStep({
     formState: { errors },
   } = useFormContext<JobDetails, unknown, JobDetailsOutput>();
 
-  const schoolId = useWatch({ name: "schoolId", control });
-
   const {
     selectOptions: schoolOptions,
     selectedOption: selectedSchoolOption,
     data: schools,
     isLoading: areSchoolsLoading,
     setSearch: setSchoolSearch,
-  } = useApiSelect<ApiSchool, string>({
+    onScroll: onSchoolListScroll,
+    isFetching: isFetchingSchools,
+    handleSelectItem: handleSchoolSelectItem,
+  } = useApiSelect<ApiSchool>({
     queryKey: ["jobs-school-dropdown", job?.jobId],
     fetchFunction: getSchoolsClient,
-    selectedItemValue: schoolId,
     objectToSelectOption: (obj) => ({ label: obj.name, value: obj.schoolId }),
     defaultItem: job?.school,
   });
 
-  const jobCategoryId = useWatch({ name: "jobCategoryId", control });
+  const [isJobCategoryModalOpen, setIsJobCategoryModalOpen] = useState(false);
 
   const {
     selectOptions: jobCategoryOptions,
     selectedOption: selectedJobCategoryOption,
     isLoading: areJobCategoriesLoading,
     setSearch: setJobCategorySearch,
-  } = useApiSelect<ApiJobCategory, string>({
+    onScroll: onJobCategoryListScroll,
+    onValueChange: onJobCategoryValueChange,
+    isFetching: isFetchingJobCategories,
+    refetch: refetchJobCategories,
+    handleSelectItem: handleJobCategorySelectItem,
+  } = useApiSelect<ApiJobCategory>({
     queryKey: ["jobs-categories-dropdown", job?.jobId],
     fetchFunction: getJobCategoriesClient,
-    selectedItemValue: jobCategoryId,
     objectToSelectOption: (obj) => ({
       label: obj.name,
       value: obj.jobCategoryId,
@@ -94,17 +100,14 @@ export function JobDetailsStep({
     defaultItem: job?.category,
   });
 
-  const jobProfileId = useWatch({ name: "jobProfileId", control });
-
   const {
     selectOptions: jobProfileOptions,
     selectedOption: selectedJobProfileOption,
     isLoading: areJobProfilesLoading,
     setSearch: setJobProfileSearch,
-  } = useApiSelect<ApiJobProfile, string | null | undefined>({
+  } = useApiSelect<ApiJobProfile>({
     queryKey: ["jobs-profiles-dropdown", job?.jobId],
     fetchFunction: getJobProfilesClient,
-    selectedItemValue: jobProfileId,
     objectToSelectOption: (obj) => ({
       label: obj.name,
       value: obj.jobProfileId,
@@ -112,17 +115,17 @@ export function JobDetailsStep({
     defaultItem: job?.profile,
   });
 
-  const managerId = useWatch({ name: "staffManagerId", control });
-
   const {
     selectOptions: staffOptions,
     selectedOption: selectedStaffOption,
     isLoading: areStaffsLoading,
     setSearch: setStaffSearch,
-  } = useApiSelect<ApiStaff, string | null | undefined>({
+    onScroll: onStaffListScroll,
+    isFetching: isFetchingStaffs,
+    onValueChange: onStaffValueChange,
+  } = useApiSelect<ApiStaff>({
     queryKey: ["jobs-staffs-dropdown", job?.jobId],
     fetchFunction: getStaffsClient,
-    selectedItemValue: managerId,
     objectToSelectOption: (obj) => ({
       label: getFullName(obj.firstName, obj.lastName),
       value: obj.staffId,
@@ -242,20 +245,26 @@ export function JobDetailsStep({
               placeholder="e.g. Special Education"
               emptyText="No Categories Found"
               isLoading={areJobCategoriesLoading}
+              isFetching={isFetchingJobCategories}
               comboboxProps={{
                 items: jobCategoryOptions,
                 filteredItems: jobCategoryOptions,
                 onInputValueChange: setJobCategorySearch,
-                onValueChange: (option) => {
-                  field.onChange(option?.value);
-                },
                 value: selectedJobCategoryOption,
+                onValueChange: (value) =>
+                  onJobCategoryValueChange(field.onChange, value),
+              }}
+              comboboxListProps={{
+                onScroll: onJobCategoryListScroll,
+                className: "max-h-40",
               }}
               comboInputProps={{
                 showClear: false,
               }}
               loadingText="Loading Managers..."
               error={fieldState.error?.message}
+              onAddNew={() => setIsJobCategoryModalOpen(true)}
+              addNewLabel="Add New Category"
               required
             />
           );
@@ -272,6 +281,11 @@ export function JobDetailsStep({
               placeholder="e.g. Campbell Pre-School"
               emptyText="No Schools Found"
               isLoading={areSchoolsLoading}
+              isFetching={isFetchingSchools}
+              comboboxListProps={{
+                onScroll: onSchoolListScroll,
+                className: "max-h-40",
+              }}
               comboboxProps={{
                 items: schoolOptions,
                 filteredItems: schoolOptions,
@@ -283,6 +297,7 @@ export function JobDetailsStep({
                   const school = schools?.find(
                     (school) => school.schoolId === schoolId,
                   );
+                  handleSchoolSelectItem(option?.value);
 
                   setAddress(school?.address);
                   setSlugFromInputs({
@@ -300,6 +315,10 @@ export function JobDetailsStep({
               }}
               loadingText="Loading Schools..."
               error={fieldState.error?.message}
+              onAddNew={() =>
+                window.open(PATHS.DISTRICT_AND_SCHOOL.SCHOOL_CREATE, "_blank")
+              }
+              addNewLabel="Add New School"
               required
             />
           );
@@ -316,20 +335,26 @@ export function JobDetailsStep({
               placeholder="e.g. Sam Smith"
               emptyText="No Managers Found"
               isLoading={areStaffsLoading}
+              isFetching={isFetchingStaffs}
               comboboxProps={{
                 items: staffOptions,
                 filteredItems: staffOptions,
                 onInputValueChange: setStaffSearch,
-                onValueChange: (option) => {
-                  field.onChange(option?.value);
-                },
                 value: selectedStaffOption,
+                onValueChange: (value) =>
+                  onStaffValueChange(field.onChange, value),
               }}
               comboInputProps={{
                 showClear: false,
               }}
+              comboboxListProps={{
+                onScroll: onStaffListScroll,
+                className: "max-h-40",
+              }}
               loadingText="Loading Managers..."
               error={fieldState.error?.message}
+              onAddNew={() => window.open(PATHS.AUTH.STAFF_CREATE, "_blank")}
+              addNewLabel="Add New Staff Manager"
               required={!isEdit}
             />
           );
@@ -440,6 +465,19 @@ export function JobDetailsStep({
             required
           />
         )}
+      />
+
+      <JobCategoryModal
+        isOpen={isJobCategoryModalOpen}
+        onClose={() => setIsJobCategoryModalOpen(false)}
+        onCreated={async (jobCategory) => {
+          setValue("jobCategoryId", jobCategory.jobCategoryId, {
+            shouldValidate: true,
+          });
+          handleJobCategorySelectItem(jobCategory.jobCategoryId);
+          setIsJobCategoryModalOpen(false);
+          await refetchJobCategories();
+        }}
       />
     </>
   );

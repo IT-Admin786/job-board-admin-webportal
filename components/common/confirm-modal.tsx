@@ -50,8 +50,12 @@ export const ConfirmModal = ({
   onConfirm,
 }: ConfirmModalProps) => {
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+      disablePointerDismissal={Boolean(isLoading)}
+    >
+      {trigger && <DialogTrigger render={trigger} />}
       <DialogContent isDissmissable={!isLoading}>
         <ModalHeader
           title={

@@ -50,7 +50,6 @@ interface JobDescriptionStepProps {
 
 export function JobDescriptionStep({
   job,
-  selectedJobBenefitTemplate,
   setSelectedJobBenefitTemplate,
   selectedJobDescriptionTemplate,
   setSelectedJobDescriptionTemplate,
@@ -139,10 +138,9 @@ export function JobDescriptionStep({
     isLoading: areJobBenefitTemplatesLoading,
     setSearch: setJobBenefitTemplateSearch,
     selectedOption: selectedJobBenefitTemplateOption,
-  } = useApiSelect<ApiJobBenefitTemplate, string, JobTemplateSelectOption>({
+  } = useApiSelect<ApiJobBenefitTemplate, JobTemplateSelectOption>({
     queryKey: ["job-benefit-templates"],
     fetchFunction: getJobBenefitTemplatesClient,
-    selectedItemValue: selectedJobBenefitTemplate,
     objectToSelectOption: (item) => {
       return {
         label: item.name,

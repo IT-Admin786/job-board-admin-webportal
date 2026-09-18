@@ -169,6 +169,7 @@ function ComboboxAddNew({
     <Button
       type="button"
       variant="ghost"
+      size="sm"
       data-slot="combobox-add-new"
       {...props}
     >

@@ -14,9 +14,10 @@ export const Modal = ({
     <Dialog
       open={isOpen}
       onOpenChange={(open: boolean) => !open && onClose()}
+      disablePointerDismissal={isDissmissable === false}
       {...props}
     >
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      {trigger && <DialogTrigger render={trigger} />}
       <DialogContent
         isDissmissable={isDissmissable}
         className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card text-foreground border-border"

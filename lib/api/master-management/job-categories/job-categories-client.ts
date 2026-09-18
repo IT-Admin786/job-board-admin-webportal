@@ -29,7 +29,7 @@ export async function getJobCategoriesClient(
 
 export async function createJobCategory(
   payload: JobCategoryFormValues,
-): Promise<ApiResponse<JobCategoryFormValues>> {
+): Promise<ApiResponse<ApiJobCategory>> {
   try {
     return await api<JobCategoryFormValues>({
       path: "/job-categories",
