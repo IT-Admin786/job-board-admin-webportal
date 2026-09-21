@@ -13,7 +13,12 @@ import {
   SLUG_STOP_WORDS,
 } from "@/lib/constants";
 import { Address } from "@/lib/schemas/district-and-school";
-import { PathLabelKey, PathTree } from "@/lib/types";
+import {
+  PathLabelKey,
+  PathTree,
+  SelectOption,
+  SelectOptionValue,
+} from "@/lib/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -216,4 +221,11 @@ export function formatMoney(value: number, isCompact = false): string {
     currency: "USD",
     notation: isCompact ? "compact" : "standard",
   }).format(value);
+}
+
+export function getOptionLabel(
+  options: SelectOption[],
+  value?: SelectOptionValue | null,
+) {
+  return options.find((option) => option.value === value)?.label;
 }

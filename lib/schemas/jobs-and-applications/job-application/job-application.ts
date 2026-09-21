@@ -1,6 +1,7 @@
 import z from "zod";
 
 import { descriptionSchema, idSchema, nameSchema } from "@/lib/schemas/common";
+import { jobApiSchema } from "@/lib/schemas/jobs-and-applications/jobs";
 import { JobApplicationStatusEnum } from "@/lib/types/jobs-and-applications";
 
 export const jobApplicationApiSchema = z.object({
@@ -18,6 +19,7 @@ export const jobApplicationApiSchema = z.object({
   remark: z.string().nullish(),
   createdAt: z.coerce.date().optional(),
   updatedAt: z.coerce.date().optional(),
+  job: jobApiSchema.nullish(),
 });
 
 export const jobApplicationApiDataSchema = z.array(jobApplicationApiSchema);

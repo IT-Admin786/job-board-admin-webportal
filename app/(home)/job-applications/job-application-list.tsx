@@ -100,6 +100,11 @@ function getJobApplicationColumns(
       cell: ({ row }) => getJobApplicantFullName(row.original),
     },
     {
+      accessorKey: "job",
+      header: "Job",
+      cell: ({ row }) => row.original.job?.title ?? "-",
+    },
+    {
       accessorKey: "primaryMobile",
       header: "Mobile",
     },

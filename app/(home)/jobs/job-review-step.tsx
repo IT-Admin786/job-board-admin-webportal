@@ -21,10 +21,10 @@ import {
   JobDescription,
   JobDetails,
 } from "@/lib/schemas/jobs-and-applications";
-import { SelectOption } from "@/lib/types";
 import {
   getAddressLabel,
   getFullName,
+  getOptionLabel,
   safeDateFormat,
   stripHtml,
 } from "@/lib/utils";
@@ -69,13 +69,6 @@ function ReviewHtmlItem({ label, html }: ReviewHtmlItemProps) {
       />
     </div>
   );
-}
-
-function getOptionLabel(
-  options: SelectOption[],
-  value?: string | number | null,
-) {
-  return options.find((option) => option.value === value)?.label;
 }
 
 export function JobReviewStep({
