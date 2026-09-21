@@ -13,13 +13,15 @@ import { JobApplicationStatusModal } from "@/app/(home)/job-applications/job-app
 import { DateFormat, PATHS } from "@/lib/constants";
 import {
   JOB_CONTRACT_TYPE_OPTIONS,
+  JOB_LOCATION_TYPE_OPTIONS,
   JOB_PAYMENT_CYCLE_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
 import { ApiJob, ApiJobApplication } from "@/lib/schemas/jobs-and-applications";
-import { capitalize, getOptionLabel, safeDateFormat } from "@/lib/utils";
+import { getOptionLabel, safeDateFormat } from "@/lib/utils";
 import {
   getJobApplicantFullName,
   getJobApplicationStatusBadgeVariant,
+  getJobPayRange,
   getJobStatusBadgeVariant,
 } from "@/lib/utils/jobs-and-applications";
 
@@ -115,10 +117,7 @@ interface JobDetailsCardProps {
 }
 
 function JobDetailsCard({ job }: JobDetailsCardProps) {
-  const payRange =
-    job.minPay || job.maxPay
-      ? `$${job.minPay ?? 0} - $${job.maxPay ?? 0}`
-      : "-";
+  const payRange = getJobPayRange(job.minPay, job.maxPay);
 
   return (
     <Card>
@@ -145,9 +144,7 @@ function JobDetailsCard({ job }: JobDetailsCardProps) {
         <DetailField
           label="Location Type"
           value={
-            job.locationType
-              ? capitalize(job.locationType).replace("_", " ")
-              : "-"
+            getOptionLabel(JOB_LOCATION_TYPE_OPTIONS, job.locationType) ?? "-"
           }
         />
         <DetailField

@@ -3,6 +3,7 @@ import { Route } from "next";
 
 import { BADGE_VARIANTS, PATHS } from "@/lib/constants";
 import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
+import { formatMoney } from "@/lib/utils";
 
 export function getJobStatusBadgeVariant(
   status?: JobStatusEnum | null,
@@ -25,4 +26,19 @@ export function getIsJobPostedOnRequired(
   status: JobStatusEnum | null | undefined,
 ) {
   return JobStatusEnum.PENDING !== status;
+}
+
+export function getJobPayRange(
+  minPay?: number | null,
+  maxPay?: number | null,
+): string | undefined {
+  if (!minPay && !maxPay) {
+    return "-";
+  }
+
+  if (minPay && maxPay) {
+    return `${formatMoney(minPay)} - ${formatMoney(maxPay)}`;
+  }
+
+  return formatMoney((minPay || maxPay) as number);
 }

@@ -28,7 +28,10 @@ import {
   safeDateFormat,
   stripHtml,
 } from "@/lib/utils";
-import { getJobStatusBadgeVariant } from "@/lib/utils/jobs-and-applications";
+import {
+  getJobPayRange,
+  getJobStatusBadgeVariant,
+} from "@/lib/utils/jobs-and-applications";
 
 interface JobReviewStepProps {
   detailControl: Control<JobDetails>;
@@ -116,10 +119,10 @@ export function JobReviewStep({
     (staff) => staff.staffId === details.staffManagerId,
   );
 
-  const payRange =
-    compensation.minPay || compensation.maxPay
-      ? `$${compensation.minPay ?? 0} - $${compensation.maxPay ?? 0}`
-      : undefined;
+  const payRange = getJobPayRange(
+    compensation.minPay as number | null | undefined,
+    compensation.maxPay as number | null | undefined,
+  );
 
   return (
     <div className="col-span-12 flex flex-col gap-4">
