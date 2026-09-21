@@ -3,14 +3,18 @@
 import { SelectWithLabel } from "@/components/common/select-with-label";
 
 import { STATUS_OPTIONS } from "@/lib/constants";
+import { SelectOption } from "@/lib/types";
 import { useQueryParams } from "@/hooks/use-search-params";
 
-export function StatusFilter() {
+interface StatusFilterProps {
+  options?: SelectOption[];
+}
+
+export function StatusFilter({ options = STATUS_OPTIONS }: StatusFilterProps) {
   const { setParams, searchParams } = useQueryParams();
   const selectedStatusId = searchParams.get("status");
   const selectedStatus =
-    STATUS_OPTIONS.find((option) => option.value === selectedStatusId) ||
-    STATUS_OPTIONS[0];
+    options.find((option) => option.value === selectedStatusId) || options[0];
 
   return (
     <SelectWithLabel
@@ -19,7 +23,7 @@ export function StatusFilter() {
       containerClassName="w-auto"
       comboboxProps={{
         value: selectedStatus,
-        items: STATUS_OPTIONS,
+        items: options,
         onValueChange: (option) => {
           if (option && option.value !== selectedStatus?.value) {
             setParams({ status: String(option.value), page: "1" });

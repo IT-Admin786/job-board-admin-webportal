@@ -1,9 +1,43 @@
+import { SelectOption } from "@/lib/types";
 import {
+  JobApplicationStatusEnum,
+  JobApplicationStatusFilterEnum,
   JobContractTypeEnum,
   JobPayCycleEnum,
   JobShowPayByEnum,
 } from "@/lib/types/jobs-and-applications";
 import { capitalize } from "@/lib/utils";
+
+export const JOB_APPLICATION_STATUS_OPTIONS: SelectOption[] = [
+  {
+    value: JobApplicationStatusEnum.DRAFT,
+    label: capitalize(JobApplicationStatusEnum.DRAFT),
+  },
+  {
+    value: JobApplicationStatusEnum.APPLIED,
+    label: capitalize(JobApplicationStatusEnum.APPLIED),
+  },
+  {
+    value: JobApplicationStatusEnum.SHORTLISTED,
+    label: capitalize(JobApplicationStatusEnum.SHORTLISTED),
+  },
+  {
+    value: JobApplicationStatusEnum.HIRED,
+    label: capitalize(JobApplicationStatusEnum.HIRED),
+  },
+  {
+    value: JobApplicationStatusEnum.REJECTED,
+    label: capitalize(JobApplicationStatusEnum.REJECTED),
+  },
+];
+
+export const JOB_APPLICATION_STATUS_FILTER_OPTIONS: SelectOption[] = [
+  ...JOB_APPLICATION_STATUS_OPTIONS,
+  {
+    value: JobApplicationStatusFilterEnum.ALL,
+    label: capitalize(JobApplicationStatusFilterEnum.ALL),
+  },
+];
 
 type JobContractTypeOption = {
   value: JobContractTypeEnum;
