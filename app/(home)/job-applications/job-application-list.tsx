@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { JobApplicationStatusModal } from "@/app/(home)/job-applications/job-application-status-modal";
 
 import { DateFormat } from "@/lib/constants";
-import { JOB_APPLICATION_STATUS_FILTER_OPTIONS } from "@/lib/constants/jobs-and-applications";
+import { JOB_APPLICATION_STATUS_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import { ApiJobApplication } from "@/lib/schemas/jobs-and-applications";
 import { ActionOption } from "@/lib/types";
 import { getApiMessage, safeDateFormat } from "@/lib/utils";
@@ -70,7 +70,7 @@ export function JobApplicationList({ response }: JobApplicationListProps) {
         subtitle="Manage job applications here"
         onSearch={(query) => setParams({ search: query })}
       >
-        <StatusFilter options={JOB_APPLICATION_STATUS_FILTER_OPTIONS} />
+        <StatusFilter options={JOB_APPLICATION_STATUS_OPTIONS} />
       </TableHeader>
 
       <CommonTable<ApiJobApplication>

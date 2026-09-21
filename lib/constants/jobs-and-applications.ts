@@ -1,7 +1,6 @@
 import { SelectOption } from "@/lib/types";
 import {
   JobApplicationStatusEnum,
-  JobApplicationStatusFilterEnum,
   JobContractTypeEnum,
   JobPayCycleEnum,
   JobShowPayByEnum,
@@ -28,14 +27,6 @@ export const JOB_APPLICATION_STATUS_OPTIONS: SelectOption[] = [
   {
     value: JobApplicationStatusEnum.REJECTED,
     label: capitalize(JobApplicationStatusEnum.REJECTED),
-  },
-];
-
-export const JOB_APPLICATION_STATUS_FILTER_OPTIONS: SelectOption[] = [
-  ...JOB_APPLICATION_STATUS_OPTIONS,
-  {
-    value: JobApplicationStatusFilterEnum.ALL,
-    label: capitalize(JobApplicationStatusFilterEnum.ALL),
   },
 ];
 

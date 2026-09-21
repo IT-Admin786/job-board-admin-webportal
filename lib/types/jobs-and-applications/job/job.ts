@@ -15,14 +15,6 @@ export enum JobApplicationStatusEnum {
   REJECTED = "rejected",
 }
 
-export const JobApplicationStatusFilterEnum = {
-  ...JobApplicationStatusEnum,
-  ALL: "all",
-} as const;
-
-export type JobApplicationStatusFilter =
-  (typeof JobApplicationStatusFilterEnum)[keyof typeof JobApplicationStatusFilterEnum];
-
 export enum JobLocationTypeEnum {
   REMOTE = "remote",
   ON_SITE = "on_site",
