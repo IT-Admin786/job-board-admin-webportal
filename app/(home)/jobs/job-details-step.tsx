@@ -105,6 +105,7 @@ export function JobDetailsStep({
     selectedOption: selectedJobProfileOption,
     isLoading: areJobProfilesLoading,
     setSearch: setJobProfileSearch,
+    handleSelectItem: handleJobProfileSelectitem,
   } = useApiSelect<ApiJobProfile>({
     queryKey: ["jobs-profiles-dropdown", job?.jobId],
     fetchFunction: getJobProfilesClient,
@@ -198,6 +199,7 @@ export function JobDetailsStep({
                 onInputValueChange: setJobProfileSearch,
                 onValueChange: (option) => {
                   field.onChange(option?.value);
+                  handleJobProfileSelectitem(option?.value);
                   setSlugFromInputs({
                     jobProfileName: option?.label,
                   });
