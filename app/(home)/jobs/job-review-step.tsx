@@ -18,6 +18,7 @@ import {
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobCompensation,
+  JobCompensationOutput,
   JobDescription,
   JobDetails,
 } from "@/lib/schemas/jobs-and-applications";
@@ -81,7 +82,9 @@ export function JobReviewStep({
 }: JobReviewStepProps) {
   const details = useWatch({ control: detailControl });
   const description = useWatch({ control: descriptionControl });
-  const compensation = useWatch({ control: compensationControl });
+  const compensation = useWatch({
+    control: compensationControl,
+  }) as JobCompensationOutput;
 
   const { data: jobCategory } = useQuery({
     queryKey: ["job-review-category", details.jobCategoryId],
@@ -119,10 +122,7 @@ export function JobReviewStep({
     (staff) => staff.staffId === details.staffManagerId,
   );
 
-  const payRange = getJobPayRange(
-    compensation.minPay as number | null | undefined,
-    compensation.maxPay as number | null | undefined,
-  );
+  const payRange = getJobPayRange(compensation.minPay, compensation.maxPay);
 
   return (
     <div className="col-span-12 flex flex-col gap-4">

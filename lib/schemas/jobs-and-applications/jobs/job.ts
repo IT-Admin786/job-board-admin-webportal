@@ -117,6 +117,7 @@ export const jobCompensationSchema = z
   });
 
 export type JobCompensation = z.input<typeof jobCompensationSchema>;
+export type JobCompensationOutput = z.output<typeof jobCompensationSchema>;
 
 export const jobSchema = z
   .object(jobDetailsSchemaPlain)

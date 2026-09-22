@@ -31,7 +31,7 @@ export function getIsJobPostedOnRequired(
 export function getJobPayRange(
   minPay?: number | null,
   maxPay?: number | null,
-): string | undefined {
+): string {
   if (!minPay && !maxPay) {
     return "-";
   }
@@ -40,5 +40,5 @@ export function getJobPayRange(
     return `${formatMoney(minPay)} - ${formatMoney(maxPay)}`;
   }
 
-  return formatMoney((minPay || maxPay) as number);
+  return formatMoney(minPay || maxPay || 0);
 }
