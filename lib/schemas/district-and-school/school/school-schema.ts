@@ -8,7 +8,7 @@ import { districtSchema } from "@/lib/schemas/district-and-school/district/distr
 export const schoolSchema = z.object({
   districtId: idSchema({ name: "District" }),
   addressId: idSchema({ name: "Address" }),
-  name: nameSchema({ name: "Name is required.", regex: ALLOWED_NAME_REGEX }),
+  name: nameSchema({ name: "Name", required: true, regex: ALLOWED_NAME_REGEX }),
   slug: z.string().trim().min(1, "Slug is required."),
   description: z.string().trim().nullish(),
   website: urlSchema({ name: "Website", required: false }),

@@ -1,9 +1,35 @@
+import { SelectOption } from "@/lib/types";
 import {
+  JobApplicationStatusEnum,
   JobContractTypeEnum,
+  JobLocationTypeEnum,
   JobPayCycleEnum,
   JobShowPayByEnum,
 } from "@/lib/types/jobs-and-applications";
 import { capitalize } from "@/lib/utils";
+
+export const JOB_APPLICATION_STATUS_OPTIONS: SelectOption[] = [
+  {
+    value: JobApplicationStatusEnum.DRAFT,
+    label: capitalize(JobApplicationStatusEnum.DRAFT),
+  },
+  {
+    value: JobApplicationStatusEnum.APPLIED,
+    label: capitalize(JobApplicationStatusEnum.APPLIED),
+  },
+  {
+    value: JobApplicationStatusEnum.SHORTLISTED,
+    label: capitalize(JobApplicationStatusEnum.SHORTLISTED),
+  },
+  {
+    value: JobApplicationStatusEnum.HIRED,
+    label: capitalize(JobApplicationStatusEnum.HIRED),
+  },
+  {
+    value: JobApplicationStatusEnum.REJECTED,
+    label: capitalize(JobApplicationStatusEnum.REJECTED),
+  },
+];
 
 type JobContractTypeOption = {
   value: JobContractTypeEnum;
@@ -29,6 +55,25 @@ export const JOB_CONTRACT_TYPE_OPTIONS: JobContractTypeOption[] = [
   {
     value: JobContractTypeEnum.INTERNSHIP,
     label: capitalize(JobContractTypeEnum.INTERNSHIP),
+  },
+];
+
+type JobLocationTypeOption = {
+  value: JobLocationTypeEnum;
+  label: string;
+};
+export const JOB_LOCATION_TYPE_OPTIONS: JobLocationTypeOption[] = [
+  {
+    value: JobLocationTypeEnum.REMOTE,
+    label: capitalize(JobLocationTypeEnum.REMOTE),
+  },
+  {
+    value: JobLocationTypeEnum.ON_SITE,
+    label: capitalize(JobLocationTypeEnum.ON_SITE).replace("_", " "),
+  },
+  {
+    value: JobLocationTypeEnum.HYBRID,
+    label: capitalize(JobLocationTypeEnum.HYBRID),
   },
 ];
 

@@ -44,10 +44,12 @@ export function TableHeader({
           {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
         </div>
 
-        <Button className="font-semibold cursor-pointer" onClick={onAdd}>
-          {addLabel || "Create"}
-          <Plus className="size-4" />
-        </Button>
+        {onAdd && (
+          <Button className="font-semibold cursor-pointer" onClick={onAdd}>
+            {addLabel || "Create"}
+            <Plus className="size-4" />
+          </Button>
+        )}
       </div>
       <div
         className={cn(

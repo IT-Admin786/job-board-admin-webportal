@@ -18,17 +18,21 @@ import {
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobCompensation,
+  JobCompensationOutput,
   JobDescription,
   JobDetails,
 } from "@/lib/schemas/jobs-and-applications";
-import { SelectOption } from "@/lib/types";
 import {
   getAddressLabel,
   getFullName,
+  getOptionLabel,
   safeDateFormat,
   stripHtml,
 } from "@/lib/utils";
-import { getJobStatusBadgeVariant } from "@/lib/utils/jobs-and-applications";
+import {
+  getJobPayRange,
+  getJobStatusBadgeVariant,
+} from "@/lib/utils/jobs-and-applications";
 
 interface JobReviewStepProps {
   detailControl: Control<JobDetails>;
@@ -71,13 +75,6 @@ function ReviewHtmlItem({ label, html }: ReviewHtmlItemProps) {
   );
 }
 
-function getOptionLabel(
-  options: SelectOption[],
-  value?: string | number | null,
-) {
-  return options.find((option) => option.value === value)?.label;
-}
-
 export function JobReviewStep({
   detailControl,
   descriptionControl,
@@ -85,7 +82,9 @@ export function JobReviewStep({
 }: JobReviewStepProps) {
   const details = useWatch({ control: detailControl });
   const description = useWatch({ control: descriptionControl });
-  const compensation = useWatch({ control: compensationControl });
+  const compensation = useWatch({
+    control: compensationControl,
+  }) as JobCompensationOutput;
 
   const { data: jobCategory } = useQuery({
     queryKey: ["job-review-category", details.jobCategoryId],
@@ -123,10 +122,7 @@ export function JobReviewStep({
     (staff) => staff.staffId === details.staffManagerId,
   );
 
-  const payRange =
-    compensation.minPay || compensation.maxPay
-      ? `$${compensation.minPay ?? 0} - $${compensation.maxPay ?? 0}`
-      : undefined;
+  const payRange = getJobPayRange(compensation.minPay, compensation.maxPay);
 
   return (
     <div className="col-span-12 flex flex-col gap-4">

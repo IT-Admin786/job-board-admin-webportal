@@ -29,9 +29,13 @@ export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
   const pattern = options?.regex ?? NAME_REGEX;
-  const base = z
-    .string()
-    .trim()
+  let base: z.ZodOptional | z.ZodString = z.string().trim();
+
+  if (isRequired) {
+    base = base.min(1, `${fieldName} is required.`);
+  }
+
+  base = base
     .max(
       COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
@@ -42,7 +46,7 @@ export function nameSchema(options?: CommonSchemaOptions) {
     return base.nullish();
   }
 
-  return base.min(1, `${fieldName} is required.`);
+  return base;
 }
 
 export function htmlSchema(options?: CommonSchemaOptions): z.ZodString;
@@ -125,21 +129,16 @@ export const emailSchema = z
   .trim()
   .min(1, "Email is required");
 
-export function urlSchema(options?: CommonSchemaOptionsRequired): z.ZodURL;
 export function urlSchema(
-  options: CommonSchemaOptionsOptional,
-): z.ZodOptional<z.ZodNullable<z.ZodURL>>;
-export function urlSchema(options?: CommonSchemaOptions) {
-  const isRequired = options?.required ?? false;
+  options?: CommonSchemaOptionsRequired | CommonSchemaOptionsOptional,
+) {
+  const isRequired = true;
   const fieldName = getSchemaFieldName(options?.name);
+  const message = `Please enter a valid ${fieldName}`;
 
-  const base = z.url(`Please enter a valid ${fieldName}`);
+  const base = z.url(message).trim();
 
-  if (!isRequired) {
-    return base.nullish();
-  }
-
-  return base;
+  return isRequired ? base : base.optional().or(z.literal(""));
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {
