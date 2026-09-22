@@ -132,7 +132,7 @@ export const emailSchema = z
 export function urlSchema(
   options?: CommonSchemaOptionsRequired | CommonSchemaOptionsOptional,
 ) {
-  const isRequired = true;
+  const isRequired = options?.required ?? false;
   const fieldName = getSchemaFieldName(options?.name);
   const message = `Please enter a valid ${fieldName}`;
 
