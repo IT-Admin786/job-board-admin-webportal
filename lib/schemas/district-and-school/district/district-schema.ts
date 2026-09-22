@@ -5,7 +5,7 @@ import { idSchema, nameSchema } from "@/lib/schemas/common";
 import { addressApiSchema } from "@/lib/schemas/district-and-school/address/address-schema";
 
 export const districtSchema = z.object({
-  name: nameSchema({ regex: ALLOWED_NAME_REGEX }),
+  name: nameSchema({ name: "Name", regex: ALLOWED_NAME_REGEX }),
   addressId: idSchema({ name: "Address" }),
 });
 

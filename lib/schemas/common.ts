@@ -29,20 +29,31 @@ export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
   const pattern = options?.regex ?? NAME_REGEX;
-  const base = z
-    .string()
-    .trim()
-    .max(
-      COUNTRY_NAME_MAX_LENGTH,
-      `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
-    )
-    .regex(pattern, `${fieldName} contains invalid characters.`);
 
-  if (!isRequired) {
-    return base.nullish();
+  if (isRequired) {
+    return z
+      .string()
+      .trim()
+      .min(1, `${fieldName} is required.`)
+      .max(
+        COUNTRY_NAME_MAX_LENGTH,
+        `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
+      )
+      .regex(pattern, `${fieldName} contains invalid characters.`);
   }
 
-  return base.min(1, `${fieldName} is required.`);
+  return z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || value.length <= COUNTRY_NAME_MAX_LENGTH,
+      `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
+    )
+    .refine(
+      (value) => value === "" || pattern.test(value),
+      `${fieldName} contains invalid characters.`,
+    )
+    .nullish();
 }
 
 export function htmlSchema(options?: CommonSchemaOptions): z.ZodString;
@@ -128,18 +139,24 @@ export const emailSchema = z
 export function urlSchema(options?: CommonSchemaOptionsRequired): z.ZodURL;
 export function urlSchema(
   options: CommonSchemaOptionsOptional,
-): z.ZodOptional<z.ZodNullable<z.ZodURL>>;
+): z.ZodOptional<z.ZodNullable<z.ZodString>>;
 export function urlSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? false;
   const fieldName = getSchemaFieldName(options?.name);
+  const message = `Please enter a valid ${fieldName}`;
 
-  const base = z.url(`Please enter a valid ${fieldName}`);
-
-  if (!isRequired) {
-    return base.nullish();
+  if (isRequired) {
+    return z.url(message);
   }
 
-  return base;
+  return z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || z.url().safeParse(value).success,
+      message,
+    )
+    .nullish();
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {

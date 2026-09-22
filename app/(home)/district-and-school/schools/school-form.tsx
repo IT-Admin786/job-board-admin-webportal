@@ -48,8 +48,6 @@ export function SchoolForm({ defaultValues }: SchoolFormProps) {
   } = useForm<SchoolFormValues>({
     resolver: zodResolver(schoolSchema),
     defaultValues: schoolDefaultValues,
-    mode: "onSubmit",
-    reValidateMode: "onSubmit",
   });
 
   const nameValue = useWatch({ name: "name", control });
