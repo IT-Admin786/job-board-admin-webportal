@@ -29,31 +29,24 @@ export function nameSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? true;
   const fieldName = getSchemaFieldName(options?.name);
   const pattern = options?.regex ?? NAME_REGEX;
+  let base: z.ZodOptional | z.ZodString = z.string().trim();
 
   if (isRequired) {
-    return z
-      .string()
-      .trim()
-      .min(1, `${fieldName} is required.`)
-      .max(
-        COUNTRY_NAME_MAX_LENGTH,
-        `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
-      )
-      .regex(pattern, `${fieldName} contains invalid characters.`);
+    base = base.min(1, `${fieldName} is required.`);
   }
 
-  return z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === "" || value.length <= COUNTRY_NAME_MAX_LENGTH,
+  base = base
+    .max(
+      COUNTRY_NAME_MAX_LENGTH,
       `${fieldName} cannot exceed ${COUNTRY_NAME_MAX_LENGTH} characters.`,
     )
-    .refine(
-      (value) => value === "" || pattern.test(value),
-      `${fieldName} contains invalid characters.`,
-    )
-    .nullish();
+    .regex(pattern, `${fieldName} contains invalid characters.`);
+
+  if (!isRequired) {
+    return base.nullish();
+  }
+
+  return base;
 }
 
 export function htmlSchema(options?: CommonSchemaOptions): z.ZodString;
