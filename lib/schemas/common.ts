@@ -129,27 +129,16 @@ export const emailSchema = z
   .trim()
   .min(1, "Email is required");
 
-export function urlSchema(options?: CommonSchemaOptionsRequired): z.ZodURL;
 export function urlSchema(
-  options: CommonSchemaOptionsOptional,
-): z.ZodOptional<z.ZodNullable<z.ZodString>>;
-export function urlSchema(options?: CommonSchemaOptions) {
-  const isRequired = options?.required ?? false;
+  options?: CommonSchemaOptionsRequired | CommonSchemaOptionsOptional,
+) {
+  const isRequired = true;
   const fieldName = getSchemaFieldName(options?.name);
   const message = `Please enter a valid ${fieldName}`;
 
-  if (isRequired) {
-    return z.url(message);
-  }
+  const base = z.url(message).trim();
 
-  return z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === "" || z.url().safeParse(value).success,
-      message,
-    )
-    .nullish();
+  return isRequired ? base : base.optional().or(z.literal(""));
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {
