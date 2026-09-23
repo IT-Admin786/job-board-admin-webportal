@@ -1,3 +1,9 @@
+import SignInForm from "./sign-in";
+
 export default function SignIn() {
-  return <div>Sign In</div>;
+  return (
+    <>
+      <SignInForm />
+    </>
+  );
 }
