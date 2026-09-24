@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import InputWithLabel from "@/components/common/input-with-label";
 import { PasswordInputField } from "@/components/common/password-input-field";
@@ -14,26 +16,35 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { loginAdmin } from "@/lib/api/auth/sign-in";
+import { PATHS } from "@/lib/constants";
 import {
   signInDefaultValues,
   SignInFormValues,
   signInSchema,
 } from "@/lib/schemas/auth/sign-in";
+import { getApiMessage } from "@/lib/utils";
 
 export default function SignInForm() {
+  const router = useRouter();
   const {
     handleSubmit,
-    reset,
     control,
     formState: { isSubmitting },
   } = useForm<SignInFormValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: signInDefaultValues,
   });
-  const onSubmit = () => {
-    reset({
-      ...signInDefaultValues,
-    });
+  const onSubmit = async (payload: SignInFormValues) => {
+    const response = await loginAdmin(payload);
+    const message = getApiMessage(response);
+
+    if (response.success) {
+      toast.success(message);
+      router.push(PATHS.HOME);
+    } else {
+      toast.error(message);
+    }
   };
   return (
     <>
