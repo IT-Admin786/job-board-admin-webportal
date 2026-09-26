@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -23,10 +25,14 @@ import {
   SignInFormValues,
   signInSchema,
 } from "@/lib/schemas/auth/sign-in";
+import { clearAuth, useAppDispatch } from "@/lib/store";
 import { getApiMessage } from "@/lib/utils";
+import { logout } from "@/lib/utils/api";
 
 export default function SignInForm() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
   const {
     handleSubmit,
     control,
@@ -35,6 +41,13 @@ export default function SignInForm() {
     resolver: zodResolver(signInSchema),
     defaultValues: signInDefaultValues,
   });
+
+  useEffect(() => {
+    logout();
+    dispatch(clearAuth());
+    queryClient.clear();
+  }, [dispatch, queryClient]);
+
   const onSubmit = async (payload: SignInFormValues) => {
     const response = await loginAdmin(payload);
     const message = getApiMessage(response);
@@ -48,7 +61,7 @@ export default function SignInForm() {
   };
   return (
     <>
-      <div className="flex flex-col h-9/10 pt-20 w-sm mx-auto gap-6">
+      <div className="flex flex-col justify-center items-center h-9/10 pt-20 w-sm mx-auto gap-6">
         <h1 className="text-3xl font-bold text-center">Job Board Admin</h1>
         <Card className="w-full shadow-md p-2 py-8">
           <CardHeader>
