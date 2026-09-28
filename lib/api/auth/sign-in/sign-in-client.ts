@@ -1,4 +1,3 @@
-import { API_PATHS } from "@/lib/constants";
 import { RequestMethod } from "@/lib/types/api";
 import { LoginPayload, LoginResponseData } from "@/lib/types/api/sign-in";
 import { handleApiError } from "@/lib/utils";
@@ -9,7 +8,7 @@ export async function loginAdmin(
 ): Promise<ApiResponse<LoginResponseData>> {
   try {
     return await api<LoginPayload>({
-      path: API_PATHS.AUTH.LOGIN,
+      path: "/auth/login",
       method: RequestMethod.POST,
       body: payload,
     });

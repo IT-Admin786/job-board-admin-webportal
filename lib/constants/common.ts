@@ -149,12 +149,6 @@ export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong";
 
 export const UNAUTHORIZED_STATUS_CODE = 401;
 
-export const API_PATHS = {
-  AUTH: {
-    LOGIN: "/auth/login",
-  },
-};
-
 export const DEFAULT_PAGE_LIMIT = 10;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];

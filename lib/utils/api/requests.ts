@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { API_PATHS, PATHS, UNAUTHORIZED_STATUS_CODE } from "@/lib/constants";
+import { PATHS, UNAUTHORIZED_STATUS_CODE } from "@/lib/constants";
 import { Header, RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
 import { env } from "@/env";
@@ -39,12 +39,11 @@ export async function customFetch(
     body: bodyJson,
   });
 
-  if (
-    response.status === UNAUTHORIZED_STATUS_CODE &&
-    path !== API_PATHS.AUTH.LOGIN
-  ) {
+  if (response.status === UNAUTHORIZED_STATUS_CODE) {
     if (typeof window === "undefined") redirect(PATHS.STAFF_AUTH.SIGN_IN);
-    window.location.replace(PATHS.STAFF_AUTH.SIGN_IN);
+    if (window.location.pathname !== PATHS.STAFF_AUTH.SIGN_IN) {
+      window.location.replace(PATHS.STAFF_AUTH.SIGN_IN);
+    }
   }
 
   return response;
