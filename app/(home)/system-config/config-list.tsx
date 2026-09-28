@@ -42,6 +42,10 @@ function getConfigColumns(
       header: "Input Type",
     },
     {
+      accessorKey: "isSystemDefined",
+      header: "System Defined",
+    },
+    {
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
@@ -71,7 +75,7 @@ function getConfigColumns(
             icon: Trash,
             onClick: () => onDelete(config),
             variant: "destructive",
-            disabled: false,
+            disabled: config.isSystemDefined,
           },
         ];
 
