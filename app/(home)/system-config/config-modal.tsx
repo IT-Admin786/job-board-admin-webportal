@@ -33,6 +33,7 @@ type ConfigModalProps = ModalPropsWithoutChildren & {
 
 const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
   const isEdit = defaultValues !== undefined;
+  const isSystemDefined = defaultValues?.isSystemDefined ?? false;
   const operation = isEdit ? "Update" : "Add";
   const router = useRouter();
 
@@ -106,7 +107,7 @@ const ConfigModal = ({ defaultValues, ...props }: ConfigModalProps) => {
                 ...field,
                 placeholder: "Enter config key",
                 autoComplete: "off",
-                disabled: isSubmitting,
+                disabled: isSubmitting || isSystemDefined,
               }}
               required
               error={fieldState.error?.message}
