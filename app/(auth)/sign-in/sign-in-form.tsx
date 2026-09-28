@@ -25,13 +25,11 @@ import {
   SignInFormValues,
   signInSchema,
 } from "@/lib/schemas/auth/sign-in";
-import { clearAuth, useAppDispatch } from "@/lib/store";
 import { getApiMessage } from "@/lib/utils";
 import { logout } from "@/lib/utils/api";
 
 export default function SignInForm() {
   const router = useRouter();
-  const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
   const {
     handleSubmit,
@@ -44,9 +42,8 @@ export default function SignInForm() {
 
   useEffect(() => {
     logout();
-    dispatch(clearAuth());
     queryClient.clear();
-  }, [dispatch, queryClient]);
+  }, [queryClient]);
 
   const onSubmit = async (payload: SignInFormValues) => {
     const response = await loginAdmin(payload);
