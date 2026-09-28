@@ -128,7 +128,6 @@ function HtmlEditorToolbar({
 
   const [linkUrl, setLinkUrl] = React.useState("");
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
-  const imageInputRef = React.useRef<HTMLInputElement>(null);
 
   if (!editor || !state) {
     return <></>;
@@ -173,11 +172,7 @@ function HtmlEditorToolbar({
 
     const reader = new FileReader();
     reader.onload = () =>
-      editor
-        .chain()
-        .focus()
-        .setImage({ src: reader.result as string, alt: file.name })
-        .run();
+      editor.commands.setImage({ src: String(reader.result), alt: file.name });
     reader.readAsDataURL(file);
   };
 
@@ -344,26 +339,19 @@ function HtmlEditorToolbar({
         </Popover>
 
         {allowImageUpload && (
-          <>
-            <ToolbarTooltip label="Image">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Image"
-                onClick={() => imageInputRef.current?.click()}
-              >
+          <ToolbarTooltip label="Image">
+            <Button asChild variant="ghost" size="icon-sm" aria-label="Image">
+              <label>
                 <ImagePlus />
-              </Button>
-            </ToolbarTooltip>
-            <Input
-              ref={imageInputRef}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={onImageChange}
-            />
-          </>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={onImageChange}
+                />
+              </label>
+            </Button>
+          </ToolbarTooltip>
         )}
 
         {insertableFields && Object.keys(insertableFields).length > 0 && (
