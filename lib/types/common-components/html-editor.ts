@@ -20,5 +20,6 @@ export interface HtmlEditorProps extends HtmlEditorVariantProps {
   editorClassName?: string;
   className?: string;
   insertableFields?: InsertableFieldLabels;
+  allowImageUpload?: boolean;
   ref?: React.Ref<HtmlEditorHandle>;
 }

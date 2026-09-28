@@ -7,6 +7,7 @@ import {
   Heading1,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   Link2,
   List,
@@ -47,6 +48,7 @@ interface HtmlEditorToolbarProps extends VariantProps<
 > {
   editor: Editor | null;
   insertableFields?: InsertableFieldLabels;
+  allowImageUpload?: boolean;
 }
 
 interface ToolbarTooltipProps {
@@ -67,6 +69,7 @@ function HtmlEditorToolbar({
   editor,
   variant = "simple",
   insertableFields,
+  allowImageUpload = false,
 }: HtmlEditorToolbarProps) {
   const state = useEditorState({
     editor,
@@ -125,6 +128,7 @@ function HtmlEditorToolbar({
 
   const [linkUrl, setLinkUrl] = React.useState("");
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
+  const imageInputRef = React.useRef<HTMLInputElement>(null);
 
   if (!editor || !state) {
     return <></>;
@@ -158,6 +162,23 @@ function HtmlEditorToolbar({
       chain.unsetLink().run();
     }
     setIsLinkPopoverOpen(false);
+  };
+
+  const onImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () =>
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: reader.result as string, alt: file.name })
+        .run();
+    reader.readAsDataURL(file);
   };
 
   return (
@@ -321,6 +342,29 @@ function HtmlEditorToolbar({
             </div>
           </PopoverContent>
         </Popover>
+
+        {allowImageUpload && (
+          <>
+            <ToolbarTooltip label="Image">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Image"
+                onClick={() => imageInputRef.current?.click()}
+              >
+                <ImagePlus />
+              </Button>
+            </ToolbarTooltip>
+            <Input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={onImageChange}
+            />
+          </>
+        )}
 
         {insertableFields && Object.keys(insertableFields).length > 0 && (
           <>

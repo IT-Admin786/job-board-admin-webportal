@@ -48,6 +48,16 @@
     text-underline-offset: 4px;
   }
 
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+
+    &.ProseMirror-selectednode {
+      outline: 2px solid var(--ring);
+    }
+  }
+
   blockquote {
     border-left: 2px solid var(--border);
     padding-left: calc(var(--spacing) * 4);

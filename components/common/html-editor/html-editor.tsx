@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -38,6 +39,7 @@ function HtmlEditor({
   className,
   editorClassName,
   insertableFields,
+  allowImageUpload = false,
   ref,
 }: HtmlEditorProps) {
   const isEditable = editable && !disabled;
@@ -50,6 +52,7 @@ function HtmlEditor({
           blockquote: variant === "full" ? {} : false,
           link: { openOnClick: false },
         }),
+        Image.configure({ allowBase64: true }),
         Placeholder.configure({ placeholder }),
         FieldChip,
       ],
@@ -109,6 +112,7 @@ function HtmlEditor({
         editor={editor}
         variant={variant}
         insertableFields={insertableFields}
+        allowImageUpload={allowImageUpload}
       />
       <Separator />
       <EditorContent editor={editor} className="px-2.5 py-2" />
