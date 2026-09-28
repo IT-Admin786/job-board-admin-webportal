@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 
+import { API_PATHS } from "@/lib/constants";
 import { RequestMethod } from "@/lib/types/api";
 import { LoginPayload, LoginResponseData } from "@/lib/types/api/sign-in";
 import { handleApiError } from "@/lib/utils";
@@ -13,7 +14,7 @@ export async function loginAdmin(
   try {
     const response: ApiResponse<LoginResponseData> =
       await serverApi<LoginPayload>({
-        path: "/auth/login",
+        path: API_PATHS.AUTH.LOGIN,
         method: RequestMethod.POST,
         body: payload,
       });

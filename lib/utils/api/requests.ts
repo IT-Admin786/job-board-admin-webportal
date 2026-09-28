@@ -1,10 +1,6 @@
-import { redirect, unstable_rethrow } from "next/navigation";
+import { redirect } from "next/navigation";
 
-import {
-  LOGIN_API_PATH,
-  PATHS,
-  UNAUTHORIZED_STATUS_CODE,
-} from "@/lib/constants";
+import { API_PATHS, PATHS, UNAUTHORIZED_STATUS_CODE } from "@/lib/constants";
 import { Header, RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
 import { env } from "@/env";
@@ -43,7 +39,10 @@ export async function customFetch(
     body: bodyJson,
   });
 
-  if (response.status === UNAUTHORIZED_STATUS_CODE && path !== LOGIN_API_PATH) {
+  if (
+    response.status === UNAUTHORIZED_STATUS_CODE &&
+    path !== API_PATHS.AUTH.LOGIN
+  ) {
     if (typeof window === "undefined") redirect(PATHS.STAFF_AUTH.SIGN_IN);
     window.location.replace(PATHS.STAFF_AUTH.SIGN_IN);
   }
@@ -89,7 +88,6 @@ export async function api<TBody extends Record<string, unknown>>({
     return response;
     //log the response: debugLog.info(res);
   } catch (error) {
-    unstable_rethrow(error);
     debugLog.info(error);
     throw error;
   }

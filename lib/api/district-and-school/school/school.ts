@@ -5,7 +5,7 @@ import {
   schoolApiDataSchema,
   schoolApiSchema,
 } from "@/lib/schemas/district-and-school/school";
-import { debugLog, handleApiError } from "@/lib/utils";
+import { handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getSchools(
@@ -16,7 +16,6 @@ export async function getSchools(
       path: "/schools",
       query,
     });
-    debugLog.info(response.data);
     return {
       ...response,
       data: response.data ? schoolApiDataSchema.parse(response.data) : [],

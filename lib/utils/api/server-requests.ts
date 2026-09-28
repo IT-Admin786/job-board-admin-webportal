@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { unstable_rethrow } from "next/navigation";
 
 import { RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
@@ -40,7 +39,6 @@ export default async function serverApi<TBody extends Record<string, unknown>>({
     return response;
     //log the response: debugLog.info(res);
   } catch (error) {
-    unstable_rethrow(error);
     debugLog.info(error);
     throw error;
   }
