@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import type { ClassValue } from "clsx";
 import { format, isValid, parse } from "date-fns";
+import { unstable_rethrow } from "next/navigation";
 import { twMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
@@ -109,6 +110,8 @@ export function getAddressLabel(address: Address) {
 }
 
 export function handleApiError(e: unknown) {
+  unstable_rethrow(e);
+
   let message = DEFAULT_API_ERROR_MESSAGE;
 
   debugLog.error(e);

@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+
+import { PATHS, UNAUTHORIZED_STATUS_CODE } from "@/lib/constants";
 import { Header, RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
 import { env } from "@/env";
@@ -29,12 +32,21 @@ export async function customFetch(
     bodyJson = JSON.stringify(filteredBodyObject);
   }
 
-  return fetch(url, {
+  const response = await fetch(url, {
     method: method,
     ...headers,
     credentials: "include",
     body: bodyJson,
   });
+
+  if (response.status === UNAUTHORIZED_STATUS_CODE) {
+    if (typeof window === "undefined") redirect(PATHS.STAFF_AUTH.SIGN_IN);
+    if (window.location.pathname !== PATHS.STAFF_AUTH.SIGN_IN) {
+      window.location.replace(PATHS.STAFF_AUTH.SIGN_IN);
+    }
+  }
+
+  return response;
 }
 
 export async function api<TBody extends Record<string, unknown>>({

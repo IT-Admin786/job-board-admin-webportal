@@ -1,10 +1,10 @@
 "use server";
 
-import { env } from "@/env";
 import { cookies } from "next/headers";
 
 import { RequestMethod, RequestOptions } from "@/lib/types/api";
 import { debugLog } from "@/lib/utils/common";
+import { env } from "@/env";
 import getHeaders from "./headers";
 import { customFetch } from "./requests";
 

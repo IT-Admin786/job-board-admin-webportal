@@ -16,7 +16,6 @@ export async function getSchools(
       path: "/schools",
       query,
     });
-
     return {
       ...response,
       data: response.data ? schoolApiDataSchema.parse(response.data) : [],

@@ -43,6 +43,11 @@ export const staffApiSchema = staffSchema
     createdAt: z.coerce.date().nullish(),
     updatedAt: z.coerce.date().nullish(),
     staffRole: staffRoleApiSchema.nullish(),
+    profileUrl: z
+      .string()
+      .nullable()
+      .optional()
+      .transform((value) => value ?? ""),
   })
   .omit({ password: true, deactivated: true });
 

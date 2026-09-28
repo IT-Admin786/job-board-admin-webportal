@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { LogoutButton } from "@/components/logout-button";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,6 +26,7 @@ export function AppHeader() {
   const firstLevelPath = PATH_LABELS[getPathLabelHeaderKeyFromPath(pathname)];
   const secondLevelPath = PATH_LABELS[getPathLabelKeyFromPath(pathname)];
   const isHome = pathname === PATHS.HOME;
+
   return (
     <div className="flex justify-between items-center w-full px-4 py-2">
       <div className="flex items-center gap-2">
@@ -53,7 +55,10 @@ export function AppHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <ThemeToggle />
+      <div className="flex items-center gap-1">
+        <ThemeToggle />
+        <LogoutButton />
+      </div>
     </div>
   );
 }
