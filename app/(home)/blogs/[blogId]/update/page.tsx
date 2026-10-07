@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { BlogForm } from "@/app/(home)/blogs/blog-form";
-import { DUMMY_BLOGS } from "@/app/(home)/blogs/dummy-blogs";
+
+import { getBlogById } from "@/lib/api/blog-management/blogs";
 
 interface PageProps {
   params: Promise<{
@@ -11,11 +12,11 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const { blogId } = await params;
-  const blog = DUMMY_BLOGS.find((dummyBlog) => dummyBlog.blogId === blogId);
+  const response = await getBlogById(blogId);
 
-  if (!blog) {
+  if (!response.success || !response.data) {
     notFound();
   }
 
-  return <BlogForm defaultValues={blog} />;
+  return <BlogForm defaultValues={response.data} />;
 }

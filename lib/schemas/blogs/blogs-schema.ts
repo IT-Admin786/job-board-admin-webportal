@@ -2,32 +2,46 @@ import z from "zod";
 
 import { SLUG_REGEX } from "@/lib/constants";
 import { htmlSchema, idSchema, nameSchema } from "@/lib/schemas/common";
+import { BlogStatus } from "@/lib/types/blog-management";
 
 export const blogSchema = z.object({
-  title: nameSchema({ name: "title", required: true }),
+  title: nameSchema({ name: "Title", regex: /.*/ }),
   slug: nameSchema({ name: "Slug", regex: SLUG_REGEX }),
   content: htmlSchema({ name: "Content", required: true }),
   excerpt: z.string().trim().min(1, "Excerpt is required."),
-  featured_image: z.instanceof(File).optional().nullable(),
-  meta_title: z.string().trim().min(1, "Meta Title is required."),
-  meta_description: z.string().trim().min(1, "Meta Description is required."),
-  meta_keywords: z.string().trim().min(1, "Meta Keywords is required."),
+  featuredImage: z.instanceof(File).optional().nullable(),
+  status: z.enum([BlogStatus.DRAFT, BlogStatus.PUBLISHED, BlogStatus.ARCHIVED]),
+  metaTitle: z.string().trim().min(1, "Meta Title is required."),
+  metaDescription: z.string().trim().min(1, "Meta Description is required."),
+  metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
 });
 
-export const blogsDefaultValues = {
+export type BlogFormValues = z.infer<typeof blogSchema>;
+
+export const blogsDefaultValues: BlogFormValues = {
   title: "",
   slug: "",
   content: "",
   excerpt: "",
-  featured_image: undefined,
-  meta_title: "",
-  meta_description: "",
-  meta_keywords: "",
+  featuredImage: undefined,
+  metaTitle: "",
+  metaDescription: "",
+  metaKeywords: "",
+  status: BlogStatus.PUBLISHED,
 };
-export type BlogFormValues = z.infer<typeof blogSchema>;
 
-export const blogApiSchema = blogSchema.extend({
+export const blogApiSchema = blogSchema.omit({ featuredImage: true }).extend({
   blogId: idSchema({ name: "Blog", required: true }),
+  featuredImage: z.string().nullish(),
+
+  publishedAt: z.coerce.date().nullish(),
+  likeCount: z.number().optional(),
+  commentCount: z.number().optional(),
+  createdAt: z.coerce.date().optional(),
+  updatedAt: z.coerce.date().nullish(),
 });
 
-export type Blog = z.infer<typeof blogApiSchema>;
+export const blogApiDataSchema = z.array(blogApiSchema);
+
+export type ApiBlog = z.infer<typeof blogApiSchema>;
+export type Blog = ApiBlog;

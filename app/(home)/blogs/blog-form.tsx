@@ -2,8 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText, ImageIcon, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { FileUpload, HtmlEditorWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
@@ -18,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
 
+import { createBlog, updateBlog } from "@/lib/api/blog-management/blogs";
 import { BLOG_EXCERPT_MAX_LENGTH, PATHS } from "@/lib/constants";
 import {
   Blog,
@@ -25,7 +28,8 @@ import {
   blogSchema,
   blogsDefaultValues,
 } from "@/lib/schemas/blogs";
-import { debugLog, slugify, stripHtml } from "@/lib/utils";
+import { BlogStatus } from "@/lib/types/blog-management";
+import { debugLog, getApiMessage, slugify, stripHtml } from "@/lib/utils";
 
 interface BlogFormProps {
   defaultValues?: Blog;
@@ -33,11 +37,16 @@ interface BlogFormProps {
 
 const BlogForm = ({ defaultValues }: BlogFormProps) => {
   const isEdit = defaultValues !== undefined;
+  const [isPublished] = useState<boolean>(
+    defaultValues?.status === BlogStatus.PUBLISHED,
+  );
+  const [existingImageName, setExistingImageName] = useState(
+    defaultValues?.featuredImage?.split("/").pop(),
+  );
   const operation = isEdit ? "Edit" : "Create";
   const router = useRouter();
-
+  const params = useParams();
   const {
-    reset,
     handleSubmit,
     control,
     getValues,
@@ -45,7 +54,16 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     formState: { isSubmitting },
   } = useForm<BlogFormValues>({
     resolver: zodResolver(blogSchema),
-    defaultValues: defaultValues ?? blogsDefaultValues,
+    defaultValues: defaultValues
+      ? {
+          ...defaultValues,
+          excerpt: defaultValues.excerpt ?? "",
+          featuredImage: undefined,
+          metaTitle: defaultValues.metaTitle ?? "",
+          metaDescription: defaultValues.metaDescription ?? "",
+          metaKeywords: defaultValues.metaKeywords ?? "",
+        }
+      : blogsDefaultValues,
   });
 
   const setFieldsFromTitle = () => {
@@ -54,7 +72,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     if (!title) return;
 
     setValue("slug", slugify(title), { shouldValidate: true });
-    setValue("meta_title", title, { shouldValidate: true });
+    setValue("metaTitle", title, { shouldValidate: true });
   };
 
   const setExcerptFromContent = () => {
@@ -74,7 +92,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
 
     if (!excerpt) return;
 
-    setValue("meta_description", excerpt, { shouldValidate: true });
+    setValue("metaDescription", excerpt, { shouldValidate: true });
   };
 
   const formatMetaKeywordsOnEnter = (
@@ -92,15 +110,35 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     }
   };
 
-  const onSubmit = (payload: BlogFormValues) => {
-    debugLog.info("Blog Form Payload", payload);
-
+  type AllowedStatus =
+    BlogStatus.DRAFT | BlogStatus.PUBLISHED | BlogStatus.ARCHIVED;
+  const onSubmit = async (payload: BlogFormValues, status: AllowedStatus) => {
     if (isEdit) {
-      router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
+      const blogId = params.blogId as string;
+      debugLog.info("Blog Form Payload", blogId, payload);
+      const response = await updateBlog(blogId, { ...payload, status });
+      if (response.success) {
+        toast.success(getApiMessage(response));
+        router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
+      } else {
+        toast.error(getApiMessage(response));
+      }
       return;
     }
 
-    reset(blogsDefaultValues);
+    const response = await createBlog({ ...payload, status });
+
+    if (!response.success) {
+      toast.error(getApiMessage(response));
+      return;
+    }
+
+    toast.success(getApiMessage(response));
+    router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
+  };
+
+  const handleOnSubmit = (status: AllowedStatus) => {
+    return handleSubmit((values) => onSubmit(values, status));
   };
 
   return (
@@ -113,8 +151,8 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
             : "Fill out the form below to create a new blog."}
         </p>
       </FieldLegend>
-      <form onSubmit={handleSubmit(onSubmit)} className="w-full p-6">
-        <div className="grid grid-cols-12 gap-4 items-start">
+      <form onSubmit={(e) => e.preventDefault()} className="w-full px-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:items-start">
           <Card className="col-span-12 lg:col-span-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -133,7 +171,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                   render={({ field, fieldState }) => (
                     <InputWithLabel
                       label="Title"
-                      containerClassName="lg:col-span-12"
+                      containerClassName="col-span-11 lg:col-span-12"
                       inputProps={{
                         ...field,
                         placeholder: "Enter blog title",
@@ -156,7 +194,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     <HtmlEditorWithLabel
                       label="Content"
                       required
-                      className="lg:col-span-12"
+                      className="col-span-11 lg:col-span-12"
                       editorProps={{
                         ref: field.ref,
                         value: field.value,
@@ -197,7 +235,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     render={({ field, fieldState }) => (
                       <TextareaWithLabel
                         label="Excerpt"
-                        className="lg:col-span-12"
+                        className="col-span-11 lg:col-span-12"
                         textareaProps={{
                           ...field,
                           placeholder:
@@ -216,16 +254,20 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     )}
                   />
                   <Controller
-                    name="featured_image"
+                    name="featuredImage"
                     control={control}
                     render={({ field, fieldState }) => (
                       <FileUpload
                         label="Featured Image"
                         accept="image/*"
                         file={field.value ?? undefined}
-                        onFileChange={(file) => field.onChange(file)}
+                        fileName={existingImageName}
+                        onFileChange={(file) => {
+                          field.onChange(file);
+                          setExistingImageName(undefined);
+                        }}
                         loading={isSubmitting}
-                        containerClassName="lg:col-span-12"
+                        containerClassName="col-span-11 lg:col-span-12"
                         error={fieldState.error?.message}
                       />
                     )}
@@ -246,12 +288,12 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
               <CardContent>
                 <FieldSet className="gap-6">
                   <Controller
-                    name="meta_title"
+                    name="metaTitle"
                     control={control}
                     render={({ field, fieldState }) => (
                       <InputWithLabel
                         label="Meta Title"
-                        containerClassName="lg:col-span-12"
+                        containerClassName="col-span-11 lg:col-span-12"
                         inputProps={{
                           ...field,
                           placeholder: "Enter a Meta Title",
@@ -264,12 +306,12 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     )}
                   />
                   <Controller
-                    name="meta_keywords"
+                    name="metaKeywords"
                     control={control}
                     render={({ field, fieldState }) => (
                       <InputWithLabel
                         label="Meta Keywords"
-                        containerClassName="lg:col-span-12"
+                        containerClassName="col-span-11 lg:col-span-12"
                         inputProps={{
                           ...field,
                           placeholder: "e.g. special education, teaching",
@@ -294,7 +336,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     render={({ field, fieldState }) => (
                       <InputWithLabel
                         label="Slug"
-                        containerClassName="lg:col-span-12"
+                        containerClassName="col-span-11 lg:col-span-12"
                         inputProps={{
                           ...field,
                           placeholder: "Enter slug for the blog",
@@ -307,12 +349,12 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     )}
                   />
                   <Controller
-                    name="meta_description"
+                    name="metaDescription"
                     control={control}
                     render={({ field, fieldState }) => (
                       <TextareaWithLabel
                         label="Meta Description"
-                        className="lg:col-span-12"
+                        className="col-span-11 lg:col-span-12"
                         textareaProps={{
                           ...field,
                           placeholder: "Enter Meta Description",
@@ -331,9 +373,33 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
           </div>
         </div>
         <div className="flex justify-end mt-4">
-          <Button type="submit" loading={isSubmitting}>
-            Submit
-          </Button>
+          {isEdit && isPublished ? (
+            <Button
+              type="button"
+              loading={isSubmitting}
+              onClick={() => handleOnSubmit(BlogStatus.PUBLISHED)}
+            >
+              Save Changes
+            </Button>
+          ) : (
+            <div className="space-x-2">
+              <Button
+                type="button"
+                variant="outline"
+                loading={isSubmitting}
+                onClick={handleOnSubmit(BlogStatus.DRAFT)}
+              >
+                Save as Draft
+              </Button>
+              <Button
+                type="button"
+                loading={isSubmitting}
+                onClick={handleOnSubmit(BlogStatus.PUBLISHED)}
+              >
+                Save and Publish
+              </Button>
+            </div>
+          )}
         </div>
       </form>
     </>

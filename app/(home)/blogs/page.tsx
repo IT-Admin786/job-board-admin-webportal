@@ -1,18 +1,20 @@
-import { DUMMY_BLOGS } from "@/app/(home)/blogs/dummy-blogs";
+import { BlogList } from "@/app/(home)/blogs/blog-list";
 
-import { BlogList } from "./blog-list";
+import { getBlogs } from "@/lib/api/blog-management/blogs";
+import { BlogStatus } from "@/lib/types/blog-management";
 
-export default function Blogs() {
-  return (
-    <div>
-      <BlogList
-        response={{
-          data: DUMMY_BLOGS,
-          total: DUMMY_BLOGS.length,
-          success: true,
-          message: "",
-        }}
-      />
-    </div>
-  );
+interface PageProps {
+  searchParams: Promise<BaseApiQueryParams>;
+}
+
+export default async function Blogs({ searchParams }: PageProps) {
+  const { page, limit, search, status } = await searchParams;
+  const response = await getBlogs({
+    page,
+    limit,
+    search,
+    status: status === BlogStatus.ALL ? undefined : status,
+  });
+
+  return <BlogList response={response} />;
 }

@@ -13,6 +13,7 @@ interface FileUploadProps {
   label: string;
   description?: string;
   file?: File;
+  fileName?: string;
   accept?: string;
   required?: boolean;
   loading?: boolean;
@@ -30,8 +31,10 @@ export function FileUpload({
   error,
   containerClassName,
   file,
+  fileName,
   onFileChange,
 }: FileUploadProps) {
+  const displayName = file?.name ?? fileName;
   const inputId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,7 +57,7 @@ export function FileUpload({
 
   return (
     <Field className={containerClassName} aria-busy={loading}>
-      {file ? (
+      {displayName ? (
         <div
           className={cn(
             "flex items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 py-2.5",
@@ -63,13 +66,13 @@ export function FileUpload({
         >
           <span className="flex min-w-0 items-center gap-2 truncate text-sm text-foreground">
             <FileText className="size-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">{file.name}</span>
+            <span className="truncate">{displayName}</span>
           </span>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={`${required ? "Replace" : "Remove"} ${file.name}`}
+            aria-label={`${required ? "Replace" : "Remove"} ${displayName}`}
             loading={loading}
             onClick={required ? handleReplace : handleRemove}
           >

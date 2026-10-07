@@ -10,7 +10,7 @@ export async function customFetch(
   apiVer: string,
   path: string,
   method: string,
-  body?: Record<string, unknown>,
+  body?: Record<string, unknown> | FormData,
   headers?: Header,
   query?: Record<string, string>,
 ) {
@@ -23,7 +23,7 @@ export async function customFetch(
   });
   let bodyJson: string | undefined;
 
-  if (body) {
+  if (body && !(body instanceof FormData)) {
     const filteredBodyEntries = Object.entries(body).filter(([, value]) => {
       return value !== undefined && value !== null && value !== "";
     });
@@ -36,7 +36,7 @@ export async function customFetch(
     method: method,
     ...headers,
     credentials: "include",
-    body: bodyJson,
+    body: body instanceof FormData ? body : bodyJson,
   });
 
   if (response.status === UNAUTHORIZED_STATUS_CODE) {
@@ -63,9 +63,8 @@ export async function api<TBody extends Record<string, unknown>>({
     // log the api route being requested: debugLog.info(API_URL + API_VER + url);
 
     const headers: Header = {
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers:
+        body instanceof FormData ? {} : { "Content-Type": "application/json" },
       credentials: "include",
       ...customHeaders,
     };
