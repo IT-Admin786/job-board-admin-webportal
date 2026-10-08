@@ -18,7 +18,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { loginAdmin } from "@/lib/api/auth/sign-in";
+import { logoutStaff } from "@/lib/api/auth/logout";
+import { loginStaff } from "@/lib/api/auth/sign-in";
 import { PATHS } from "@/lib/constants";
 import {
   signInDefaultValues,
@@ -26,7 +27,6 @@ import {
   signInSchema,
 } from "@/lib/schemas/auth/sign-in";
 import { getApiMessage } from "@/lib/utils";
-import { logout } from "@/lib/utils/api";
 
 export default function SignInForm() {
   const router = useRouter();
@@ -41,12 +41,12 @@ export default function SignInForm() {
   });
 
   useEffect(() => {
-    logout();
+    logoutStaff();
     queryClient.clear();
   }, [queryClient]);
 
   const onSubmit = async (payload: SignInFormValues) => {
-    const response = await loginAdmin(payload);
+    const response = await loginStaff(payload);
     const message = getApiMessage(response);
 
     if (response.success) {

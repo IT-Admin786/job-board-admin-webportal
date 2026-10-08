@@ -13,6 +13,7 @@ export enum RequestMethod {
 
 export type RequestOptions<T extends Record<string, unknown>> = {
   path: string;
+  apiScope?: "admin" | "root";
   method?: RequestMethod;
   customHeaders?: Record<string, string>;
   unwrapResponse?: boolean;
