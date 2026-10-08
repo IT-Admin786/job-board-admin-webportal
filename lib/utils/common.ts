@@ -237,9 +237,12 @@ export function toFormData(values: Record<string, unknown>): FormData {
   const formData = new FormData();
 
   Object.entries(values).forEach(([key, value]) => {
-    if (value instanceof Blob || (typeof value === "string" && value)) {
+    if (value instanceof Blob) {
       formData.append(key, value);
+      return;
     }
+
+    formData.append(key, String(value));
   });
 
   return formData;

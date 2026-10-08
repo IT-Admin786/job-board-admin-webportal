@@ -10,7 +10,7 @@ export const blogSchema = z.object({
   content: htmlSchema({ name: "Content", required: true }),
   excerpt: z.string().trim().min(1, "Excerpt is required."),
   featuredImage: z.instanceof(File).optional().nullable(),
-  status: z.enum([BlogStatus.DRAFT, BlogStatus.PUBLISHED, BlogStatus.ARCHIVED]),
+  status: z.enum(BlogStatus),
   metaTitle: z.string().trim().min(1, "Meta Title is required."),
   metaDescription: z.string().trim().min(1, "Meta Description is required."),
   metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),

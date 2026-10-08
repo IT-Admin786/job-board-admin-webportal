@@ -110,9 +110,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     }
   };
 
-  type AllowedStatus =
-    BlogStatus.DRAFT | BlogStatus.PUBLISHED | BlogStatus.ARCHIVED;
-  const onSubmit = async (payload: BlogFormValues, status: AllowedStatus) => {
+  const onSubmit = async (payload: BlogFormValues, status: BlogStatus) => {
     if (isEdit) {
       const blogId = params.blogId as string;
       debugLog.info("Blog Form Payload", blogId, payload);
@@ -137,7 +135,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
   };
 
-  const handleOnSubmit = (status: AllowedStatus) => {
+  const handleOnSubmit = (status: BlogStatus) => {
     return handleSubmit((values) => onSubmit(values, status));
   };
 
