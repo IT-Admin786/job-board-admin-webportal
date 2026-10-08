@@ -4,6 +4,7 @@ import {
   LockKeyhole,
   School,
   Settings,
+  SquarePen,
 } from "lucide-react";
 
 import {
@@ -47,6 +48,10 @@ export const PATH_LABELS = {
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
   JOB_CATEGORIES: "Job Categories",
+  BLOG_MANAGEMENT: "Blog Management",
+  BLOGS: "Blogs",
+  BLOG_CREATE: "Blog Create",
+  BLOG_UPDATE: "Blog Update",
   JOB_PROFILES: "Job Profiles",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
@@ -96,6 +101,11 @@ export const PATHS = {
     JOB_APPLICATION_DETAIL: "/job-applications/:id",
   },
   SYSTEM_CONFIG: "/system-config",
+  BLOG_MANAGEMENT: {
+    BLOGS: "/blogs",
+    BLOG_CREATE: "/blogs/create",
+    BLOG_UPDATE: "/blogs/:id/update",
+  },
   TEMPLATE_MANAGEMENT: {
     JOB_PROFILE_TEMPLATES: "/template-management/job-profile-templates",
     JOB_PROFILE_TEMPLATE_CREATE:
@@ -116,6 +126,7 @@ export const PATH_ICONS = {
   JOBS_AND_APPLICATIONS: BriefcaseBusiness,
   DISTRICT_AND_SCHOOL: School,
   TEMPLATE_MANAGEMENT: LayoutTemplate,
+  BLOG_MANAGEMENT: SquarePen,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
@@ -133,6 +144,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_PROFILE_TEMPLATE_UPDATE",
   "JOB_BENEFIT_TEMPLATE_CREATE",
   "JOB_BENEFIT_TEMPLATE_UPDATE",
+  "BLOG_CREATE",
+  "BLOG_UPDATE",
 ];
 
 export enum DateFormat {
@@ -150,6 +163,8 @@ export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong";
 export const UNAUTHORIZED_STATUS_CODE = 401;
 
 export const DEFAULT_PAGE_LIMIT = 10;
+
+export const BLOG_EXCERPT_MAX_LENGTH = 240;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
 
