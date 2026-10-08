@@ -8,15 +8,17 @@ const getHeaders = async (
   customHeaders: Record<string, string> | undefined = undefined,
 ): Promise<Header> => {
   const cookieStore = await cookies();
-  const jwtCookie = cookieStore.get("Authentication");
-  const cookie = `${jwtCookie?.name}=${jwtCookie?.value}`;
+  const jwtCookies = cookieStore.getAll();
+  const cookieHeaderValue = jwtCookies
+    .map((c) => `${c.name}=${c.value}`)
+    .join("; ");
 
   if (customHeaders)
     return {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        Cookie: cookie,
+        Cookie: cookieHeaderValue,
         ...customHeaders,
       },
       credentials: "include",
@@ -26,7 +28,7 @@ const getHeaders = async (
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      Cookie: cookie,
+      Cookie: cookieHeaderValue,
     },
     credentials: "include",
   };

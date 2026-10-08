@@ -375,7 +375,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
             <Button
               type="button"
               loading={isSubmitting}
-              onClick={() => handleOnSubmit(BlogStatus.PUBLISHED)}
+              onClick={handleOnSubmit(BlogStatus.PUBLISHED)}
             >
               Save Changes
             </Button>
