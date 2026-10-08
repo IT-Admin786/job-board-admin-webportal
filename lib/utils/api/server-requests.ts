@@ -15,7 +15,6 @@ export default async function serverApi<TBody extends Record<string, unknown>>({
   unwrapResponse = true,
   body,
   query,
-  apiScope = "admin",
 }: RequestOptions<TBody>) {
   const { API_URL, API_VER } = env;
 
@@ -31,7 +30,6 @@ export default async function serverApi<TBody extends Record<string, unknown>>({
       body,
       headers,
       query,
-      apiScope,
     );
 
     if (unwrapResponse) {

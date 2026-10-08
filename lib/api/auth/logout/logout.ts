@@ -13,7 +13,6 @@ export async function logoutStaff() {
     await api({
       path: "/auth/staff/logout",
       method: RequestMethod.POST,
-      apiScope: "root",
     });
   } catch (e) {
     return handleApiError(e);

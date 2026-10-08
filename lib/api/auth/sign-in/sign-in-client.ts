@@ -9,7 +9,6 @@ export async function loginStaff(
   try {
     return await api<LoginPayload>({
       path: "/auth/staff/login",
-      apiScope: "root",
       method: RequestMethod.POST,
       body: payload,
     });

@@ -22,7 +22,6 @@ export function AuthGuard({ children }: AuthGuardProps) {
     queryFn: async () => {
       const refreshResponse = await api({
         path: "/auth/staff/refresh",
-        apiScope: "root",
         method: RequestMethod.POST,
         body: {},
       });
@@ -32,7 +31,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
     },
     refetchInterval: 10 * 60 * 1000,
   });
-  const isAuthorized = data?.success && data.data?.authorized;
+  const isAuthorized = data?.success;
 
   useEffect(() => {
     if (!isPending && !isAuthorized) router.replace(PATHS.STAFF_AUTH.SIGN_IN);

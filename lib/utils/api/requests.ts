@@ -13,10 +13,8 @@ export async function customFetch(
   body?: Record<string, unknown> | FormData,
   headers?: Header,
   query?: Record<string, string>,
-  apiScope: "admin" | "root" = "admin",
 ) {
-  const scope = apiScope === "admin" ? "/admin" : "";
-  const url = new URL(`${apiUrl}/${apiVer}${scope}${path}`);
+  const url = new URL(`${apiUrl}/${apiVer}/admin${path}`);
 
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") {
@@ -58,7 +56,6 @@ export async function api<TBody extends Record<string, unknown>>({
   body,
   query,
   customHeaders,
-  apiScope = "admin",
 }: RequestOptions<TBody>) {
   const { NEXT_PUBLIC_API_URL, NEXT_PUBLIC_API_VER } = env;
 
@@ -80,7 +77,6 @@ export async function api<TBody extends Record<string, unknown>>({
       body,
       headers,
       query,
-      apiScope,
     );
 
     if (unwrapResponse) {
