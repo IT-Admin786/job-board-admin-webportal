@@ -1,7 +1,14 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Archive, ArchiveRestore, Pencil, Send, Trash } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  MessageSquare,
+  Pencil,
+  Send,
+  Trash,
+} from "lucide-react";
 import { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -34,6 +41,7 @@ import { useTable } from "@/hooks/use-table";
 
 function getBlogColumns(
   onEdit: (blog: Blog) => void,
+  onViewComments: (blog: Blog) => void,
   onDelete: (blog: Blog) => void,
   onArchive: (blog: Blog) => void,
   onUnArchiveBlog: (blog: Blog) => void,
@@ -69,6 +77,11 @@ function getBlogColumns(
             label: "Edit",
             icon: Pencil,
             onClick: () => onEdit(blog),
+          },
+          {
+            label: "Comments",
+            icon: MessageSquare,
+            onClick: () => onViewComments(blog),
           },
           ...(blog.status === BlogStatus.DRAFT
             ? [
@@ -143,6 +156,12 @@ const BlogList = ({ response }: BlogListProps) => {
   const onEdit = (blog: Blog) => {
     router.push(
       PATHS.BLOG_MANAGEMENT.BLOG_UPDATE.replace(":id", blog.blogId) as Route,
+    );
+  };
+
+  const onViewComments = (blog: Blog) => {
+    router.push(
+      PATHS.BLOG_MANAGEMENT.BLOG_COMMENTS.replace(":id", blog.blogId) as Route,
     );
   };
 
@@ -221,6 +240,7 @@ const BlogList = ({ response }: BlogListProps) => {
 
   const columns = getBlogColumns(
     onEdit,
+    onViewComments,
     onDelete,
     onArchive,
     onRestore,

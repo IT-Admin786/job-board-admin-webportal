@@ -52,6 +52,8 @@ export const PATH_LABELS = {
   BLOGS: "Blogs",
   BLOG_CREATE: "Blog Create",
   BLOG_UPDATE: "Blog Update",
+  BLOG_COMMENTS: "Comments",
+  BLOG_COMMENT_DETAIL: "Comment Detail",
   JOB_PROFILES: "Job Profiles",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
@@ -105,6 +107,8 @@ export const PATHS = {
     BLOGS: "/blogs",
     BLOG_CREATE: "/blogs/create",
     BLOG_UPDATE: "/blogs/:id/update",
+    BLOG_COMMENTS: "/blogs/:id/comments",
+    BLOG_COMMENT_DETAIL: "/blogs/:id/comments/:commentId",
   },
   TEMPLATE_MANAGEMENT: {
     JOB_PROFILE_TEMPLATES: "/template-management/job-profile-templates",
@@ -146,6 +150,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_BENEFIT_TEMPLATE_UPDATE",
   "BLOG_CREATE",
   "BLOG_UPDATE",
+  "BLOG_COMMENTS",
+  "BLOG_COMMENT_DETAIL",
 ];
 
 export enum DateFormat {
