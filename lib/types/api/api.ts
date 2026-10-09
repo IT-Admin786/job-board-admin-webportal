@@ -16,6 +16,6 @@ export type RequestOptions<T extends Record<string, unknown>> = {
   method?: RequestMethod;
   customHeaders?: Record<string, string>;
   unwrapResponse?: boolean;
-  body?: T;
+  body?: T | FormData;
   query?: Record<string, string>;
 };

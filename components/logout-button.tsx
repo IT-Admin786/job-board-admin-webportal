@@ -12,14 +12,14 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { logoutStaff } from "@/lib/api/auth/logout";
 import { PATHS } from "@/lib/constants";
-import { logout } from "@/lib/utils/api";
 
 export function LogoutButton() {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await logout();
+    await logoutStaff();
     toast.success("Logged out successfully");
     router.push(PATHS.STAFF_AUTH.SIGN_IN);
   };

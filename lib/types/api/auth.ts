@@ -1,13 +1,8 @@
 export type AuthUser = {
   staffId: string;
+  staffRoleId: string;
   firstName: string;
-  lastName: string;
+  lastName: string | null;
   email: string;
-  profileUrl: string;
-  role: string;
-};
-
-export type VerifyAdminResponseData = {
-  authorized: boolean;
-  user: AuthUser;
+  profileUrl: string | null;
 };

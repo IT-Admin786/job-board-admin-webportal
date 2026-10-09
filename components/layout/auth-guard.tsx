@@ -18,8 +18,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const { data, isPending } = useQuery({
     queryKey: ["auth-me"],
     queryFn: verifyAdmin,
+    refetchInterval: 10 * 60 * 1000,
   });
-  const isAuthorized = data?.success && data.data?.authorized;
+  const isAuthorized = data?.success;
 
   useEffect(() => {
     if (!isPending && !isAuthorized) router.replace(PATHS.STAFF_AUTH.SIGN_IN);

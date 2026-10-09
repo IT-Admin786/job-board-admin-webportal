@@ -1,14 +1,10 @@
-"use server";
-
-import { VerifyAdminResponseData } from "@/lib/types/api/auth";
+import { AuthUser } from "@/lib/types/api/auth";
 import { handleApiError } from "@/lib/utils";
-import serverApi from "@/lib/utils/api/server-requests";
+import { api } from "@/lib/utils/api/requests";
 
-export async function verifyAdmin(): Promise<
-  ApiResponse<VerifyAdminResponseData>
-> {
+export async function verifyAdmin(): Promise<ApiResponse<AuthUser>> {
   try {
-    return await serverApi({ path: "/auth/me" });
+    return await api({ path: "/auth/staff/me" });
   } catch (e) {
     return handleApiError(e);
   }
