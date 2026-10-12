@@ -1,13 +1,16 @@
 "use client";
 
-import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
-import { FieldChip, HtmlEditorToolbar } from "@/components/common/html-editor";
+import {
+  EditorImage,
+  FieldChip,
+  HtmlEditorToolbar,
+} from "@/components/common/html-editor";
 import { Separator } from "@/components/ui/separator";
 
 import { HtmlEditorProps } from "@/lib/types/common-components";
@@ -52,7 +55,7 @@ function HtmlEditor({
           blockquote: variant === "full" ? {} : false,
           link: { openOnClick: false },
         }),
-        Image.configure({ allowBase64: true }),
+        EditorImage,
         Placeholder.configure({ placeholder }),
         FieldChip,
       ],

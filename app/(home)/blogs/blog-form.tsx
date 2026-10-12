@@ -202,6 +202,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                           setExcerptFromContent();
                         },
                         variant: "full",
+                        allowImageUpload: true,
                         disabled: isSubmitting,
                         placeholder: "Write the blog content...",
                         editorClassName: "tiptap--template",

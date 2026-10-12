@@ -4,6 +4,8 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { VariantProps } from "class-variance-authority";
 import {
   Bold,
+  Eye,
+  EyeOff,
   Heading1,
   Heading2,
   Heading3,
@@ -24,6 +26,7 @@ import * as React from "react";
 
 import { ActionMenu } from "@/components/common/action-menu";
 import { htmlEditorVariants } from "@/components/common/html-editor";
+import { ImagePickerModal } from "@/components/common/image-picker-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -41,6 +44,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { ApiImage } from "@/lib/schemas/media";
 import { InsertableFieldLabels } from "@/lib/types/common-components";
 
 interface HtmlEditorToolbarProps extends VariantProps<
@@ -120,6 +124,7 @@ function HtmlEditorToolbar({
         activeBlocks,
         isLink: editor.isActive("link"),
         linkHref: editor.getAttributes("link").href,
+        showImagePreview: editor.storage.image.showPreview,
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
       };
@@ -128,6 +133,7 @@ function HtmlEditorToolbar({
 
   const [linkUrl, setLinkUrl] = React.useState("");
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
+  const [isImagePickerOpen, setIsImagePickerOpen] = React.useState(false);
 
   if (!editor || !state) {
     return <></>;
@@ -163,18 +169,12 @@ function HtmlEditorToolbar({
     setIsLinkPopoverOpen(false);
   };
 
-  const onImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) {
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () =>
-      editor.commands.setImage({ src: String(reader.result), alt: file.name });
-    reader.readAsDataURL(file);
-  };
+  const onImagesSelect = (images: ApiImage[]) =>
+    editor
+      .chain()
+      .focus()
+      .insertImages(images.map(({ url, name }) => ({ src: url, alt: name })))
+      .run();
 
   return (
     <TooltipProvider>
@@ -339,19 +339,45 @@ function HtmlEditorToolbar({
         </Popover>
 
         {allowImageUpload && (
-          <ToolbarTooltip label="Image">
-            <Button asChild variant="ghost" size="icon-sm" aria-label="Image">
-              <label>
-                <ImagePlus />
-                <Input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={onImageChange}
-                />
-              </label>
+          <ToolbarTooltip label="Insert Images">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Image"
+              onClick={() => setIsImagePickerOpen(true)}
+            >
+              <ImagePlus />
             </Button>
           </ToolbarTooltip>
+        )}
+
+        {allowImageUpload && (
+          <ToolbarTooltip
+            label={
+              state.showImagePreview
+                ? "Hide Image Previews"
+                : "Show Image Previews"
+            }
+          >
+            <Toggle
+              size="sm"
+              pressed={state.showImagePreview}
+              aria-label="Image Previews"
+              onPressedChange={() => editor.commands.toggleImagePreview()}
+            >
+              {state.showImagePreview ? <Eye /> : <EyeOff />}
+            </Toggle>
+          </ToolbarTooltip>
+        )}
+
+        {isImagePickerOpen && (
+          <ImagePickerModal
+            isOpen={isImagePickerOpen}
+            onClose={() => setIsImagePickerOpen(false)}
+            onSelect={onImagesSelect}
+            multiple
+          />
         )}
 
         {insertableFields && Object.keys(insertableFields).length > 0 && (
