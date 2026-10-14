@@ -139,14 +139,15 @@ type JobScreeningResponseTypeOption = {
   value: JobScreeningResponseTypeEnum;
   label: string;
 };
-export const JOB_SCREENING_CUSTOM_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
-  [
-    JobScreeningResponseTypeEnum.YES_NO,
-    JobScreeningResponseTypeEnum.NUMERIC,
-  ].map((value) => ({
+export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
+  Object.values(JobScreeningResponseTypeEnum).map((value) => ({
     value,
     label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
   }));
+
+export const JOB_SCREENING_MIN_OPTIONS = 2;
+export const JOB_SCREENING_MAX_OPTIONS = 10;
+export const JOB_SCREENING_OPTION_MAX_LENGTH = 100;
 
 type JobScreeningYesNoAnswerOption = {
   value: JobScreeningYesNoAnswerEnum;

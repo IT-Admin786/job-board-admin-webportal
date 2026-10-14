@@ -10,11 +10,13 @@ import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-options-field";
 
 import {
-  JOB_SCREENING_CUSTOM_RESPONSE_TYPE_OPTIONS,
+  JOB_SCREENING_MIN_OPTIONS,
   JOB_SCREENING_QUESTION_LABELS,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
+  JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobScreeningQuestion,
@@ -41,14 +43,19 @@ export function JobScreeningQuestionModal({
   onSave,
   ...props
 }: JobScreeningQuestionModalProps) {
-  const { handleSubmit, control, reset, setValue } =
-    useForm<JobScreeningQuestion>({
-      resolver: zodResolver(jobScreeningQuestionSchema),
-      defaultValues,
-    });
-  const [type, responseType, question, options] = useWatch({
+  const {
+    handleSubmit,
     control,
-    name: ["type", "responseType", "question", "options"],
+    reset,
+    setValue,
+    formState: { errors },
+  } = useForm<JobScreeningQuestion>({
+    resolver: zodResolver(jobScreeningQuestionSchema),
+    defaultValues,
+  });
+  const [type, responseType, question, options, idealAnswer] = useWatch({
+    control,
+    name: ["type", "responseType", "question", "options", "idealAnswer"],
   });
   const answerOptions = getJobScreeningAnswerOptions(responseType, options);
   const operation = isEdit ? "Update" : "Add";
@@ -99,7 +106,7 @@ export function JobScreeningQuestionModal({
               name="responseType"
               control={control}
               render={({ field, fieldState }) => {
-                const option = JOB_SCREENING_CUSTOM_RESPONSE_TYPE_OPTIONS.find(
+                const option = JOB_SCREENING_RESPONSE_TYPE_OPTIONS.find(
                   (option) => option.value === field.value,
                 );
                 return (
@@ -109,7 +116,7 @@ export function JobScreeningQuestionModal({
                     emptyText="No Response Types Found"
                     comboboxProps={{
                       autoComplete: "off",
-                      items: JOB_SCREENING_CUSTOM_RESPONSE_TYPE_OPTIONS,
+                      items: JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
                       onValueChange: (option) => {
                         if (!option) return;
                         field.onChange(option.value);
@@ -117,7 +124,13 @@ export function JobScreeningQuestionModal({
                           "idealAnswer",
                           option.value === JobScreeningResponseTypeEnum.YES_NO
                             ? JobScreeningYesNoAnswerEnum.YES
-                            : "",
+                            : null,
+                        );
+                        setValue(
+                          "options",
+                          option.value === JobScreeningResponseTypeEnum.RADIO
+                            ? Array(JOB_SCREENING_MIN_OPTIONS).fill("")
+                            : null,
                         );
                       },
                       value: option || null,
@@ -151,7 +164,29 @@ export function JobScreeningQuestionModal({
           />
         )}
 
-        {responseType === JobScreeningResponseTypeEnum.NUMERIC ? (
+        {responseType === JobScreeningResponseTypeEnum.RADIO && (
+          <Controller
+            name="options"
+            control={control}
+            render={({ field }) => (
+              <JobScreeningOptionsField
+                options={field.value ?? []}
+                idealAnswer={idealAnswer}
+                onOptionsChange={field.onChange}
+                onIdealAnswerChange={(value) =>
+                  setValue("idealAnswer", value, { shouldDirty: true })
+                }
+                isReadOnly={!isCustom}
+                error={errors.options?.message ?? errors.idealAnswer?.message}
+                optionErrors={(field.value ?? []).map(
+                  (_, index) => errors.options?.[index]?.message,
+                )}
+              />
+            )}
+          />
+        )}
+
+        {responseType === JobScreeningResponseTypeEnum.NUMERIC && (
           <Controller
             name="idealAnswer"
             control={control}
@@ -170,7 +205,9 @@ export function JobScreeningQuestionModal({
               />
             )}
           />
-        ) : (
+        )}
+
+        {responseType === JobScreeningResponseTypeEnum.YES_NO && (
           <Controller
             name="idealAnswer"
             control={control}

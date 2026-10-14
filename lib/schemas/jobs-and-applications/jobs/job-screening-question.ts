@@ -4,6 +4,9 @@ import {
   JOB_SCREENING_CERTIFICATION_OPTIONS,
   JOB_SCREENING_EDUCATION_LEVEL_OPTIONS,
   JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS,
+  JOB_SCREENING_MAX_OPTIONS,
+  JOB_SCREENING_MIN_OPTIONS,
+  JOB_SCREENING_OPTION_MAX_LENGTH,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
 } from "@/lib/constants/jobs-and-applications";
 import {
@@ -25,7 +28,21 @@ export const jobScreeningQuestionSchema = z
       ),
     responseType: z.enum(JobScreeningResponseTypeEnum),
     country: z.string().trim().nullish(),
-    options: z.array(z.string()).nullish(),
+    options: z
+      .array(
+        z
+          .string()
+          .trim()
+          .max(
+            JOB_SCREENING_OPTION_MAX_LENGTH,
+            `Option must be at most ${JOB_SCREENING_OPTION_MAX_LENGTH} characters.`,
+          ),
+      )
+      .max(
+        JOB_SCREENING_MAX_OPTIONS,
+        `You can add at most ${JOB_SCREENING_MAX_OPTIONS} options.`,
+      )
+      .nullish(),
     idealAnswer: z.string().nullish(),
     isEssential: z.boolean(),
   })
@@ -40,14 +57,32 @@ export const jobScreeningQuestionSchema = z
         path: ["country"],
       });
     }
-    if (
-      val.type === JobScreeningQuestionTypeEnum.CUSTOM &&
-      val.responseType === JobScreeningResponseTypeEnum.RADIO
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Radio response type is only available for preset questions.",
-        path: ["responseType"],
+    if (val.responseType === JobScreeningResponseTypeEnum.RADIO) {
+      const options = val.options ?? [];
+      if (options.length < JOB_SCREENING_MIN_OPTIONS) {
+        ctx.addIssue({
+          code: "custom",
+          message: `Add at least ${JOB_SCREENING_MIN_OPTIONS} options.`,
+          path: ["options"],
+        });
+      }
+      options.forEach((option, index) => {
+        const value = option.trim();
+        if (!value) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Option is required.",
+            path: ["options", index],
+          });
+        } else if (
+          options.findIndex((other) => other.trim() === value) !== index
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Option must be unique.",
+            path: ["options", index],
+          });
+        }
       });
     }
     if (
