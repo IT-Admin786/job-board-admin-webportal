@@ -6,21 +6,21 @@ import { STATUS_OPTIONS } from "@/lib/constants";
 import { SelectOption } from "@/lib/types";
 import { useQueryParams } from "@/hooks/use-search-params";
 
-interface StatusFilterProps {
-  options?: SelectOption[];
-  label?: string;
-  paramKey?: string;
+interface DropdownFilterProps {
+  label: string;
+  paramKey: string;
+  options: SelectOption[];
 }
 
-export function StatusFilter({
-  options = STATUS_OPTIONS,
-  label = "Status",
-  paramKey = "status",
-}: StatusFilterProps) {
+export function DropdownFilter({
+  label,
+  paramKey,
+  options,
+}: DropdownFilterProps) {
   const { setParams, searchParams } = useQueryParams();
-  const selectedStatusId = searchParams.get(paramKey);
-  const selectedStatus =
-    options.find((option) => option.value === selectedStatusId) || options[0];
+  const selectedValue = searchParams.get(paramKey);
+  const selectedOption =
+    options.find((option) => option.value === selectedValue) || options[0];
 
   return (
     <SelectWithLabel
@@ -28,10 +28,10 @@ export function StatusFilter({
       orientation="horizontal"
       containerClassName="w-auto"
       comboboxProps={{
-        value: selectedStatus,
+        value: selectedOption,
         items: options,
         onValueChange: (option) => {
-          if (option && option.value !== selectedStatus?.value) {
+          if (option && option.value !== selectedOption?.value) {
             setParams({ [paramKey]: String(option.value), page: "1" });
           }
         },
@@ -42,4 +42,12 @@ export function StatusFilter({
       }}
     />
   );
+}
+
+interface StatusFilterProps {
+  options?: SelectOption[];
+}
+
+export function StatusFilter({ options = STATUS_OPTIONS }: StatusFilterProps) {
+  return <DropdownFilter label="Status" paramKey="status" options={options} />;
 }

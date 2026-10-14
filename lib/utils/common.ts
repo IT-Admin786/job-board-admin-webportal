@@ -9,7 +9,7 @@ import {
   BYTES_PER_KILOBYTE,
   DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
-  FILE_SIZE_UNITS,
+  FileSizeUnit,
   PATHS,
   SIDEBAR_EXCLUDED_PATHS,
   SLUG_MAX_LENGTH,
@@ -260,15 +260,16 @@ export function formatFileSize(
     return fallback;
   }
 
+  const fileSizeUnits = Object.values(FileSizeUnit);
   let size = bytes;
   let unitIndex = 0;
 
-  while (size >= BYTES_PER_KILOBYTE && unitIndex < FILE_SIZE_UNITS.length - 1) {
+  while (size >= BYTES_PER_KILOBYTE && unitIndex < fileSizeUnits.length - 1) {
     size /= BYTES_PER_KILOBYTE;
     unitIndex++;
   }
 
   const fractionDigits = unitIndex === 0 || Number.isInteger(size) ? 0 : 1;
 
-  return `${size.toFixed(fractionDigits)} ${FILE_SIZE_UNITS[unitIndex]}`;
+  return `${size.toFixed(fractionDigits)} ${fileSizeUnits[unitIndex]}`;
 }

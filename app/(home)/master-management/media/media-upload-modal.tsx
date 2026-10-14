@@ -13,11 +13,12 @@ import { DialogFooter } from "@/components/ui/dialog";
 
 import { uploadMedia } from "@/lib/api/master-management/media";
 import {
-  MEDIA_ACCEPTED_MIME_TYPES,
   MEDIA_MAX_FILE_SIZE_BYTES,
+  MediaMimeType,
 } from "@/lib/constants/master-management";
 import {
   mediaUploadDefaultValues,
+  MediaUploadFormInput,
   MediaUploadFormValues,
   mediaUploadSchema,
 } from "@/lib/schemas/master-management/media";
@@ -32,7 +33,7 @@ export function MediaUploadModal(props: ModalPropsWithoutChildren) {
     control,
     handleSubmit,
     formState: { isSubmitting },
-  } = useForm<MediaUploadFormValues>({
+  } = useForm<MediaUploadFormInput, unknown, MediaUploadFormValues>({
     resolver: zodResolver(mediaUploadSchema),
     defaultValues: mediaUploadDefaultValues,
   });
@@ -62,7 +63,7 @@ export function MediaUploadModal(props: ModalPropsWithoutChildren) {
     <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader
         title="Upload Media"
-        subtitle="Add an image or video to the media library"
+        subtitle="Add an image, video or document to the media library"
       />
       <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
         <Controller
@@ -71,8 +72,8 @@ export function MediaUploadModal(props: ModalPropsWithoutChildren) {
           render={({ field, fieldState }) => (
             <FileUpload
               label="File"
-              description={`JPEG, PNG, WebP, GIF, MP4 or WebM up to ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)}`}
-              accept={MEDIA_ACCEPTED_MIME_TYPES.join(",")}
+              description={`JPEG, PNG, WebP, GIF, MP4, WebM, PDF, DOC, DOCX or TXT up to ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)}`}
+              accept={Object.values(MediaMimeType).join(",")}
               required
               file={field.value ?? undefined}
               onFileChange={field.onChange}

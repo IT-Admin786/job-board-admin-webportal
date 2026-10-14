@@ -11,7 +11,7 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
-  StatusFilter,
+  DropdownFilter,
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -191,12 +191,12 @@ export function MediaList({ response }: MediaListProps) {
   return (
     <div className="space-y-4">
       <TableHeader
-        subtitle="Manage images and videos used across the portal"
+        subtitle="Manage images, videos and documents used across the portal"
         addLabel="Upload Media"
         onAdd={() => setIsUploadModalOpen(true)}
         onSearch={(query) => setParams({ search: query })}
       >
-        <StatusFilter
+        <DropdownFilter
           label="Type"
           paramKey="mediaType"
           options={MEDIA_TYPE_OPTIONS}

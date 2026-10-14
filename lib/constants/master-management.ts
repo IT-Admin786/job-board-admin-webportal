@@ -6,14 +6,18 @@ export const MEDIA_TYPE_OPTIONS: SelectOption[] = Object.values(MediaType).map(
   (mediaType) => ({ value: mediaType, label: capitalize(mediaType) }),
 );
 
-export const MEDIA_ACCEPTED_MIME_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "video/mp4",
-  "video/webm",
-];
+export enum MediaMimeType {
+  JPEG = "image/jpeg",
+  PNG = "image/png",
+  WEBP = "image/webp",
+  GIF = "image/gif",
+  MP4 = "video/mp4",
+  WEBM = "video/webm",
+  PDF = "application/pdf",
+  DOC = "application/msword",
+  DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  TXT = "text/plain",
+}
 
 export const MEDIA_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 

@@ -1,14 +1,18 @@
 import z from "zod";
 
 import {
-  MEDIA_ACCEPTED_MIME_TYPES,
   MEDIA_ALT_TEXT_MAX_LENGTH,
   MEDIA_MAX_FILE_SIZE_BYTES,
+  MediaMimeType,
 } from "@/lib/constants/master-management";
 import { MediaType } from "@/lib/types/master-management";
 import { formatFileSize } from "@/lib/utils";
 
-export const mediaTypeSchema = z.enum([MediaType.IMAGE, MediaType.VIDEO]);
+export const mediaTypeSchema = z.enum([
+  MediaType.IMAGE,
+  MediaType.VIDEO,
+  MediaType.DOCUMENT,
+]);
 
 const altTextSchema = z
   .string()
@@ -20,29 +24,22 @@ const altTextSchema = z
 
 export const mediaUploadSchema = z.object({
   file: z
-    .instanceof(File)
+    .file()
+    .mime(Object.values(MediaMimeType), "Unsupported file type.")
+    .max(
+      MEDIA_MAX_FILE_SIZE_BYTES,
+      `File must be ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)} or smaller.`,
+    )
     .nullable()
-    .superRefine((file, ctx) => {
-      if (!file) {
-        ctx.addIssue({ code: "custom", message: "File is required." });
-        return;
-      }
-      if (!MEDIA_ACCEPTED_MIME_TYPES.includes(file.type)) {
-        ctx.addIssue({ code: "custom", message: "Unsupported file type." });
-      }
-      if (file.size > MEDIA_MAX_FILE_SIZE_BYTES) {
-        ctx.addIssue({
-          code: "custom",
-          message: `File must be ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)} or smaller.`,
-        });
-      }
-    }),
+    .refine((file) => file !== null, "File is required."),
   altText: altTextSchema,
 });
 
-export type MediaUploadFormValues = z.infer<typeof mediaUploadSchema>;
+export type MediaUploadFormInput = z.input<typeof mediaUploadSchema>;
 
-export const mediaUploadDefaultValues: MediaUploadFormValues = {
+export type MediaUploadFormValues = z.output<typeof mediaUploadSchema>;
+
+export const mediaUploadDefaultValues: MediaUploadFormInput = {
   file: null,
   altText: "",
 };

@@ -170,7 +170,12 @@ export const BLOG_EXCERPT_MAX_LENGTH = 240;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
 
-export const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"];
+export enum FileSizeUnit {
+  BYTE = "B",
+  KILOBYTE = "KB",
+  MEGABYTE = "MB",
+  GIGABYTE = "GB",
+}
 
 export const BYTES_PER_KILOBYTE = 1024;
 
