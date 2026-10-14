@@ -8,17 +8,23 @@ import { useQueryParams } from "@/hooks/use-search-params";
 
 interface StatusFilterProps {
   options?: SelectOption[];
+  label?: string;
+  paramKey?: string;
 }
 
-export function StatusFilter({ options = STATUS_OPTIONS }: StatusFilterProps) {
+export function StatusFilter({
+  options = STATUS_OPTIONS,
+  label = "Status",
+  paramKey = "status",
+}: StatusFilterProps) {
   const { setParams, searchParams } = useQueryParams();
-  const selectedStatusId = searchParams.get("status");
+  const selectedStatusId = searchParams.get(paramKey);
   const selectedStatus =
     options.find((option) => option.value === selectedStatusId) || options[0];
 
   return (
     <SelectWithLabel
-      label="Status"
+      label={label}
       orientation="horizontal"
       containerClassName="w-auto"
       comboboxProps={{
@@ -26,7 +32,7 @@ export function StatusFilter({ options = STATUS_OPTIONS }: StatusFilterProps) {
         items: options,
         onValueChange: (option) => {
           if (option && option.value !== selectedStatus?.value) {
-            setParams({ status: String(option.value), page: "1" });
+            setParams({ [paramKey]: String(option.value), page: "1" });
           }
         },
       }}

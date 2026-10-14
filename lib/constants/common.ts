@@ -48,6 +48,7 @@ export const PATH_LABELS = {
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
   JOB_CATEGORIES: "Job Categories",
+  MEDIA: "Media",
   BLOG_MANAGEMENT: "Blog Management",
   BLOGS: "Blogs",
   BLOG_CREATE: "Blog Create",
@@ -71,6 +72,7 @@ export const PATHS = {
     CERTIFICATION_AREAS: "/master-management/certification-areas",
     SCHOOL_TYPES: "/master-management/school-types",
     JOB_CATEGORIES: "/master-management/job-categories",
+    MEDIA: "/master-management/media",
   },
   DISTRICT_AND_SCHOOL: {
     ADDRESS: "/district-and-school/address",
@@ -167,6 +169,10 @@ export const DEFAULT_PAGE_LIMIT = 10;
 export const BLOG_EXCERPT_MAX_LENGTH = 240;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
+
+export const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"];
+
+export const BYTES_PER_KILOBYTE = 1024;
 
 export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.ACTIVE, label: "Active" },
