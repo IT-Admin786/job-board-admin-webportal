@@ -11,6 +11,7 @@ import { cn, getPathLabelKeyFromPath } from "@/lib/utils";
 import { PageHeading } from "./page-heading";
 
 type TableHeaderProps = {
+  title?: string;
   subtitle?: string;
   onAdd?: () => void;
   onSearch?: (query: string) => void;
@@ -21,6 +22,7 @@ type TableHeaderProps = {
 };
 
 export function TableHeader({
+  title,
   subtitle,
   onAdd,
   addLabel,
@@ -30,17 +32,17 @@ export function TableHeader({
 }: TableHeaderProps) {
   const pathname = usePathname();
   const key = getPathLabelKeyFromPath(pathname);
-  let title = "No Title";
+  let pathTitle = "No Title";
 
   if (pathname !== PATHS.HOME && key !== "HOME") {
-    title = PATH_LABELS[key];
+    pathTitle = PATH_LABELS[key];
   }
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-end gap-4">
         <div>
-          <PageHeading>{title}</PageHeading>
+          <PageHeading>{title ?? pathTitle}</PageHeading>
           {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
         </div>
 

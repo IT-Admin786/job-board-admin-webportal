@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Check, Eye, Trash, X } from "lucide-react";
+import { ClipboardCheck, CornerLeftUp, Eye, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -39,7 +39,8 @@ import { useTable } from "@/hooks/use-table";
 
 function getBlogCommentColumns(
   onViewReplies: (blogComment: BlogComment) => void,
-  onChangeStatus: (blogComment: BlogComment, status: BlogCommentStatus) => void,
+  onViewParent: (blogComment: BlogComment) => void,
+  onReview: (blogComment: BlogComment) => void,
   onDelete: (blogComment: BlogComment) => void,
 ): ColumnDef<BlogComment>[] {
   return [
@@ -62,7 +63,7 @@ function getBlogCommentColumns(
       cell: ({ row }) => row.original.phone ?? "-",
     },
     {
-      accessorKey: "parentCommentId",
+      id: "type",
       header: "Type",
       cell: ({ row }) => (
         <Badge variant="outline">{getBlogCommentType(row.original)}</Badge>
@@ -100,23 +101,24 @@ function getBlogCommentColumns(
             icon: Eye,
             onClick: () => onViewReplies(blogComment),
           },
-          ...(blogComment.status === BlogCommentStatus.APPROVED ||
-          blogComment.status === BlogCommentStatus.REJECTED
-            ? []
-            : [
+          ...(blogComment.parentCommentId
+            ? [
                 {
-                  label: "Approve",
-                  icon: Check,
-                  onClick: () =>
-                    onChangeStatus(blogComment, BlogCommentStatus.APPROVED),
+                  label: "View Parent",
+                  icon: CornerLeftUp,
+                  onClick: () => onViewParent(blogComment),
                 },
+              ]
+            : []),
+          ...(blogComment.status === BlogCommentStatus.PENDING
+            ? [
                 {
-                  label: "Reject",
-                  icon: X,
-                  onClick: () =>
-                    onChangeStatus(blogComment, BlogCommentStatus.REJECTED),
+                  label: "Review",
+                  icon: ClipboardCheck,
+                  onClick: () => onReview(blogComment),
                 },
-              ]),
+              ]
+            : []),
           {
             label: "Delete",
             icon: Trash,
@@ -151,13 +153,13 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
   const [selectedBlogComment, setSelectedBlogComment] = useState<BlogComment>();
-  const [nextStatus, setNextStatus] = useState<BlogCommentStatus>();
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const handleClose = () => {
+    setIsReviewModalOpen(false);
     setIsDeleteModalOpen(false);
-    setNextStatus(undefined);
     setSelectedBlogComment(undefined);
   };
 
@@ -167,12 +169,15 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
     );
   };
 
-  const onChangeStatus = (
-    blogComment: BlogComment,
-    status: BlogCommentStatus,
-  ) => {
+  const onViewParent = ({ blogId, parentCommentId }: BlogComment) => {
+    if (!parentCommentId) return;
+
+    router.push(getBlogCommentDetailPath(blogId, parentCommentId));
+  };
+
+  const onReview = (blogComment: BlogComment) => {
     setSelectedBlogComment(blogComment);
-    setNextStatus(status);
+    setIsReviewModalOpen(true);
   };
 
   const onDelete = (blogComment: BlogComment) => {
@@ -180,12 +185,12 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
     setIsDeleteModalOpen(true);
   };
 
-  const onChangeStatusConfirm = async () => {
-    if (!selectedBlogComment || !nextStatus) return;
+  const onReviewConfirm = async (status: BlogCommentStatus) => {
+    if (!selectedBlogComment) return;
 
     setIsLoading(true);
     const response =
-      nextStatus === BlogCommentStatus.APPROVED
+      status === BlogCommentStatus.APPROVED
         ? await approveBlogComment(selectedBlogComment)
         : await rejectBlogComment(selectedBlogComment);
 
@@ -217,7 +222,8 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
 
   const columns = getBlogCommentColumns(
     onViewReplies,
-    onChangeStatus,
+    onViewParent,
+    onReview,
     onDelete,
   );
   const blogComments = useMemo(
@@ -225,12 +231,11 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
     [response.data],
   );
   const table = useTable<BlogComment>(blogComments, columns);
-  const statusLabel =
-    nextStatus === BlogCommentStatus.APPROVED ? "Approve" : "Reject";
 
   return (
     <div className="space-y-4">
       <TableHeader
+        title="Blog Comments"
         subtitle="Review and moderate comments on this blog"
         searchPlaceholder="Search by comment or email"
         onSearch={(query) => setParams({ search: query, page: "1" })}
@@ -243,17 +248,21 @@ export function BlogCommentList({ response }: BlogCommentListProps) {
       <CommonPagination total={response.total} page={page} limit={limit} />
 
       <ConfirmModal
-        title={`${statusLabel} this comment?`}
-        subtitle={`Are you sure you want to ${statusLabel.toLowerCase()} this comment?`}
-        confirmLabel={statusLabel}
-        isOpen={nextStatus !== undefined}
+        title="Review this comment"
+        subtitle="Approve or reject this comment."
+        confirmLabel="Approve"
+        cancelLabel="Reject"
+        isOpen={isReviewModalOpen}
         onClose={handleClose}
-        onConfirm={onChangeStatusConfirm}
-        variant={
-          nextStatus === BlogCommentStatus.REJECTED ? "destructive" : "default"
-        }
+        onConfirm={() => onReviewConfirm(BlogCommentStatus.APPROVED)}
+        onCancel={() => onReviewConfirm(BlogCommentStatus.REJECTED)}
         isLoading={isLoading}
-      />
+      >
+        <div className="max-h-60 overflow-y-auto text-sm flex flex-col gap-1 border border-border p-2 rounded-lg">
+          <span className="font-semibold">Comment </span>
+          <p>{selectedBlogComment?.comment}</p>
+        </div>
+      </ConfirmModal>
 
       <ConfirmModal
         title="Delete this comment?"
