@@ -4,6 +4,9 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
+  JobScreeningQuestionTypeEnum,
+  JobScreeningResponseTypeEnum,
+  JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
 } from "@/lib/types/jobs-and-applications";
 import { capitalize } from "@/lib/utils";
@@ -105,4 +108,81 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
     value: JobShowPayByEnum.ANNUALLY,
     label: capitalize(JobShowPayByEnum.ANNUALLY),
   },
+];
+
+export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
+
+export const JOB_SCREENING_QUESTION_LABELS: Record<
+  JobScreeningQuestionTypeEnum,
+  string
+> = {
+  [JobScreeningQuestionTypeEnum.WORK_AUTHORIZATION]: "Work Authorization",
+  [JobScreeningQuestionTypeEnum.YEARS_OF_EXPERIENCE]: "Years of Experience",
+  [JobScreeningQuestionTypeEnum.EDUCATION_LEVEL]: "Education Level",
+  [JobScreeningQuestionTypeEnum.BACKGROUND_CHECK]: "Background Check",
+  [JobScreeningQuestionTypeEnum.DRIVERS_LICENSE]: "Driver's License",
+  [JobScreeningQuestionTypeEnum.LANGUAGE_PROFICIENCY]: "Language Proficiency",
+  [JobScreeningQuestionTypeEnum.CERTIFICATION]: "Certification / License",
+  [JobScreeningQuestionTypeEnum.CUSTOM]: "Custom Question",
+};
+
+export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
+  JobScreeningResponseTypeEnum,
+  string
+> = {
+  [JobScreeningResponseTypeEnum.YES_NO]: "Yes / No",
+  [JobScreeningResponseTypeEnum.NUMERIC]: "Numeric",
+  [JobScreeningResponseTypeEnum.RADIO]: "Radio",
+};
+
+type JobScreeningResponseTypeOption = {
+  value: JobScreeningResponseTypeEnum;
+  label: string;
+};
+export const JOB_SCREENING_CUSTOM_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
+  [
+    JobScreeningResponseTypeEnum.YES_NO,
+    JobScreeningResponseTypeEnum.NUMERIC,
+  ].map((value) => ({
+    value,
+    label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
+  }));
+
+type JobScreeningYesNoAnswerOption = {
+  value: JobScreeningYesNoAnswerEnum;
+  label: string;
+};
+export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: JobScreeningYesNoAnswerOption[] =
+  [
+    {
+      value: JobScreeningYesNoAnswerEnum.YES,
+      label: capitalize(JobScreeningYesNoAnswerEnum.YES),
+    },
+    {
+      value: JobScreeningYesNoAnswerEnum.NO,
+      label: capitalize(JobScreeningYesNoAnswerEnum.NO),
+    },
+  ];
+
+export const JOB_SCREENING_EDUCATION_LEVEL_OPTIONS = [
+  "High School Diploma",
+  "Associate's Degree",
+  "Bachelor's Degree",
+  "Master's Degree",
+  "Doctorate",
+];
+
+export const JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS = [
+  "Basic",
+  "Conversational",
+  "Professional",
+  "Fluent",
+  "Native",
+];
+
+export const JOB_SCREENING_CERTIFICATION_OPTIONS = [
+  "None",
+  "Provisional / Initial",
+  "Standard / Professional",
+  "Advanced / Master",
 ];

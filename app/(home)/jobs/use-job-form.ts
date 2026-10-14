@@ -24,11 +24,14 @@ import {
   JobDetailsOutput,
   jobDetailsSchema,
   jobDetailsUpdateSchema,
+  JobScreeningQuestions,
+  jobScreeningQuestionsDefaultValues,
+  jobScreeningQuestionsSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
 
 export function useJobForm(job?: ApiJob) {
-  const stepLength = 4;
+  const stepLength = 5;
   const router = useRouter();
   const [currentJob, setCurrentJob] = useState<ApiJob | undefined>(job);
   const isEdit = currentJob !== undefined;
@@ -73,6 +76,11 @@ export function useJobForm(job?: ApiJob) {
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
     defaultValues: isEdit ? jobCompensationSchema.parse(currentJob) : undefined,
+  });
+
+  const screeningForm = useForm<JobScreeningQuestions>({
+    resolver: zodResolver(jobScreeningQuestionsSchema),
+    defaultValues: jobScreeningQuestionsDefaultValues,
   });
 
   const onDetailSubmit = async (data: JobDetailsOutput) => {
@@ -142,6 +150,8 @@ export function useJobForm(job?: ApiJob) {
           await triggerDescriptionSubmit();
           return isDescriptionFormValid;
         case 4:
+          return await screeningForm.trigger();
+        case 5:
           if (!currentJob?.jobId) {
             debugLog.error(
               "No Job ID during review, Please check the currentJob list",
@@ -200,6 +210,7 @@ export function useJobForm(job?: ApiJob) {
     detailForm,
     descriptionForm,
     compensationForm,
+    screeningForm,
     stepLength,
     isSubmitting,
     stepValidations,
