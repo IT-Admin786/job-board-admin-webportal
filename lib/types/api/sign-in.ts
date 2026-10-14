@@ -5,4 +5,5 @@ export type LoginPayload = {
 
 export type LoginResponseData = {
   accessToken: string;
+  refreshToken: string;
 };

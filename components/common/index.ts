@@ -4,6 +4,7 @@ export * from "./common-pagination";
 export * from "./common-table";
 export * from "./confirm-modal";
 export * from "./detail-field";
+export * from "./file-upload";
 export * from "./html-editor";
 export * from "./input-with-label";
 export * from "./modal";
