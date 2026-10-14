@@ -6,8 +6,10 @@ import { twMerge } from "tailwind-merge";
 import { ZodError } from "zod";
 
 import {
+  BYTES_PER_KILOBYTE,
   DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
+  FILE_SIZE_UNITS,
   PATHS,
   SIDEBAR_EXCLUDED_PATHS,
   SLUG_MAX_LENGTH,
@@ -248,4 +250,25 @@ export function toFormData(values: Record<string, unknown>): FormData {
   });
 
   return formData;
+}
+
+export function formatFileSize(
+  bytes: number | null | undefined,
+  fallback: string = "-",
+): string {
+  if (bytes === null || bytes === undefined) {
+    return fallback;
+  }
+
+  let size = bytes;
+  let unitIndex = 0;
+
+  while (size >= BYTES_PER_KILOBYTE && unitIndex < FILE_SIZE_UNITS.length - 1) {
+    size /= BYTES_PER_KILOBYTE;
+    unitIndex++;
+  }
+
+  const fractionDigits = unitIndex === 0 || Number.isInteger(size) ? 0 : 1;
+
+  return `${size.toFixed(fractionDigits)} ${FILE_SIZE_UNITS[unitIndex]}`;
 }
