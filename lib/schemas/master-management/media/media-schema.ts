@@ -2,7 +2,7 @@ import z from "zod";
 
 import {
   MEDIA_ALT_TEXT_MAX_LENGTH,
-  MEDIA_MAX_FILE_SIZE_BYTES,
+  MEDIA_MAX_FILE_SIZES,
   MediaMimeType,
 } from "@/lib/constants/master-management";
 import { MediaType } from "@/lib/types/master-management";
@@ -25,10 +25,16 @@ const altTextSchema = z
 const mediaFileSchema = z
   .file()
   .mime(Object.values(MediaMimeType), "Unsupported file type.")
-  .max(
-    MEDIA_MAX_FILE_SIZE_BYTES,
-    `File must be ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)} or smaller.`,
-  );
+  .superRefine((file, ctx) => {
+    const maxSize = MEDIA_MAX_FILE_SIZES[file.type];
+
+    if (maxSize && file.size > maxSize) {
+      ctx.addIssue({
+        code: "custom",
+        message: `File must be ${formatFileSize(maxSize)} or smaller.`,
+      });
+    }
+  });
 
 export const mediaUploadSchema = z.object({
   file: mediaFileSchema

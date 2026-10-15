@@ -19,8 +19,25 @@ export enum MediaMimeType {
   TXT = "text/plain",
 }
 
-export const MEDIA_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MB = 1024 * 1024;
+const IMAGE_MAX_SIZE = 10 * MB;
+const VIDEO_MAX_SIZE = 250 * MB;
+const DOCUMENT_MAX_SIZE = 25 * MB;
+const TEXT_MAX_SIZE = 5 * MB;
 
-export const MEDIA_FILE_DESCRIPTION = `JPEG, PNG, WebP, GIF, MP4, WebM, PDF, DOC, DOCX or TXT up to ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)}`;
+export const MEDIA_MAX_FILE_SIZES: Record<string, number> = {
+  [MediaMimeType.JPEG]: IMAGE_MAX_SIZE,
+  [MediaMimeType.PNG]: IMAGE_MAX_SIZE,
+  [MediaMimeType.WEBP]: IMAGE_MAX_SIZE,
+  [MediaMimeType.GIF]: IMAGE_MAX_SIZE,
+  [MediaMimeType.MP4]: VIDEO_MAX_SIZE,
+  [MediaMimeType.WEBM]: VIDEO_MAX_SIZE,
+  [MediaMimeType.PDF]: DOCUMENT_MAX_SIZE,
+  [MediaMimeType.DOC]: DOCUMENT_MAX_SIZE,
+  [MediaMimeType.DOCX]: DOCUMENT_MAX_SIZE,
+  [MediaMimeType.TXT]: TEXT_MAX_SIZE,
+} satisfies Record<MediaMimeType, number>;
+
+export const MEDIA_FILE_DESCRIPTION = `Images up to ${formatFileSize(IMAGE_MAX_SIZE)}, videos up to ${formatFileSize(VIDEO_MAX_SIZE)}, PDF/DOC/DOCX up to ${formatFileSize(DOCUMENT_MAX_SIZE)}, TXT up to ${formatFileSize(TEXT_MAX_SIZE)}`;
 
 export const MEDIA_ALT_TEXT_MAX_LENGTH = 255;
