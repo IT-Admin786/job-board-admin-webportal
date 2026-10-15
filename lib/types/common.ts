@@ -54,6 +54,7 @@ export interface ModalProps {
   children: React.ReactNode;
   trigger?: React.ReactElement;
   isDissmissable?: boolean;
+  className?: string;
 }
 export type ModalPropsWithoutChildren = Omit<ModalProps, "children">;
 

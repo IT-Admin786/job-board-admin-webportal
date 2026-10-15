@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { MediaEditModal } from "@/app/(home)/master-management/media/media-edit-modal";
 import { MediaPreview } from "@/app/(home)/master-management/media/media-preview";
 import { MediaUploadModal } from "@/app/(home)/master-management/media/media-upload-modal";
+import { MediaViewModal } from "@/app/(home)/master-management/media/media-view-modal";
 
 import { deleteMedia, restoreMedia } from "@/lib/api/master-management/media";
 import { DateFormat } from "@/lib/constants";
@@ -34,12 +35,14 @@ import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 interface MediaColumnActions {
+  onView: (media: Media) => void;
   onCopyUrl: (media: Media) => void;
   onEdit: (media: Media) => void;
   onDelete: (media: Media) => void;
 }
 
 function getMediaColumns({
+  onView,
   onCopyUrl,
   onEdit,
   onDelete,
@@ -48,7 +51,16 @@ function getMediaColumns({
     {
       id: "preview",
       header: "Preview",
-      cell: ({ row }) => <MediaPreview media={row.original} />,
+      cell: ({ row }) => (
+        <button
+          type="button"
+          aria-label={`View ${row.original.fileName}`}
+          className="cursor-pointer rounded-md transition hover:opacity-80"
+          onClick={() => onView(row.original)}
+        >
+          <MediaPreview media={row.original} />
+        </button>
+      ),
     },
     {
       accessorKey: "fileName",
@@ -119,6 +131,7 @@ interface MediaListProps {
 
 export function MediaList({ response }: MediaListProps) {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
@@ -132,9 +145,15 @@ export function MediaList({ response }: MediaListProps) {
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
   const handleClose = () => {
+    setIsViewModalOpen(false);
     setIsEditModalOpen(false);
     setIsDeleteModalOpen(false);
     setSelectedMedia(undefined);
+  };
+
+  const onView = (media: Media) => {
+    setSelectedMedia(media);
+    setIsViewModalOpen(true);
   };
 
   const onCopyUrl = async (media: Media) => {
@@ -185,7 +204,12 @@ export function MediaList({ response }: MediaListProps) {
     });
   };
 
-  const columns = getMediaColumns({ onCopyUrl, onEdit, onDelete });
+  const columns = getMediaColumns({
+    onView,
+    onCopyUrl,
+    onEdit,
+    onDelete,
+  });
   const table = useTable<Media>(response.data || [], columns);
 
   return (
@@ -210,6 +234,12 @@ export function MediaList({ response }: MediaListProps) {
       <MediaUploadModal
         isOpen={isUploadModalOpen}
         onClose={() => setIsUploadModalOpen(false)}
+      />
+
+      <MediaViewModal
+        media={selectedMedia}
+        isOpen={isViewModalOpen}
+        onClose={handleClose}
       />
 
       <MediaEditModal

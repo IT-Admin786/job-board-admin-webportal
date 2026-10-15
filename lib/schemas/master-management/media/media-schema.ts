@@ -22,14 +22,16 @@ const altTextSchema = z
     `Alt Text must be at most ${MEDIA_ALT_TEXT_MAX_LENGTH} characters.`,
   );
 
+const mediaFileSchema = z
+  .file()
+  .mime(Object.values(MediaMimeType), "Unsupported file type.")
+  .max(
+    MEDIA_MAX_FILE_SIZE_BYTES,
+    `File must be ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)} or smaller.`,
+  );
+
 export const mediaUploadSchema = z.object({
-  file: z
-    .file()
-    .mime(Object.values(MediaMimeType), "Unsupported file type.")
-    .max(
-      MEDIA_MAX_FILE_SIZE_BYTES,
-      `File must be ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)} or smaller.`,
-    )
+  file: mediaFileSchema
     .nullable()
     .refine((file) => file !== null, "File is required."),
   altText: altTextSchema,
@@ -45,12 +47,14 @@ export const mediaUploadDefaultValues: MediaUploadFormInput = {
 };
 
 export const mediaUpdateSchema = z.object({
+  file: mediaFileSchema.nullable(),
   altText: altTextSchema,
 });
 
 export type MediaUpdateFormValues = z.infer<typeof mediaUpdateSchema>;
 
 export const mediaUpdateDefaultValues: MediaUpdateFormValues = {
+  file: null,
   altText: "",
 };
 

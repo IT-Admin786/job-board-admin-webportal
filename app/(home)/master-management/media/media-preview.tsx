@@ -20,18 +20,14 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
 
   if (media.mediaType === MediaType.DOCUMENT) {
     return (
-      <a
-        href={media.fileUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Open ${media.fileName}`}
+      <div
         className={cn(
           previewClassName,
-          "flex min-h-12 items-center justify-center text-muted-foreground hover:text-foreground",
+          "flex min-h-12 items-center justify-center text-muted-foreground",
         )}
       >
         <FileText className="size-6" />
-      </a>
+      </div>
     );
   }
 

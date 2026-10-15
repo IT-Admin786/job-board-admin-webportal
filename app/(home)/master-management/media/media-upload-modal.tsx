@@ -13,7 +13,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 
 import { uploadMedia } from "@/lib/api/master-management/media";
 import {
-  MEDIA_MAX_FILE_SIZE_BYTES,
+  MEDIA_FILE_DESCRIPTION,
   MediaMimeType,
 } from "@/lib/constants/master-management";
 import {
@@ -23,7 +23,7 @@ import {
   mediaUploadSchema,
 } from "@/lib/schemas/master-management/media";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import { formatFileSize, getApiMessage } from "@/lib/utils";
+import { getApiMessage } from "@/lib/utils";
 
 export function MediaUploadModal(props: ModalPropsWithoutChildren) {
   const router = useRouter();
@@ -65,14 +65,14 @@ export function MediaUploadModal(props: ModalPropsWithoutChildren) {
         title="Upload Media"
         subtitle="Add an image, video or document to the media library"
       />
-      <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+      <form className="min-w-0 space-y-6" onSubmit={handleSubmit(onSubmit)}>
         <Controller
           name="file"
           control={control}
           render={({ field, fieldState }) => (
             <FileUpload
               label="File"
-              description={`JPEG, PNG, WebP, GIF, MP4, WebM, PDF, DOC, DOCX or TXT up to ${formatFileSize(MEDIA_MAX_FILE_SIZE_BYTES)}`}
+              description={MEDIA_FILE_DESCRIPTION}
               accept={Object.values(MediaMimeType).join(",")}
               required
               file={field.value ?? undefined}
