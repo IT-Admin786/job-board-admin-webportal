@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import Image from "next/image";
 
 import { Media } from "@/lib/schemas/master-management/media";
@@ -16,6 +17,19 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
     "size-12 rounded-md border border-border bg-muted object-cover",
     className,
   );
+
+  if (media.mediaType === MediaType.DOCUMENT) {
+    return (
+      <div
+        className={cn(
+          previewClassName,
+          "flex min-h-12 items-center justify-center text-muted-foreground",
+        )}
+      >
+        <FileText className="size-6" />
+      </div>
+    );
+  }
 
   if (media.mediaType === MediaType.VIDEO) {
     return (

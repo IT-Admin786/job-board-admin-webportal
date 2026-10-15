@@ -4,6 +4,7 @@ export enum MediaType {
   ALL = "all",
   IMAGE = "image",
   VIDEO = "video",
+  DOCUMENT = "document",
 }
 
 export type MediaQueryParams = BaseApiQueryParams & {

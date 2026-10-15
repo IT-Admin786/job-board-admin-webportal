@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
 import { ModalProps } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Modal = ({
   isOpen,
@@ -8,6 +9,7 @@ export const Modal = ({
   children,
   trigger,
   isDissmissable,
+  className,
   ...props
 }: ModalProps) => {
   return (
@@ -20,7 +22,10 @@ export const Modal = ({
       {trigger && <DialogTrigger render={trigger} />}
       <DialogContent
         isDissmissable={isDissmissable}
-        className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card text-foreground border-border"
+        className={cn(
+          "max-w-4xl max-h-[90vh] overflow-y-auto bg-card text-foreground border-border",
+          className,
+        )}
       >
         {children}
       </DialogContent>
