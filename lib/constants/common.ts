@@ -179,6 +179,22 @@ export enum FileSizeUnit {
 
 export const BYTES_PER_KILOBYTE = 1024;
 
+export const YOUTUBE_EMBED_BASE_URL = "https://www.youtube-nocookie.com/embed/";
+
+export const YOUTUBE_SHORT_LINK_HOST = "youtu.be";
+
+export const YOUTUBE_HOSTS = ["youtube.com", "youtube-nocookie.com"];
+
+export const YOUTUBE_VIDEO_PATH_PREFIXES = ["embed", "shorts", "live", "v"];
+
+export const YOUTUBE_BRAND_COLORS = {
+  RED: "#FF0000",
+  WHITE: "#FFFFFF",
+} as const;
+
+export const YOUTUBE_IFRAME_ALLOW =
+  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
 export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.ACTIVE, label: "Active" },
   { value: StatusEnum.INACTIVE, label: "Inactive" },

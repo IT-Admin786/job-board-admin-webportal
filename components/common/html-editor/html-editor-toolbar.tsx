@@ -21,12 +21,22 @@ import {
   Underline,
   Undo2,
   Variable,
+  Video,
 } from "lucide-react";
 import * as React from "react";
 
 import { ActionMenu } from "@/components/common/action-menu";
-import { htmlEditorVariants } from "@/components/common/html-editor";
-import { ImagePickerModal } from "@/components/common/image-picker-modal";
+import {
+  EditorMediaNode,
+  getEditorMediaSources,
+  htmlEditorVariants,
+} from "@/components/common/html-editor";
+import {
+  MediaPickerModal,
+  MediaPickerSelection,
+  MediaPickerType,
+} from "@/components/common/media-picker-modal";
+import { YoutubeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -44,8 +54,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { ApiImage } from "@/lib/schemas/media";
 import { InsertableFieldLabels } from "@/lib/types/common-components";
+import { MediaType } from "@/lib/types/master-management";
+import { getYoutubeEmbedUrl } from "@/lib/utils";
 
 interface HtmlEditorToolbarProps extends VariantProps<
   typeof htmlEditorVariants
@@ -53,6 +64,8 @@ interface HtmlEditorToolbarProps extends VariantProps<
   editor: Editor | null;
   insertableFields?: InsertableFieldLabels;
   allowImageUpload?: boolean;
+  allowVideoUpload?: boolean;
+  allowYoutubeEmbed?: boolean;
 }
 
 interface ToolbarTooltipProps {
@@ -74,6 +87,8 @@ function HtmlEditorToolbar({
   variant = "simple",
   insertableFields,
   allowImageUpload = false,
+  allowVideoUpload = false,
+  allowYoutubeEmbed = false,
 }: HtmlEditorToolbarProps) {
   const state = useEditorState({
     editor,
@@ -124,7 +139,7 @@ function HtmlEditorToolbar({
         activeBlocks,
         isLink: editor.isActive("link"),
         linkHref: editor.getAttributes("link").href,
-        showImagePreview: editor.storage.image.showPreview,
+        showMediaPreview: editor.storage.editorMedia.showPreview,
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
       };
@@ -133,7 +148,11 @@ function HtmlEditorToolbar({
 
   const [linkUrl, setLinkUrl] = React.useState("");
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
-  const [isImagePickerOpen, setIsImagePickerOpen] = React.useState(false);
+  const [pickerMediaType, setPickerMediaType] =
+    React.useState<MediaPickerType | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = React.useState("");
+  const [youtubeError, setYoutubeError] = React.useState<string>();
+  const [isYoutubePopoverOpen, setIsYoutubePopoverOpen] = React.useState(false);
 
   if (!editor || !state) {
     return <></>;
@@ -169,11 +188,46 @@ function HtmlEditorToolbar({
     setIsLinkPopoverOpen(false);
   };
 
-  const onImagesSelect = (images: ApiImage[]) =>
+  const pickerNodeName =
+    pickerMediaType === MediaType.VIDEO
+      ? EditorMediaNode.VIDEO
+      : EditorMediaNode.IMAGE;
+
+  const onYoutubePopoverOpenChange = (open: boolean) => {
+    setIsYoutubePopoverOpen(open);
+    setYoutubeUrl("");
+    setYoutubeError(undefined);
+  };
+
+  const onEmbedYoutube = () => {
+    const embedUrl = getYoutubeEmbedUrl(youtubeUrl);
+
+    if (!embedUrl) {
+      setYoutubeError("Enter a valid YouTube video link.");
+      return;
+    }
+
     editor
       .chain()
       .focus()
-      .insertImages(images.map(({ url, name }) => ({ src: url, alt: name })))
+      .insertMedia(EditorMediaNode.YOUTUBE, [{ src: embedUrl }])
+      .run();
+    onYoutubePopoverOpenChange(false);
+  };
+
+  const onMediaSelect = ({ added, removedUrls }: MediaPickerSelection) =>
+    editor
+      .chain()
+      .focus()
+      .removeMediaBySrc(pickerNodeName, removedUrls)
+      .insertMedia(
+        pickerNodeName,
+        added.map(({ fileUrl, fileName, altText }) =>
+          pickerNodeName === EditorMediaNode.VIDEO
+            ? { src: fileUrl, title: altText || fileName }
+            : { src: fileUrl, alt: altText || fileName },
+        ),
+      )
       .run();
 
   return (
@@ -344,38 +398,103 @@ function HtmlEditorToolbar({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Image"
-              onClick={() => setIsImagePickerOpen(true)}
+              aria-label="Insert Images"
+              onClick={() => setPickerMediaType(MediaType.IMAGE)}
             >
               <ImagePlus />
             </Button>
           </ToolbarTooltip>
         )}
 
-        {allowImageUpload && (
+        {allowVideoUpload && (
+          <ToolbarTooltip label="Insert Videos">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Insert Videos"
+              onClick={() => setPickerMediaType(MediaType.VIDEO)}
+            >
+              <Video />
+            </Button>
+          </ToolbarTooltip>
+        )}
+
+        {allowYoutubeEmbed && (
+          <Popover
+            open={isYoutubePopoverOpen}
+            onOpenChange={onYoutubePopoverOpenChange}
+          >
+            <ToolbarTooltip label="Embed YouTube Video">
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Embed YouTube Video"
+                >
+                  <YoutubeIcon />
+                </Button>
+              </PopoverTrigger>
+            </ToolbarTooltip>
+            <PopoverContent className="w-80">
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={youtubeUrl}
+                  aria-invalid={Boolean(youtubeError)}
+                  onChange={(event) => {
+                    setYoutubeUrl(event.target.value);
+                    setYoutubeError(undefined);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      onEmbedYoutube();
+                    }
+                  }}
+                />
+                {youtubeError && (
+                  <p className="text-sm text-destructive">{youtubeError}</p>
+                )}
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!youtubeUrl.trim()}
+                    onClick={onEmbedYoutube}
+                  >
+                    Embed
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+
+        {(allowImageUpload || allowVideoUpload || allowYoutubeEmbed) && (
           <ToolbarTooltip
-            label={
-              state.showImagePreview
-                ? "Hide Image Previews"
-                : "Show Image Previews"
-            }
+            label={state.showMediaPreview ? "Hide Previews" : "Show Previews"}
           >
             <Toggle
               size="sm"
-              pressed={state.showImagePreview}
-              aria-label="Image Previews"
-              onPressedChange={() => editor.commands.toggleImagePreview()}
+              pressed={state.showMediaPreview}
+              aria-label="Media Previews"
+              onPressedChange={() => editor.commands.toggleMediaPreview()}
             >
-              {state.showImagePreview ? <Eye /> : <EyeOff />}
+              {state.showMediaPreview ? <Eye /> : <EyeOff />}
             </Toggle>
           </ToolbarTooltip>
         )}
 
-        {isImagePickerOpen && (
-          <ImagePickerModal
-            isOpen={isImagePickerOpen}
-            onClose={() => setIsImagePickerOpen(false)}
-            onSelect={onImagesSelect}
+        {pickerMediaType && (
+          <MediaPickerModal
+            isOpen
+            mediaType={pickerMediaType}
+            onClose={() => setPickerMediaType(null)}
+            onSelect={onMediaSelect}
+            defaultSelectedUrls={getEditorMediaSources(editor, pickerNodeName)}
             multiple
           />
         )}

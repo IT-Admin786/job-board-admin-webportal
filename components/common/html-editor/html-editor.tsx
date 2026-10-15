@@ -8,6 +8,9 @@ import * as React from "react";
 
 import {
   EditorImage,
+  EditorMedia,
+  EditorVideo,
+  EditorYoutube,
   FieldChip,
   HtmlEditorToolbar,
 } from "@/components/common/html-editor";
@@ -43,6 +46,8 @@ function HtmlEditor({
   editorClassName,
   insertableFields,
   allowImageUpload = false,
+  allowVideoUpload = false,
+  allowYoutubeEmbed = false,
   ref,
 }: HtmlEditorProps) {
   const isEditable = editable && !disabled;
@@ -56,6 +61,9 @@ function HtmlEditor({
           link: { openOnClick: false },
         }),
         EditorImage,
+        EditorVideo,
+        EditorYoutube,
+        EditorMedia,
         Placeholder.configure({ placeholder }),
         FieldChip,
       ],
@@ -116,6 +124,8 @@ function HtmlEditor({
         variant={variant}
         insertableFields={insertableFields}
         allowImageUpload={allowImageUpload}
+        allowVideoUpload={allowVideoUpload}
+        allowYoutubeEmbed={allowYoutubeEmbed}
       />
       <Separator />
       <EditorContent editor={editor} className="px-2.5 py-2" />
