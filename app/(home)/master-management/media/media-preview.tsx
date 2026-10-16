@@ -18,16 +18,16 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
     className,
   );
 
-  if (media.mediaType === MediaType.DOCUMENT) {
+  if (media.mediaType === MediaType.IMAGE) {
     return (
-      <div
-        className={cn(
-          previewClassName,
-          "flex min-h-12 items-center justify-center text-muted-foreground",
-        )}
-      >
-        <FileText className="size-6" />
-      </div>
+      <Image
+        src={media.fileUrl}
+        alt={media.altText || media.fileName}
+        width={THUMBNAIL_SIZE_PX}
+        height={THUMBNAIL_SIZE_PX}
+        unoptimized
+        className={previewClassName}
+      />
     );
   }
 
@@ -43,13 +43,13 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
   }
 
   return (
-    <Image
-      src={media.fileUrl}
-      alt={media.altText || media.fileName}
-      width={THUMBNAIL_SIZE_PX}
-      height={THUMBNAIL_SIZE_PX}
-      unoptimized
-      className={previewClassName}
-    />
+    <div
+      className={cn(
+        previewClassName,
+        "flex min-h-12 items-center justify-center text-muted-foreground",
+      )}
+    >
+      <FileText className="size-6" />
+    </div>
   );
 }

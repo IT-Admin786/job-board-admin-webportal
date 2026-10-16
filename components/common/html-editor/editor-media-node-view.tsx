@@ -12,12 +12,13 @@ import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { YOUTUBE_IFRAME_ALLOW } from "@/lib/constants";
+import { SvgIcon } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MEDIA_NODE_DETAILS: Record<
   EditorMediaNode,
   {
-    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    icon: SvgIcon;
     fallbackName: string;
   }
 > = {

@@ -15,6 +15,7 @@ import {
   TableHeader,
 } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { MediaEditModal } from "@/app/(home)/master-management/media/media-edit-modal";
 import { MediaPreview } from "@/app/(home)/master-management/media/media-preview";
 import { MediaUploadModal } from "@/app/(home)/master-management/media/media-upload-modal";
@@ -52,14 +53,14 @@ function getMediaColumns({
       id: "preview",
       header: "Preview",
       cell: ({ row }) => (
-        <button
+        <Button
           type="button"
+          variant="ghost"
           aria-label={`View ${row.original.fileName}`}
-          className="cursor-pointer rounded-md transition hover:opacity-80"
           onClick={() => onView(row.original)}
         >
-          <MediaPreview media={row.original} />
-        </button>
+          <MediaPreview media={row.original} className="object-cover" />
+        </Button>
       ),
     },
     {

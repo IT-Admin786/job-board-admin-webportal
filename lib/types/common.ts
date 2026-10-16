@@ -42,6 +42,10 @@ export type PathTree = Partial<{
 
 export type PathIcon = Partial<{ [x in PathLabelKey]: LucideIcon }>;
 
+export type SvgIconProps = React.SVGProps<SVGSVGElement>;
+
+export type SvgIcon = React.ComponentType<SvgIconProps>;
+
 export type PathIconKeys = keyof typeof PATH_ICONS;
 
 export interface CustomAccordionTriggerProps extends AccordionTriggerProps {

@@ -12,6 +12,7 @@ export const mediaTypeSchema = z.enum([
   MediaType.IMAGE,
   MediaType.VIDEO,
   MediaType.DOCUMENT,
+  MediaType.TEXT,
 ]);
 
 const altTextSchema = z
@@ -26,7 +27,10 @@ const mediaFileSchema = z
   .file()
   .mime(Object.values(MediaMimeType), "Unsupported file type.")
   .superRefine((file, ctx) => {
-    const maxSize = MEDIA_MAX_FILE_SIZES[file.type];
+    const mimeType = Object.values(MediaMimeType).find(
+      (type) => type === file.type,
+    );
+    const maxSize = mimeType && MEDIA_MAX_FILE_SIZES[mimeType];
 
     if (maxSize && file.size > maxSize) {
       ctx.addIssue({

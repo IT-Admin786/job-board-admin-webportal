@@ -1,13 +1,10 @@
-import * as React from "react";
-
 import { YOUTUBE_BRAND_COLORS } from "@/lib/constants";
+import { SvgIconProps } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ICON_SIZE_PX = 16;
 
-export type YoutubeIconProps = React.SVGProps<SVGSVGElement>;
-
-export function YoutubeIcon({ className, ...props }: YoutubeIconProps) {
+export function YoutubeIcon({ className, ...props }: SvgIconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
