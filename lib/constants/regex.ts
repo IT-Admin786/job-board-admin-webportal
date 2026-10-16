@@ -10,3 +10,6 @@ export const PASSWORD_LOWERCASE_REGEX = /[a-z]/;
 export const PASSWORD_NUMBER_REGEX = /[0-9]/;
 export const PASSWORD_SPECIAL_CHAR_REGEX = /[@$!%*?&]/;
 export const PASSWORD_NO_SPACE_REGEX = /\s/;
+export const YOUTUBE_VIDEO_ID_REGEX = /^[\w-]{11}$/;
+export const YOUTUBE_START_SECONDS_REGEX = /^(\d+)s?$/;
+export const YOUTUBE_HOST_PREFIX_REGEX = /^(www\.|m\.)/;
