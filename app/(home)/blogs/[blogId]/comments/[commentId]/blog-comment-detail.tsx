@@ -1,12 +1,11 @@
 "use client";
 
 import { ArrowLeft, Check, Eye, X } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { DetailField, PageHeading } from "@/components/common";
+import { ActionMenu, DetailField, PageHeading } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +20,7 @@ import {
 } from "@/lib/constants/blogs";
 import { DateFormat } from "@/lib/constants/common";
 import { ApiBlogComment, BlogComment } from "@/lib/schemas/blogs";
+import { ActionOption } from "@/lib/types";
 import { getApiMessage, safeDateFormat } from "@/lib/utils";
 import {
   getBlogCommentDetailPath,
@@ -42,21 +42,72 @@ function BlogCommentStatusBadge({ blogComment }: BlogCommentStatusBadgeProps) {
   );
 }
 
+interface Review {
+  blogCommentId: string;
+  status: BlogCommentStatus;
+}
+
+interface BlogCommentReviewActionsProps {
+  blogComment: BlogComment;
+  review?: Review;
+  onReview: (blogComment: BlogComment, status: BlogCommentStatus) => void;
+}
+
+function BlogCommentReviewActions({
+  blogComment,
+  review,
+  onReview,
+}: BlogCommentReviewActionsProps) {
+  if (blogComment.status !== BlogCommentStatus.PENDING) return null;
+
+  const isReviewing = (status: BlogCommentStatus) =>
+    review?.blogCommentId === blogComment.blogCommentId &&
+    review.status === status;
+
+  return (
+    <>
+      <Button
+        variant="destructive"
+        loading={isReviewing(BlogCommentStatus.REJECTED)}
+        disabled={review !== undefined}
+        onClick={() => onReview(blogComment, BlogCommentStatus.REJECTED)}
+      >
+        <X className="size-4" />
+        Reject
+      </Button>
+      <Button
+        loading={isReviewing(BlogCommentStatus.APPROVED)}
+        disabled={review !== undefined}
+        onClick={() => onReview(blogComment, BlogCommentStatus.APPROVED)}
+      >
+        <Check className="size-4" />
+        Approve
+      </Button>
+    </>
+  );
+}
+
 interface BlogCommentDetailProps {
   blogComment: ApiBlogComment;
 }
 
 export function BlogCommentDetail({ blogComment }: BlogCommentDetailProps) {
   const router = useRouter();
-  const { blogId, parentCommentId, replies, status } = blogComment;
-  const [reviewingStatus, setReviewingStatus] = useState<BlogCommentStatus>();
+  const { blogId, parentCommentId, replies } = blogComment;
+  const [review, setReview] = useState<Review>();
 
-  const onReview = async (nextStatus: BlogCommentStatus) => {
-    setReviewingStatus(nextStatus);
+  const onReview = async (
+    commentToReview: BlogComment,
+    nextStatus: BlogCommentStatus,
+  ) => {
+    setReview({
+      blogCommentId: commentToReview.blogCommentId,
+      status: nextStatus,
+    });
     const response =
       nextStatus === BlogCommentStatus.APPROVED
-        ? await approveBlogComment(blogComment)
-        : await rejectBlogComment(blogComment);
+        ? await approveBlogComment(commentToReview)
+        : await rejectBlogComment(commentToReview);
 
     if (response.success) {
       toast.success(getApiMessage(response));
@@ -64,8 +115,34 @@ export function BlogCommentDetail({ blogComment }: BlogCommentDetailProps) {
     } else {
       toast.error(getApiMessage(response));
     }
-    setReviewingStatus(undefined);
+    setReview(undefined);
   };
+
+  const getReplyActions = (reply: BlogComment): ActionOption[] => [
+    {
+      label: "View",
+      icon: Eye,
+      onClick: () =>
+        router.push(getBlogCommentDetailPath(blogId, reply.blogCommentId)),
+    },
+    ...(reply.status === BlogCommentStatus.PENDING
+      ? [
+          {
+            label: "Approve",
+            icon: Check,
+            onClick: () => onReview(reply, BlogCommentStatus.APPROVED),
+            disabled: review !== undefined,
+          },
+          {
+            label: "Reject",
+            icon: X,
+            onClick: () => onReview(reply, BlogCommentStatus.REJECTED),
+            disabled: review !== undefined,
+            variant: "destructive" as const,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <div className="space-y-4">
@@ -82,48 +159,31 @@ export function BlogCommentDetail({ blogComment }: BlogCommentDetailProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {parentCommentId && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                router.push(getBlogCommentDetailPath(blogId, parentCommentId))
-              }
-            >
-              <Eye className="size-4" />
-              View Parent Comment
-            </Button>
-          )}
-          {status === BlogCommentStatus.PENDING && (
-            <>
-              <Button
-                variant="destructive"
-                loading={reviewingStatus === BlogCommentStatus.REJECTED}
-                disabled={reviewingStatus !== undefined}
-                onClick={() => onReview(BlogCommentStatus.REJECTED)}
-              >
-                <X className="size-4" />
-                Reject
-              </Button>
-              <Button
-                loading={reviewingStatus === BlogCommentStatus.APPROVED}
-                disabled={reviewingStatus !== undefined}
-                onClick={() => onReview(BlogCommentStatus.APPROVED)}
-              >
-                <Check className="size-4" />
-                Approve
-              </Button>
-            </>
-          )}
+          <BlogCommentReviewActions
+            blogComment={blogComment}
+            review={review}
+            onReview={onReview}
+          />
         </div>
       </div>
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <DetailField
-            label="Comment"
-            value={blogComment.comment}
-            className="md:col-span-2"
-          />
+          <div className="flex items-start justify-between gap-4 md:col-span-2">
+            <DetailField label="Comment" value={blogComment.comment} />
+            {parentCommentId && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  router.push(getBlogCommentDetailPath(blogId, parentCommentId))
+                }
+              >
+                <Eye className="size-4" />
+                View Parent Comment
+              </Button>
+            )}
+          </div>
           <DetailField label="Email" value={blogComment.email} />
           <DetailField label="Phone" value={blogComment.phone ?? "-"} />
           <DetailField label="Likes" value={String(blogComment.likeCount)} />
@@ -155,21 +215,7 @@ export function BlogCommentDetail({ blogComment }: BlogCommentDetailProps) {
                   </div>
                   <div className="flex items-center gap-2">
                     <BlogCommentStatusBadge blogComment={reply} />
-                    <Button
-                      asChild
-                      variant="secondary"
-                      size="xs"
-                      aria-label="View reply"
-                    >
-                      <Link
-                        href={getBlogCommentDetailPath(
-                          blogId,
-                          reply.blogCommentId,
-                        )}
-                      >
-                        view replies
-                      </Link>
-                    </Button>
+                    <ActionMenu options={getReplyActions(reply)} />
                   </div>
                 </div>
               ))
