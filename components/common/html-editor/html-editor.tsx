@@ -6,7 +6,14 @@ import StarterKit from "@tiptap/starter-kit";
 import { cva } from "class-variance-authority";
 import * as React from "react";
 
-import { FieldChip, HtmlEditorToolbar } from "@/components/common/html-editor";
+import {
+  EditorImage,
+  EditorMedia,
+  EditorVideo,
+  EditorYoutube,
+  FieldChip,
+  HtmlEditorToolbar,
+} from "@/components/common/html-editor";
 import { Separator } from "@/components/ui/separator";
 
 import { HtmlEditorProps } from "@/lib/types/common-components";
@@ -38,6 +45,9 @@ function HtmlEditor({
   className,
   editorClassName,
   insertableFields,
+  allowImageUpload = false,
+  allowVideoUpload = false,
+  allowYoutubeEmbed = false,
   ref,
 }: HtmlEditorProps) {
   const isEditable = editable && !disabled;
@@ -50,6 +60,10 @@ function HtmlEditor({
           blockquote: variant === "full" ? {} : false,
           link: { openOnClick: false },
         }),
+        EditorImage,
+        EditorVideo,
+        EditorYoutube,
+        EditorMedia,
         Placeholder.configure({ placeholder }),
         FieldChip,
       ],
@@ -109,6 +123,9 @@ function HtmlEditor({
         editor={editor}
         variant={variant}
         insertableFields={insertableFields}
+        allowImageUpload={allowImageUpload}
+        allowVideoUpload={allowVideoUpload}
+        allowYoutubeEmbed={allowYoutubeEmbed}
       />
       <Separator />
       <EditorContent editor={editor} className="px-2.5 py-2" />
