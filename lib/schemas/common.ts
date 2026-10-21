@@ -138,7 +138,7 @@ export function urlSchema(
 
   const base = z.url(message).trim();
 
-  return isRequired ? base : base.optional().or(z.literal(""));
+  return isRequired ? base : base.optional().nullable().or(z.literal(""));
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {

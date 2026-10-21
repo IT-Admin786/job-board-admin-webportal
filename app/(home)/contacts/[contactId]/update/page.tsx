@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { ContactForm } from "@/app/(home)/auth/contact/contact-form";
+import { ContactForm } from "@/app/(home)/contacts/contact-form";
 
 import { getContact } from "@/lib/api/auth/contacts";
 

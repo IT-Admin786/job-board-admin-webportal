@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash } from "lucide-react";
+import { Mail, Pencil, Phone, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,11 +14,18 @@ import {
   StatusFilter,
   TableHeader,
 } from "@/components/common";
+import {
+  TablePopover,
+  TablePopoverList,
+  TablePopoverListItem,
+} from "@/components/common/table-popover";
 import { Badge } from "@/components/ui/badge";
 
 import { deleteContact } from "@/lib/api/auth/contacts";
 import { PATHS } from "@/lib/constants";
 import { ApiContact } from "@/lib/schemas/auth/contact";
+import { ApiEmails } from "@/lib/schemas/auth/emails";
+import { ApiMobiles } from "@/lib/schemas/auth/mobile-numbers";
 import { ActionOption } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
 import { getContactUpdateLink } from "@/lib/utils/auth/contact";
@@ -30,15 +37,15 @@ interface ContactListProps {
 }
 
 export function ContactList({ response }: ContactListProps) {
-  const [selectedContact, setSelectedContact] = useState<ApiContact>();
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
-  const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
   const total = response.total;
-
   const page = searchParams.get("page");
   const limit = searchParams.get("limit");
+
+  const [selectedContact, setSelectedContact] = useState<ApiContact>();
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
 
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
@@ -81,7 +88,7 @@ export function ContactList({ response }: ContactListProps) {
       <TableHeader
         subtitle="Manage contacts here"
         addLabel="Create Contact"
-        onAdd={() => router.push(PATHS.AUTH.CONTACT_CREATE)}
+        onAdd={() => router.push(PATHS.CONTACT.CONTACT_CREATE)}
         onSearch={(query) => setParams({ search: query })}
       >
         <StatusFilter />
@@ -115,16 +122,21 @@ function getContactColumns(
       cell: ({ row }) => `${row.original.firstName} ${row.original.lastName}`,
     },
     {
-      accessorKey: "email",
+      id: "email",
       header: "Email",
+      cell: ({ row }) => {
+        const { emails } = row.original;
+
+        return <ShowEmails emails={emails} />;
+      },
     },
     {
       id: "mobile",
       header: "Mobile",
       cell: ({ row }) => {
-        const { mobileCountryCode, mobile } = row.original;
+        const { mobiles } = row.original;
 
-        return `+${mobileCountryCode} ${mobile}`;
+        return <ShowMobiles mobiles={mobiles} />;
       },
     },
     {
@@ -170,4 +182,73 @@ function getContactColumns(
       },
     },
   ];
+}
+
+export function ShowEmails({ emails }: { emails: ApiEmails[] }) {
+  if (!emails?.length) {
+    return "-";
+  }
+
+  const firstEmail = emails[0];
+
+  if (emails.length === 1) {
+    return <ShowEmail email={firstEmail} />;
+  }
+
+  return (
+    <TablePopover trigger={<ShowEmail email={firstEmail} />}>
+      <TablePopoverList>
+        {emails.map((email, index) => (
+          <TablePopoverListItem Icon={Mail} key={`${index}-${email.emailId}`}>
+            {email.email}
+          </TablePopoverListItem>
+        ))}
+      </TablePopoverList>
+    </TablePopover>
+  );
+}
+
+export function ShowEmail({ email }: { email: ApiEmails }) {
+  return (
+    <span className="flex gap-2 items-center">
+      <Mail className="size-4" />
+      {email.email}
+    </span>
+  );
+}
+
+export function ShowMobiles({ mobiles }: { mobiles: ApiMobiles[] }) {
+  if (!mobiles?.length) {
+    return "-";
+  }
+
+  const firstMobile = mobiles[0];
+
+  if (mobiles.length === 1) {
+    return <ShowMobile mobile={firstMobile} />;
+  }
+
+  return (
+    <TablePopover trigger={<ShowMobile mobile={firstMobile} />}>
+      <TablePopoverList>
+        {mobiles.map((mobile, index) => (
+          <TablePopoverListItem
+            Icon={Phone}
+            key={`${index}-${mobile.mobileId}`}
+          >
+            {mobile.mobile}
+          </TablePopoverListItem>
+        ))}
+      </TablePopoverList>
+    </TablePopover>
+  );
+}
+
+export function ShowMobile({ mobile }: { mobile: ApiMobiles }) {
+  return (
+    <span className="flex gap-2 items-center">
+      <Phone className="size-4" />
+      {mobile.mobile}
+    </span>
+  );
 }

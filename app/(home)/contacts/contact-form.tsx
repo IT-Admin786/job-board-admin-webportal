@@ -100,7 +100,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
 
     if (success) {
       toast.success(message);
-      router.push(PATHS.AUTH.CONTACT_LIST);
+      router.push(PATHS.CONTACT.CONTACT_LIST);
     } else {
       toast.error(message);
     }
@@ -570,7 +570,7 @@ export function ContactForm({ defaultValues }: ContactFormProps) {
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
-                onClick={() => router.push(PATHS.AUTH.CONTACT_LIST)}
+                onClick={() => router.push(PATHS.CONTACT.CONTACT_LIST)}
               >
                 Cancel
               </Button>

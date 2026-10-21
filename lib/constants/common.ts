@@ -5,6 +5,7 @@ import {
   School,
   Settings,
   SquarePen,
+  UsersRound,
 } from "lucide-react";
 
 import {
@@ -38,12 +39,13 @@ export const PATH_LABELS = {
   LANGUAGE: "Language",
   ROLE: "Role",
   STAFF_ROLE: "Staff Role",
-  CONTACT_UPDATE: "Contact Edit",
-  CONTACT_CREATE: "Contact Create",
-  CONTACT_LIST: "Contact",
   STAFF_UPDATE: "Staff Edit",
   STAFF_CREATE: "Staff Create",
   STAFF_LIST: "Staff",
+  CONTACT: "Contacts",
+  CONTACT_UPDATE: "Contact Edit",
+  CONTACT_CREATE: "Contact Create",
+  CONTACT_LIST: "Contact",
   MASTER: "Master",
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
   CERTIFICATION_AREAS: "Certification Areas",
@@ -89,12 +91,14 @@ export const PATHS = {
   AUTH: {
     ROLE: "/auth/role",
     STAFF_ROLE: "/auth/staff-role",
-    CONTACT_CREATE: "/auth/contact/create",
-    CONTACT_UPDATE: "/auth/contact/:id/update",
-    CONTACT_LIST: "/auth/contact",
     STAFF_CREATE: "/auth/staff/create",
     STAFF_UPDATE: "/auth/staff/:id/update",
     STAFF_LIST: "/auth/staff",
+  },
+  CONTACT: {
+    CONTACT_CREATE: "/contacts/create",
+    CONTACT_UPDATE: "/contacts/:id/update",
+    CONTACT_LIST: "/contacts",
   },
   JOBS_AND_APPLICATIONS: {
     JOBS: "/jobs",
@@ -133,6 +137,7 @@ export const PATH_ICONS = {
   DISTRICT_AND_SCHOOL: School,
   TEMPLATE_MANAGEMENT: LayoutTemplate,
   BLOG_MANAGEMENT: SquarePen,
+  CONTACT: UsersRound,
 } satisfies PathIcon;
 
 export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [

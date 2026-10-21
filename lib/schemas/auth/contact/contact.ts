@@ -1,177 +1,63 @@
 import z from "zod";
 
+import { emailsApiDataSchema } from "@/lib/schemas/auth/emails";
+import { mobilesApiDataSchema } from "@/lib/schemas/auth/mobile-numbers";
+import { roleApiSchema } from "@/lib/schemas/auth/role";
 import {
   descriptionSchema,
-  emailSchema,
   idSchema,
-  mobileNumberSchema,
   nameSchema,
   passwordSchema,
-  phoneCodeSchema,
   urlSchema,
 } from "@/lib/schemas/common";
 import { Gender } from "@/lib/types";
 
-const optionalEmailSchema = z.literal("").or(emailSchema).optional();
-const optionalPhoneCodeSchema = (name: string) =>
-  z.literal("").or(phoneCodeSchema({ name })).optional();
-const optionalMobileNumberSchema = (name: string) =>
-  z.literal("").or(mobileNumberSchema({ name })).optional();
-
 export const contactSchema = z.object({
-  avatar: z.string().optional(),
-  firstName: nameSchema({ name: "First Name" }),
+  schoolId: idSchema({ required: false }),
+  // unverifiedSchoolName: z.string().optional(),
+  roleId: idSchema({ name: "Role", required: true }),
+  firstName: nameSchema({ name: "First Name", required: true }),
   lastName: nameSchema({ name: "Last Name" }),
-  bio: descriptionSchema({ name: "Bio" }),
-  websiteUrl: urlSchema({ name: "Website URL" }),
-  profileUrl: urlSchema({ name: "Profile URL" }),
-  email: emailSchema,
-  alternateEmail: optionalEmailSchema,
-  workEmail: optionalEmailSchema,
-  alternateWorkEmail: optionalEmailSchema,
-  mobileCountryCode: phoneCodeSchema({ name: "Mobile Country Code" }),
-  mobile: mobileNumberSchema({ name: "Mobile Number" }),
-  alternateMobileCountryCode: optionalPhoneCodeSchema(
-    "Alternate Mobile Country Code",
-  ),
-  alternateMobile: optionalMobileNumberSchema("Alternate Mobile Number"),
-  workMobileCountryCode: optionalPhoneCodeSchema("Work Mobile Country Code"),
-  workMobile: optionalMobileNumberSchema("Work Mobile Number"),
   gender: z.enum(Gender).optional().nullable(),
   dob: z.string().optional().nullable(),
-  creditsBeyondDegree: z.coerce
-    .number({ message: "Credits Beyond Degree must be a number" })
-    .optional()
-    .nullable(),
-  roleId: idSchema({ name: "Role" }),
-  status: z.boolean().optional().nullable(),
-  password: passwordSchema.optional(),
+  profileUrl: urlSchema({ name: "Profile Pic URL", required: false }),
+  bio: descriptionSchema({ name: "Bio", required: false }),
+  linkedinUrl: urlSchema({ name: "Linkedin URL", required: false }),
 });
 
 export type Contact = z.input<typeof contactSchema>;
 
 export const contactDefaultValues: Contact = {
-  avatar: "",
+  schoolId: "",
+  roleId: "",
   firstName: "",
   lastName: "",
-  bio: "",
-  websiteUrl: "",
+  gender: null,
+  dob: null,
   profileUrl: "",
-  email: "",
-  alternateEmail: "",
-  workEmail: "",
-  alternateWorkEmail: "",
-  mobileCountryCode: "",
-  mobile: "",
-  alternateMobileCountryCode: "",
-  alternateMobile: "",
-  workMobileCountryCode: "",
-  workMobile: "",
-  dob: "",
-  roleId: "",
-  status: true,
-  password: "",
+  bio: "",
+  linkedinUrl: "",
 };
 
-export const createContactSchema = contactSchema
-  .extend({
-    password: passwordSchema,
-    deactivated: z.boolean().optional().nullable(),
-  })
-  .omit({ status: true });
+export const createContactSchema = contactSchema.extend({
+  password: passwordSchema,
+  deactivated: z.boolean().optional().nullable(),
+});
 
 export type CreateContact = z.input<typeof createContactSchema>;
 
-export const contactApiSchema = contactSchema
-  .extend({
-    contactId: z.uuid(),
-    createdAt: z.coerce.date().optional(),
-    updatedAt: z.coerce.date().optional(),
-    deletedAt: z.coerce.date().nullable().optional(),
-    bio: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    websiteUrl: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    profileUrl: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    emailVerifiedAt: z.coerce.date().nullable().optional(),
-    alternateEmail: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    alternateEmailVerifiedAt: z.coerce.date().nullable().optional(),
-    workEmail: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    workEmailVerifiedAt: z.coerce.date().nullable().optional(),
-    alternateWorkEmail: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    alternateWorkEmailVerifiedAt: z.coerce.date().nullable().optional(),
-    mobileVerifiedAt: z.coerce.date().nullable().optional(),
-    alternateMobileCountryCode: z.coerce
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    alternateMobile: z.coerce
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    alternateMobileVerifiedAt: z.coerce.date().nullable().optional(),
-    workMobileCountryCode: z.coerce
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    workMobile: z.coerce
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    workMobileVerifiedAt: z.coerce.date().nullable().optional(),
-    gender: z
-      .enum(Gender)
-      .nullable()
-      .optional()
-      .transform((value) => value ?? undefined),
-    dob: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? ""),
-    creditsBeyondDegree: z.coerce
-      .number()
-      .nullable()
-      .optional()
-      .transform((value) => value ?? undefined),
-    failedLoginAttempts: z.number().nullable().optional(),
-    registeredAt: z.coerce.date().nullable().optional(),
-    lastLoggedAt: z.coerce.date().nullable().optional(),
-    role: z
-      .object({
-        roleId: z.uuid(),
-        name: z.string(),
-      })
-      .optional(),
-    deactivatedAt: z.coerce.date().nullable(),
-  })
-  .omit({ password: true });
+export const contactApiSchema = contactSchema.extend({
+  contactId: z.uuid(),
+  createdAt: z.coerce.date().optional(),
+  updatedAt: z.coerce.date().optional(),
+  deletedAt: z.coerce.date().nullable().optional(),
+  failedLoginAttempts: z.number().nullable().optional(),
+  lastLoggedAt: z.coerce.date().nullable().optional(),
+  role: roleApiSchema.optional(),
+  emails: emailsApiDataSchema,
+  mobiles: mobilesApiDataSchema,
+  deactivatedAt: z.coerce.date().nullable(),
+});
 
 export const contactApiDataSchema = z.array(contactApiSchema);
 
