@@ -1,7 +1,11 @@
 import { mergeAttributes, Node } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
-import { EditorMediaNode } from "@/components/common/html-editor/editor-media-extension";
+import {
+  EditorMediaNode,
+  getMediaNodeViewLayoutAttributes,
+  mediaLayoutAttributes,
+} from "@/components/common/html-editor/editor-media-extension";
 import { EditorMediaNodeView } from "@/components/common/html-editor/editor-media-node-view";
 
 export const EditorVideo = Node.create({
@@ -15,6 +19,7 @@ export const EditorVideo = Node.create({
     return {
       src: { default: null },
       title: { default: null },
+      ...mediaLayoutAttributes,
     };
   },
 
@@ -30,6 +35,8 @@ export const EditorVideo = Node.create({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(EditorMediaNodeView);
+    return ReactNodeViewRenderer(EditorMediaNodeView, {
+      attrs: getMediaNodeViewLayoutAttributes,
+    });
   },
 });

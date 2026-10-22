@@ -8,6 +8,7 @@ export * from "./file-upload";
 export * from "./html-editor";
 export * from "./media-picker-modal";
 export * from "./input-with-label";
+export * from "./keyword-input-with-label";
 export * from "./modal";
 export * from "./modal-header";
 export * from "./multi-select-with-label";

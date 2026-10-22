@@ -7,7 +7,11 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { FileUpload, HtmlEditorWithLabel } from "@/components/common";
+import {
+  FileUpload,
+  HtmlEditorWithLabel,
+  KeywordInputWithLabel,
+} from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
@@ -19,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { BlogTagsField } from "@/app/(home)/blogs/blog-tags-field";
 
 import { createBlog, updateBlog } from "@/lib/api/blog-management/blogs";
 import { BLOG_EXCERPT_MAX_LENGTH, PATHS } from "@/lib/constants";
@@ -93,21 +98,6 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     if (!excerpt) return;
 
     setValue("metaDescription", excerpt, { shouldValidate: true });
-  };
-
-  const formatMetaKeywordsOnEnter = (
-    event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    value: string,
-    onChange: (value: string) => void,
-  ) => {
-    if (event.key !== "Enter") return;
-
-    event.preventDefault();
-    const keywords = value?.trim() ?? "";
-
-    if (keywords && !keywords.endsWith(",")) {
-      onChange(`${keywords}, `);
-    }
   };
 
   const onSubmit = async (payload: BlogFormValues, status: BlogStatus) => {
@@ -213,6 +203,18 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     />
                   )}
                 />
+                <Controller
+                  name="tags"
+                  control={control}
+                  render={({ field }) => (
+                    <BlogTagsField
+                      value={field.value}
+                      onChange={field.onChange}
+                      disabled={isSubmitting}
+                      containerClassName="col-span-11 lg:col-span-12"
+                    />
+                  )}
+                />
               </FieldSet>
             </CardContent>
           </Card>
@@ -307,31 +309,6 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     )}
                   />
                   <Controller
-                    name="metaKeywords"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <InputWithLabel
-                        label="Meta Keywords"
-                        containerClassName="col-span-11 lg:col-span-12"
-                        inputProps={{
-                          ...field,
-                          placeholder: "e.g. special education, teaching",
-                          autoComplete: "off",
-                          disabled: isSubmitting,
-                          onKeyDown: (event) => {
-                            formatMetaKeywordsOnEnter(
-                              event,
-                              field.value,
-                              field.onChange,
-                            );
-                          },
-                        }}
-                        error={fieldState.error?.message}
-                        required
-                      />
-                    )}
-                  />
-                  <Controller
                     name="slug"
                     control={control}
                     render={({ field, fieldState }) => (
@@ -363,6 +340,22 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                           disabled: isSubmitting,
                           className: "min-h-34",
                         }}
+                        error={fieldState.error?.message}
+                        required
+                      />
+                    )}
+                  />
+                  <Controller
+                    name="metaKeywords"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                      <KeywordInputWithLabel
+                        label="Meta Keywords"
+                        containerClassName="col-span-11 lg:col-span-12"
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="e.g. special education"
+                        disabled={isSubmitting}
                         error={fieldState.error?.message}
                         required
                       />

@@ -3,6 +3,10 @@ import { RequestMethod } from "@/lib/types/api";
 import { handleApiError, toFormData } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
+function toBlogFormData({ tags, ...blog }: BlogFormValues): FormData {
+  return toFormData({ ...blog, tagIds: tags.map((tag) => tag.tagId) });
+}
+
 export async function createBlog(
   blog: BlogFormValues,
 ): Promise<ApiResponse<ApiBlog>> {
@@ -10,7 +14,7 @@ export async function createBlog(
     return await api({
       path: "/blogs",
       method: RequestMethod.POST,
-      body: toFormData(blog),
+      body: toBlogFormData(blog),
     });
   } catch (e) {
     return handleApiError(e);
@@ -25,7 +29,7 @@ export async function updateBlog(
     return await api({
       path: `/blogs/${blogId}`,
       method: RequestMethod.PUT,
-      body: toFormData(blog),
+      body: toBlogFormData(blog),
     });
   } catch (e) {
     return handleApiError(e);
