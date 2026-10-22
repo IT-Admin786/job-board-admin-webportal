@@ -46,7 +46,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     defaultValues?.status === BlogStatus.PUBLISHED,
   );
   const [existingImageName, setExistingImageName] = useState(
-    defaultValues?.featuredImage?.split("/").pop(),
+    defaultValues?.featuredImage?.split(/[\\/]/).pop(),
   );
   const operation = isEdit ? "Edit" : "Create";
   const router = useRouter();
@@ -265,6 +265,8 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                         accept="image/*"
                         file={field.value ?? undefined}
                         fileName={existingImageName}
+                        previewUrl={defaultValues?.featuredImage ?? undefined}
+                        imagePreview
                         onFileChange={(file) => {
                           field.onChange(file);
                           setExistingImageName(undefined);
