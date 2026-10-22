@@ -1,7 +1,6 @@
 import z from "zod";
 
 import { SLUG_REGEX } from "@/lib/constants";
-import { blogTagSchema } from "@/lib/schemas/blogs/tags-schema";
 import { htmlSchema, idSchema, nameSchema } from "@/lib/schemas/common";
 import { BlogStatus } from "@/lib/types/blog-management";
 
@@ -15,7 +14,6 @@ export const blogSchema = z.object({
   metaTitle: z.string().trim().min(1, "Meta Title is required."),
   metaDescription: z.string().trim().min(1, "Meta Description is required."),
   metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
-  tags: z.array(blogTagSchema),
 });
 
 export type BlogFormValues = z.infer<typeof blogSchema>;
@@ -29,14 +27,12 @@ export const blogsDefaultValues: BlogFormValues = {
   metaTitle: "",
   metaDescription: "",
   metaKeywords: "",
-  tags: [],
   status: BlogStatus.PUBLISHED,
 };
 
 export const blogApiSchema = blogSchema.omit({ featuredImage: true }).extend({
   blogId: idSchema({ name: "Blog", required: true }),
   featuredImage: z.string().nullish(),
-  tags: z.array(blogTagSchema).default([]),
 
   publishedAt: z.coerce.date().nullish(),
   likeCount: z.number().optional(),
