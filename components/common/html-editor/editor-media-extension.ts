@@ -1,6 +1,5 @@
 import { Editor, Extension } from "@tiptap/core";
-import { Node as ProseMirrorNode } from "@tiptap/pm/model";
-import { NodeSelection, Selection } from "@tiptap/pm/state";
+import { NodeSelection } from "@tiptap/pm/state";
 
 export enum EditorMediaNode {
   IMAGE = "image",
@@ -8,24 +7,7 @@ export enum EditorMediaNode {
   YOUTUBE = "youtube",
 }
 
-export enum EditorMediaAlign {
-  LEFT = "left",
-  CENTER = "center",
-  RIGHT = "right",
-}
-
-export enum EditorMediaWidth {
-  SMALL = "25%",
-  MEDIUM = "50%",
-  FULL = "100%",
-}
-
-export interface EditorMediaLayout {
-  align?: EditorMediaAlign | null;
-  width?: EditorMediaWidth | null;
-}
-
-export interface EditorMediaAttributes extends EditorMediaLayout {
+export interface EditorMediaAttributes {
   src: string;
   alt?: string;
   title?: string;
@@ -47,7 +29,6 @@ declare module "@tiptap/core" {
         nodeName: EditorMediaNode,
         sources: string[],
       ) => ReturnType;
-      setMediaLayout: (layout: EditorMediaLayout) => ReturnType;
       setMediaPreview: (showPreview: boolean) => ReturnType;
       toggleMediaPreview: () => ReturnType;
     };
@@ -60,63 +41,6 @@ declare module "@tiptap/core" {
 
 const MEDIA_PREVIEW_META_KEY = "mediaPreview";
 const MEDIA_NODE_NAMES = new Set<string>(Object.values(EditorMediaNode));
-
-const FLOATING_MEDIA_ALIGNS = new Set<EditorMediaAlign | null | undefined>([
-  EditorMediaAlign.LEFT,
-  EditorMediaAlign.RIGHT,
-]);
-
-function parseEnumValue<T extends string>(
-  values: Record<string, T>,
-  value: string | null,
-): T | null {
-  return Object.values(values).find((item) => item === value) ?? null;
-}
-
-export const mediaLayoutAttributes = {
-  align: {
-    default: null,
-    parseHTML: (element: HTMLElement) =>
-      parseEnumValue(EditorMediaAlign, element.getAttribute("data-align")),
-    renderHTML: ({ align }: EditorMediaLayout) =>
-      align ? { "data-align": align } : {},
-  },
-  width: {
-    default: null,
-    parseHTML: (element: HTMLElement) =>
-      parseEnumValue(EditorMediaWidth, element.getAttribute("data-width")),
-    renderHTML: ({ width }: EditorMediaLayout) =>
-      width ? { "data-width": width } : {},
-  },
-};
-
-export function getMediaNodeViewLayoutAttributes({
-  node,
-}: {
-  node: ProseMirrorNode;
-}): Record<string, string> {
-  return {
-    "data-align": node.attrs.align ?? "",
-    "data-width": node.attrs.width ?? "",
-  };
-}
-
-export function isMediaWidthAllowed(
-  nodeName: string,
-  width: EditorMediaWidth,
-): boolean {
-  return width !== EditorMediaWidth.SMALL || nodeName === EditorMediaNode.IMAGE;
-}
-
-export function getSelectedMediaNode(selection: Selection) {
-  if (
-    selection instanceof NodeSelection &&
-    MEDIA_NODE_NAMES.has(selection.node.type.name)
-  ) {
-    return selection.node;
-  }
-  return null;
-}
 
 export function getEditorMediaSources(
   editor: Editor,
@@ -194,39 +118,6 @@ export const EditorMedia = Extension.create<object, EditorMediaStorage>({
               );
           }
           return true;
-        },
-      setMediaLayout:
-        (layout) =>
-        ({ state, commands }) => {
-          const mediaNode = getSelectedMediaNode(state.selection);
-          if (!mediaNode) {
-            return false;
-          }
-
-          const nextLayout: EditorMediaLayout = {
-            align: mediaNode.attrs.align,
-            width: mediaNode.attrs.width,
-            ...layout,
-          };
-
-          if (
-            nextLayout.width &&
-            !isMediaWidthAllowed(mediaNode.type.name, nextLayout.width)
-          ) {
-            return false;
-          }
-
-          const isFloating = FLOATING_MEDIA_ALIGNS.has(nextLayout.align);
-          const isFullWidth =
-            !nextLayout.width || nextLayout.width === EditorMediaWidth.FULL;
-
-          if (isFloating && isFullWidth && "align" in layout) {
-            nextLayout.width = EditorMediaWidth.MEDIUM;
-          } else if (isFloating && nextLayout.width === EditorMediaWidth.FULL) {
-            nextLayout.align = null;
-          }
-
-          return commands.updateAttributes(mediaNode.type.name, nextLayout);
         },
       setMediaPreview:
         (showPreview) =>
