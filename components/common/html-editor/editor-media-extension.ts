@@ -2,6 +2,8 @@ import { Editor, Extension } from "@tiptap/core";
 import { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { NodeSelection, Selection } from "@tiptap/pm/state";
 
+import { MEDIA_ID_ATTRIBUTE } from "@/lib/constants";
+
 export enum EditorMediaNode {
   IMAGE = "image",
   VIDEO = "video",
@@ -29,7 +31,20 @@ export interface EditorMediaAttributes extends EditorMediaLayout {
   src: string;
   alt?: string;
   title?: string;
+  mediaId?: string;
 }
+
+// Id of the Media library item an image or video was inserted from. Saved in
+// the HTML so the blog can report which library media its content uses.
+export const mediaIdAttribute = {
+  mediaId: {
+    default: null,
+    parseHTML: (element: HTMLElement) =>
+      element.getAttribute(MEDIA_ID_ATTRIBUTE),
+    renderHTML: ({ mediaId }: Pick<EditorMediaAttributes, "mediaId">) =>
+      mediaId ? { [MEDIA_ID_ATTRIBUTE]: mediaId } : {},
+  },
+};
 
 interface EditorMediaStorage {
   showPreview: boolean;

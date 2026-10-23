@@ -1,20 +1,17 @@
-import { ApiBlog, BlogFormValues } from "@/lib/schemas/blogs";
+import { ApiBlog } from "@/lib/schemas/blogs";
 import { RequestMethod } from "@/lib/types/api";
+import { BlogRequestPayload } from "@/lib/types/blog-management";
 import { handleApiError, toFormData } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
-function toBlogFormData({ tags, ...blog }: BlogFormValues): FormData {
-  return toFormData({ ...blog, tagIds: tags.map((tag) => tag.tagId) });
-}
-
 export async function createBlog(
-  blog: BlogFormValues,
+  blog: BlogRequestPayload,
 ): Promise<ApiResponse<ApiBlog>> {
   try {
     return await api({
       path: "/blogs",
       method: RequestMethod.POST,
-      body: toBlogFormData(blog),
+      body: toFormData({ ...blog }),
     });
   } catch (e) {
     return handleApiError(e);
@@ -23,13 +20,13 @@ export async function createBlog(
 
 export async function updateBlog(
   blogId: string,
-  blog: BlogFormValues,
+  blog: BlogRequestPayload,
 ): Promise<ApiResponse<ApiBlog>> {
   try {
     return await api({
       path: `/blogs/${blogId}`,
       method: RequestMethod.PUT,
-      body: toBlogFormData(blog),
+      body: toFormData({ ...blog }),
     });
   } catch (e) {
     return handleApiError(e);

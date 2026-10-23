@@ -350,10 +350,10 @@ function HtmlEditorToolbar({
       .removeMediaBySrc(pickerNodeName, removedUrls)
       .insertMedia(
         pickerNodeName,
-        added.map(({ fileUrl, fileName, altText }) =>
+        added.map(({ mediaId, fileUrl, fileName, altText }) =>
           pickerNodeName === EditorMediaNode.VIDEO
-            ? { src: fileUrl, title: altText || fileName }
-            : { src: fileUrl, alt: altText || fileName },
+            ? { mediaId, src: fileUrl, title: altText || fileName }
+            : { mediaId, src: fileUrl, alt: altText || fileName },
         ),
       )
       .run();

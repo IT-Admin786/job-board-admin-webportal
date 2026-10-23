@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, ImageIcon, Search } from "lucide-react";
+import { FileText, ImageIcon, Images, Search } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import {
   FileUpload,
   HtmlEditorWithLabel,
   KeywordInputWithLabel,
+  MediaPickerModal,
 } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
@@ -23,6 +24,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { BlogJobCategoryField } from "@/app/(home)/blogs/blog-job-category-field";
 import { BlogTagsField } from "@/app/(home)/blogs/blog-tags-field";
 
 import { createBlog, updateBlog } from "@/lib/api/blog-management/blogs";
@@ -33,11 +35,22 @@ import {
   blogSchema,
   blogsDefaultValues,
 } from "@/lib/schemas/blogs";
-import { BlogStatus } from "@/lib/types/blog-management";
+import { BlogRequestPayload, BlogStatus } from "@/lib/types/blog-management";
+import { MediaType } from "@/lib/types/master-management";
 import { debugLog, getApiMessage, slugify, stripHtml } from "@/lib/utils";
+import { getContentMediaIds } from "@/lib/utils/blog-management";
 
 interface BlogFormProps {
   defaultValues?: Blog;
+}
+
+interface FeaturedImagePreview {
+  name?: string;
+  url: string;
+}
+
+function getFeaturedImagePreview(url?: string | null) {
+  return url ? { name: url.split(/[\\/]/).pop(), url } : undefined;
 }
 
 const BlogForm = ({ defaultValues }: BlogFormProps) => {
@@ -45,9 +58,10 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
   const [isPublished] = useState<boolean>(
     defaultValues?.status === BlogStatus.PUBLISHED,
   );
-  const [existingImageName, setExistingImageName] = useState(
-    defaultValues?.featuredImage?.split(/[\\/]/).pop(),
-  );
+  const [featuredImagePreview, setFeaturedImagePreview] = useState<
+    FeaturedImagePreview | undefined
+  >(getFeaturedImagePreview(defaultValues?.featuredImage));
+  const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false);
   const operation = isEdit ? "Edit" : "Create";
   const router = useRouter();
   const params = useParams();
@@ -56,6 +70,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     control,
     getValues,
     setValue,
+    getFieldState,
     formState: { isSubmitting },
   } = useForm<BlogFormValues>({
     resolver: zodResolver(blogSchema),
@@ -67,6 +82,9 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
           metaTitle: defaultValues.metaTitle ?? "",
           metaDescription: defaultValues.metaDescription ?? "",
           metaKeywords: defaultValues.metaKeywords ?? "",
+          tags: defaultValues.categories ?? [],
+          jobCategoryId: defaultValues.jobCategoryId ?? null,
+          featuredMediaId: null,
         }
       : blogsDefaultValues,
   });
@@ -100,11 +118,43 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     setValue("metaDescription", excerpt, { shouldValidate: true });
   };
 
-  const onSubmit = async (payload: BlogFormValues, status: BlogStatus) => {
+  // Tags are only known on edit when the blog response includes them. When it
+  // doesn't, tagIds is sent only if the author changed the tags, so unseen
+  // tags aren't replaced by accident.
+  const areBlogTagsKnown = !isEdit || defaultValues.categories !== undefined;
+
+  const toRequestPayload = (
+    { tags, ...values }: BlogFormValues,
+    status: BlogStatus,
+  ): BlogRequestPayload => {
+    const hasFeaturedImage = Boolean(
+      values.featuredImage || values.featuredMediaId || featuredImagePreview,
+    );
+    const shouldSendTags = areBlogTagsKnown || getFieldState("tags").isDirty;
+
+    return {
+      ...values,
+      status,
+      featuredMediaId: values.featuredImage ? null : values.featuredMediaId,
+      tagIds: shouldSendTags ? tags.map(({ tagId }) => tagId) : undefined,
+      contentMediaIds: getContentMediaIds(
+        values.content,
+        defaultValues?.blogMedia,
+      ),
+      removeFeaturedMedia:
+        isEdit && Boolean(defaultValues.featuredImage) && !hasFeaturedImage
+          ? true
+          : undefined,
+    };
+  };
+
+  const onSubmit = async (values: BlogFormValues, status: BlogStatus) => {
+    const payload = toRequestPayload(values, status);
+
     if (isEdit) {
       const blogId = params.blogId as string;
       debugLog.info("Blog Form Payload", blogId, payload);
-      const response = await updateBlog(blogId, { ...payload, status });
+      const response = await updateBlog(blogId, payload);
       if (response.success) {
         toast.success(getApiMessage(response));
         router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
@@ -114,7 +164,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
       return;
     }
 
-    const response = await createBlog({ ...payload, status });
+    const response = await createBlog(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));
@@ -204,6 +254,27 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                   )}
                 />
                 <Controller
+                  name="jobCategoryId"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <BlogJobCategoryField
+                      value={field.value}
+                      defaultOption={
+                        defaultValues?.jobCategory
+                          ? {
+                              label: defaultValues.jobCategory.name,
+                              value: defaultValues.jobCategory.jobCategoryId,
+                            }
+                          : null
+                      }
+                      onChange={field.onChange}
+                      disabled={isSubmitting}
+                      error={fieldState.error?.message}
+                      containerClassName="col-span-11 lg:col-span-12"
+                    />
+                  )}
+                />
+                <Controller
                   name="tags"
                   control={control}
                   render={({ field }) => (
@@ -260,21 +331,34 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                     name="featuredImage"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <FileUpload
-                        label="Featured Image"
-                        accept="image/*"
-                        file={field.value ?? undefined}
-                        fileName={existingImageName}
-                        previewUrl={defaultValues?.featuredImage ?? undefined}
-                        imagePreview
-                        onFileChange={(file) => {
-                          field.onChange(file);
-                          setExistingImageName(undefined);
-                        }}
-                        loading={isSubmitting}
-                        containerClassName="col-span-11 lg:col-span-12"
-                        error={fieldState.error?.message}
-                      />
+                      <div className="col-span-11 lg:col-span-12 space-y-2">
+                        <FileUpload
+                          label="Featured Image"
+                          accept="image/*"
+                          file={field.value ?? undefined}
+                          fileName={featuredImagePreview?.name}
+                          previewUrl={featuredImagePreview?.url}
+                          imagePreview
+                          onFileChange={(file) => {
+                            field.onChange(file);
+                            setValue("featuredMediaId", null);
+                            setFeaturedImagePreview(undefined);
+                          }}
+                          loading={isSubmitting}
+                          error={fieldState.error?.message}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                          disabled={isSubmitting}
+                          onClick={() => setIsMediaPickerOpen(true)}
+                        >
+                          <Images />
+                          Choose from Media
+                        </Button>
+                      </div>
                     )}
                   />
                 </FieldSet>
@@ -398,6 +482,26 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
           )}
         </div>
       </form>
+      {isMediaPickerOpen && (
+        <MediaPickerModal
+          isOpen
+          mediaType={MediaType.IMAGE}
+          onClose={() => setIsMediaPickerOpen(false)}
+          defaultSelectedUrls={
+            featuredImagePreview ? [featuredImagePreview.url] : []
+          }
+          onSelect={({ added: [media] }) => {
+            setIsMediaPickerOpen(false);
+            if (!media) return;
+            setValue("featuredImage", null);
+            setValue("featuredMediaId", media.mediaId);
+            setFeaturedImagePreview({
+              name: media.altText || media.fileName,
+              url: media.fileUrl,
+            });
+          }}
+        />
+      )}
     </>
   );
 };

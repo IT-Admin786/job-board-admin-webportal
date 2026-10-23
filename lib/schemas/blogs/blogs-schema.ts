@@ -16,6 +16,8 @@ export const blogSchema = z.object({
   metaDescription: z.string().trim().min(1, "Meta Description is required."),
   metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
   tags: z.array(blogTagSchema),
+  jobCategoryId: z.string().nullish(),
+  featuredMediaId: z.string().nullish(),
 });
 
 export type BlogFormValues = z.infer<typeof blogSchema>;
@@ -30,20 +32,41 @@ export const blogsDefaultValues: BlogFormValues = {
   metaDescription: "",
   metaKeywords: "",
   tags: [],
+  jobCategoryId: null,
+  featuredMediaId: null,
   status: BlogStatus.PUBLISHED,
 };
 
-export const blogApiSchema = blogSchema.omit({ featuredImage: true }).extend({
-  blogId: idSchema({ name: "Blog", required: true }),
-  featuredImage: z.string().nullish(),
-  tags: z.array(blogTagSchema).default([]),
-
-  publishedAt: z.coerce.date().nullish(),
-  likeCount: z.number().optional(),
-  commentCount: z.number().optional(),
-  createdAt: z.coerce.date().optional(),
-  updatedAt: z.coerce.date().nullish(),
+export const blogMediaApiSchema = z.object({
+  blogMediaId: z.string(),
+  media: z.object({
+    mediaId: z.string(),
+    fileUrl: z.string(),
+  }),
 });
+
+export type BlogMedia = z.infer<typeof blogMediaApiSchema>;
+
+export const blogJobCategoryApiSchema = z.object({
+  jobCategoryId: z.string(),
+  name: z.string(),
+});
+
+export const blogApiSchema = blogSchema
+  .omit({ featuredImage: true, featuredMediaId: true, tags: true })
+  .extend({
+    blogId: idSchema({ name: "Blog", required: true }),
+    featuredImage: z.string().nullish(),
+    categories: z.array(blogTagSchema).optional(),
+    jobCategory: blogJobCategoryApiSchema.nullish(),
+    blogMedia: z.array(blogMediaApiSchema).default([]),
+
+    publishedAt: z.coerce.date().nullish(),
+    likeCount: z.number().optional(),
+    commentCount: z.number().optional(),
+    createdAt: z.coerce.date().optional(),
+    updatedAt: z.coerce.date().nullish(),
+  });
 
 export const blogApiDataSchema = z.array(blogApiSchema);
 

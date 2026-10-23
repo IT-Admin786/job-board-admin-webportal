@@ -24,7 +24,7 @@ import {
   restoreTag,
 } from "@/lib/api/blog-management/tags";
 import { Tag } from "@/lib/schemas/blogs";
-import { ActionOption, StatusEnum } from "@/lib/types/common";
+import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
@@ -41,11 +41,11 @@ function getTagColumns(
       enableSorting: true,
     },
     {
-      accessorKey: "status",
+      accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
       cell: ({ row }) => {
-        const isActive = row.original.status === StatusEnum.ACTIVE;
+        const isActive = !row.original.deactivatedAt;
 
         return (
           <SwitchInput
@@ -102,7 +102,7 @@ export function TagList({ response }: TagListProps) {
   const page = searchParams.get("page");
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
-  const isSelectedTagActive = selectedTag?.status === StatusEnum.ACTIVE;
+  const isSelectedTagActive = !selectedTag?.deactivatedAt;
 
   const handleClose = () => {
     setIsOpen(false);

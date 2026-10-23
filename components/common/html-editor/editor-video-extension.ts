@@ -4,6 +4,7 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 import {
   EditorMediaNode,
   getMediaNodeViewLayoutAttributes,
+  mediaIdAttribute,
   mediaLayoutAttributes,
 } from "@/components/common/html-editor/editor-media-extension";
 import { EditorMediaNodeView } from "@/components/common/html-editor/editor-media-node-view";
@@ -20,6 +21,7 @@ export const EditorVideo = Node.create({
       src: { default: null },
       title: { default: null },
       ...mediaLayoutAttributes,
+      ...mediaIdAttribute,
     };
   },
 
