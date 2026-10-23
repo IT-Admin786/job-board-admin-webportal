@@ -1,14 +1,40 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import { getRoles } from "@/lib/api/auth/roles";
+import { ApiRole } from "@/lib/schemas/auth/role";
+import { SelectOption } from "@/lib/types";
+import { useApiSelect } from "./use-api-select";
 
-export function useRoles() {
-  const { data: rolesResponse } = useQuery({
+interface UseRoleProps {
+  defaultRole?: ApiRole;
+  includeAllOption?: boolean;
+}
+
+export const ALL_ROLES_OPTION: SelectOption = { value: "", label: "All" };
+
+const toRoleOption = (role: ApiRole) => ({
+  label: role.name,
+  value: role.roleId,
+});
+
+export function useRoles({
+  defaultRole,
+  includeAllOption = false,
+}: UseRoleProps = {}) {
+  const roleSelect = useApiSelect<ApiRole>({
     queryKey: ["roles-for-select"],
-    queryFn: () => getRoles(),
+    fetchFunction: getRoles,
+    objectToSelectOption: toRoleOption,
+    defaultItem: defaultRole,
   });
 
-  return {
-    roles: rolesResponse?.data ?? [],
-  };
+  const selectOptions = useMemo(
+    () =>
+      includeAllOption
+        ? [ALL_ROLES_OPTION, ...roleSelect.selectOptions]
+        : roleSelect.selectOptions,
+    [includeAllOption, roleSelect.selectOptions],
+  );
+
+  return { ...roleSelect, selectOptions };
 }

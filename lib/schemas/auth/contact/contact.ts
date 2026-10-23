@@ -1,5 +1,9 @@
 import z from "zod";
 
+import {
+  IMAGE_MAX_SIZE,
+  MEDIA_IMAGE_MIME_TYPES,
+} from "@/lib/constants/master-management";
 import { emailsApiDataSchema } from "@/lib/schemas/auth/emails";
 import { mobilesApiDataSchema } from "@/lib/schemas/auth/mobile-numbers";
 import { roleApiSchema } from "@/lib/schemas/auth/role";
@@ -7,12 +11,15 @@ import {
   descriptionSchema,
   idSchema,
   nameSchema,
-  passwordSchema,
+  // passwordSchema,
   urlSchema,
 } from "@/lib/schemas/common";
+import { schoolApiSchema } from "@/lib/schemas/district-and-school/school";
 import { Gender } from "@/lib/types";
+import { formatFileSize } from "@/lib/utils";
 
 export const contactSchema = z.object({
+  contactId: idSchema({ required: true }),
   schoolId: idSchema({ required: false }),
   // unverifiedSchoolName: z.string().optional(),
   roleId: idSchema({ name: "Role", required: true }),
@@ -27,8 +34,27 @@ export const contactSchema = z.object({
 
 export type Contact = z.input<typeof contactSchema>;
 
-export const contactDefaultValues: Contact = {
-  schoolId: "",
+export const createUpdateContactSchema = contactSchema
+  .omit({ contactId: true })
+  .extend({
+    // password: passwordSchema,
+    // confirmPassword: passwordSchema,
+    deactivated: z.boolean().default(false),
+    profileFile: z
+      .file()
+      .mime(
+        MEDIA_IMAGE_MIME_TYPES,
+        "Profile picture must be a JPEG, PNG, WEBP or GIF image.",
+      )
+      .max(
+        IMAGE_MAX_SIZE,
+        `Profile picture must be ${formatFileSize(IMAGE_MAX_SIZE)} or smaller.`,
+      )
+      .nullish(),
+  });
+
+export const createUpdateContactDefaultValues: CreateUpdateContact = {
+  schoolId: undefined,
   roleId: "",
   firstName: "",
   lastName: "",
@@ -37,14 +63,13 @@ export const contactDefaultValues: Contact = {
   profileUrl: "",
   bio: "",
   linkedinUrl: "",
+  // password: "",
+  // confirmPassword: "",
+  deactivated: false,
+  profileFile: null,
 };
 
-export const createContactSchema = contactSchema.extend({
-  password: passwordSchema,
-  deactivated: z.boolean().optional().nullable(),
-});
-
-export type CreateContact = z.input<typeof createContactSchema>;
+export type CreateUpdateContact = z.input<typeof createUpdateContactSchema>;
 
 export const contactApiSchema = contactSchema.extend({
   contactId: z.uuid(),
@@ -54,6 +79,7 @@ export const contactApiSchema = contactSchema.extend({
   failedLoginAttempts: z.number().nullable().optional(),
   lastLoggedAt: z.coerce.date().nullable().optional(),
   role: roleApiSchema.optional(),
+  school: schoolApiSchema.nullish(),
   emails: emailsApiDataSchema,
   mobiles: mobilesApiDataSchema,
   deactivatedAt: z.coerce.date().nullable(),
@@ -62,3 +88,23 @@ export const contactApiSchema = contactSchema.extend({
 export const contactApiDataSchema = z.array(contactApiSchema);
 
 export type ApiContact = z.infer<typeof contactApiSchema>;
+
+export const getCreateUpdateContactDefaultValues = (
+  contact?: ApiContact,
+): CreateUpdateContact => {
+  if (!contact) return createUpdateContactDefaultValues;
+
+  return {
+    schoolId: contact.schoolId,
+    roleId: contact.roleId,
+    firstName: contact.firstName,
+    lastName: contact.lastName,
+    gender: contact.gender,
+    dob: contact.dob,
+    profileUrl: contact.profileUrl,
+    bio: contact.bio,
+    linkedinUrl: contact.linkedinUrl,
+    deactivated: Boolean(contact.deactivatedAt),
+    profileFile: null,
+  };
+};

@@ -45,6 +45,7 @@ export const PATH_LABELS = {
   CONTACT: "Contacts",
   CONTACT_UPDATE: "Contact Edit",
   CONTACT_CREATE: "Contact Create",
+  CONTACT_DETAIL: "Contact Detail",
   CONTACT_LIST: "Contact",
   MASTER: "Master",
   CERTIFICATION_AREA_TYPE: "Certification Area Type",
@@ -98,6 +99,7 @@ export const PATHS = {
   CONTACT: {
     CONTACT_CREATE: "/contacts/create",
     CONTACT_UPDATE: "/contacts/:id/update",
+    CONTACT_DETAIL: "/contacts/:id",
     CONTACT_LIST: "/contacts",
   },
   JOBS_AND_APPLICATIONS: {
@@ -144,6 +146,7 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "STAFF_AUTH",
   "CONTACT_UPDATE",
   "CONTACT_CREATE",
+  "CONTACT_DETAIL",
   "JOB_CREATE",
   "JOB_UPDATE",
   "JOB_APPLICATION_DETAIL",

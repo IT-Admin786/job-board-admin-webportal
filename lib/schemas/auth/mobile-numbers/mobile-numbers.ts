@@ -10,7 +10,7 @@ export const mobileNumbersSchema = z.object({
   verified: z.boolean().default(false),
 });
 
-export type Mobiles = z.input<typeof mobileNumberSchema>;
+export type Mobiles = z.input<typeof mobileNumbersSchema>;
 
 export const mobilesDefaultValues: Mobiles = {
   mobile: "",
@@ -19,14 +19,10 @@ export const mobilesDefaultValues: Mobiles = {
   verified: false,
 };
 
-export const mobilesApiSchema = mobileNumbersSchema
-  .omit({
-    verified: true,
-  })
-  .extend({
-    mobileId: z.uuid(),
-    verifiedAt: z.coerce.date().nullable(),
-  });
+export const mobilesApiSchema = mobileNumbersSchema.extend({
+  mobileId: z.uuid(),
+  verifiedAt: z.coerce.date().nullable(),
+});
 
 export const mobilesApiDataSchema = z.array(mobilesApiSchema);
 

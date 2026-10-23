@@ -2,7 +2,15 @@ import { notFound } from "next/navigation";
 
 import { ContactForm } from "@/app/(home)/contacts/contact-form";
 
-import { getContact } from "@/lib/api/auth/contacts";
+import {
+  getContact,
+  getContactAddresses,
+  getContactCertifications,
+  getContactEducations,
+  getContactEmploymentHistories,
+  getContactLanguages,
+  getContactReferences,
+} from "@/lib/api/auth/contacts";
 
 interface PageProps {
   params: Promise<{
@@ -12,11 +20,37 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const { contactId } = await params;
-  const response = await getContact(contactId);
+  const [
+    response,
+    educationsResponse,
+    certificationsResponse,
+    employmentHistoriesResponse,
+    referencesResponse,
+    addressesResponse,
+    languagesResponse,
+  ] = await Promise.all([
+    getContact(contactId),
+    getContactEducations(contactId),
+    getContactCertifications(contactId),
+    getContactEmploymentHistories(contactId),
+    getContactReferences(contactId),
+    getContactAddresses(contactId),
+    getContactLanguages(contactId),
+  ]);
 
   if (!response.success || !response.data) {
     notFound();
   }
 
-  return <ContactForm defaultValues={response.data} />;
+  return (
+    <ContactForm
+      contact={response.data}
+      educations={educationsResponse.data ?? []}
+      certifications={certificationsResponse.data ?? []}
+      employmentHistories={employmentHistoriesResponse.data ?? []}
+      references={referencesResponse.data ?? []}
+      addresses={addressesResponse.data ?? []}
+      languages={languagesResponse.data ?? []}
+    />
+  );
 }

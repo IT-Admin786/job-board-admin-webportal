@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Mail, Pencil, Phone, Trash } from "lucide-react";
+import { Eye, Mail, Pencil, Phone, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  RolesFilter,
   StatusFilter,
   TableHeader,
 } from "@/components/common";
@@ -28,15 +29,18 @@ import { ApiEmails } from "@/lib/schemas/auth/emails";
 import { ApiMobiles } from "@/lib/schemas/auth/mobile-numbers";
 import { ActionOption } from "@/lib/types";
 import { getApiMessage } from "@/lib/utils";
-import { getContactUpdateLink } from "@/lib/utils/auth/contact";
+import {
+  getContactDetailLink,
+  getContactUpdateLink,
+} from "@/lib/utils/auth/contact";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
-interface ContactListProps {
+interface UsersListProps {
   response: ApiPaginationResponse<ApiContact[]>;
 }
 
-export function ContactList({ response }: ContactListProps) {
+export function ContactList({ response }: UsersListProps) {
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
   const total = response.total;
@@ -48,6 +52,10 @@ export function ContactList({ response }: ContactListProps) {
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
 
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
+
+  const onView = (contact: ApiContact) => {
+    router.push(getContactDetailLink(contact.contactId));
+  };
 
   const onEdit = (contact: ApiContact) => {
     router.push(getContactUpdateLink(contact.contactId));
@@ -74,7 +82,7 @@ export function ContactList({ response }: ContactListProps) {
     setIsDeleteLoading(false);
   };
 
-  const columns = getContactColumns(onEdit, onDelete);
+  const columns = getContactColumns(onView, onEdit, onDelete);
 
   const table = useTable<ApiContact>(response?.data || [], columns);
 
@@ -91,7 +99,10 @@ export function ContactList({ response }: ContactListProps) {
         onAdd={() => router.push(PATHS.CONTACT.CONTACT_CREATE)}
         onSearch={(query) => setParams({ search: query })}
       >
-        <StatusFilter />
+        <div className="flex gap-5">
+          <StatusFilter />
+          <RolesFilter />
+        </div>
       </TableHeader>
 
       <CommonTable<ApiContact> table={table} errorMessage={errorMessage} />
@@ -112,6 +123,7 @@ export function ContactList({ response }: ContactListProps) {
 }
 
 function getContactColumns(
+  onView: (contact: ApiContact) => void,
   onEdit: (contact: ApiContact) => void,
   onDelete: (contact: ApiContact) => void,
 ): ColumnDef<ApiContact>[] {
@@ -163,6 +175,12 @@ function getContactColumns(
       cell: ({ row }) => {
         const contact = row.original;
         const actions: ActionOption[] = [
+          {
+            label: "View",
+            icon: Eye,
+            onClick: () => onView(contact),
+            disabled: false,
+          },
           {
             label: "Edit",
             icon: Pencil,

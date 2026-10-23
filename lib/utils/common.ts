@@ -316,3 +316,29 @@ export function getYoutubeEmbedUrl(link: string): string | null {
 
   return `${YOUTUBE_EMBED_BASE_URL}${videoId}${startSeconds ? `?start=${startSeconds}` : ""}`;
 }
+
+export function isDateBefore(date?: string | null, compareTo?: string | null) {
+  if (!date || !compareTo) return false;
+
+  return new Date(date).getTime() < new Date(compareTo).getTime();
+}
+
+export function joinNonEmpty(
+  values: (string | null | undefined)[],
+  separator: string = ", ",
+) {
+  return values.filter((value) => value && value.trim() !== "").join(separator);
+}
+
+export function getInitials(
+  firstName?: string | null,
+  lastName?: string | null,
+) {
+  return `${firstName?.charAt(0) ?? ""}${lastName?.charAt(0) ?? ""}`.toUpperCase();
+}
+
+export function isPastDate(date?: string | Date | null) {
+  if (!date) return false;
+
+  return new Date(date).getTime() < Date.now();
+}
