@@ -47,6 +47,12 @@ export const blogMediaApiSchema = z.object({
 
 export type BlogMedia = z.infer<typeof blogMediaApiSchema>;
 
+// Admin blog detail: each tag comes wrapped in its blog-tag link.
+export const blogTagRelationApiSchema = z.object({
+  tagId: z.string(),
+  tag: blogTagSchema.nullable(),
+});
+
 export const blogJobCategoryApiSchema = z.object({
   jobCategoryId: z.string(),
   name: z.string(),
@@ -57,7 +63,10 @@ export const blogApiSchema = blogSchema
   .extend({
     blogId: idSchema({ name: "Blog", required: true }),
     featuredImage: z.string().nullish(),
-    categories: z.array(blogTagSchema).optional(),
+    blogTags: z
+      .array(blogTagRelationApiSchema)
+      .default([])
+      .transform((blogTags) => blogTags.flatMap(({ tag }) => tag ?? [])),
     jobCategory: blogJobCategoryApiSchema.nullish(),
     blogMedia: z.array(blogMediaApiSchema).default([]),
 

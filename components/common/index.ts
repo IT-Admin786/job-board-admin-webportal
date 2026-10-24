@@ -12,6 +12,7 @@ export * from "./keyword-input-with-label";
 export * from "./modal";
 export * from "./modal-header";
 export * from "./multi-select-with-label";
+export * from "./removable-badge";
 export * from "./select-with-label";
 export * from "./table-header";
 export * from "./theme-toggle";

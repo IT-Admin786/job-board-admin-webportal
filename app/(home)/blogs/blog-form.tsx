@@ -70,7 +70,6 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     control,
     getValues,
     setValue,
-    getFieldState,
     formState: { isSubmitting },
   } = useForm<BlogFormValues>({
     resolver: zodResolver(blogSchema),
@@ -82,7 +81,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
           metaTitle: defaultValues.metaTitle ?? "",
           metaDescription: defaultValues.metaDescription ?? "",
           metaKeywords: defaultValues.metaKeywords ?? "",
-          tags: defaultValues.categories ?? [],
+          tags: defaultValues.blogTags,
           jobCategoryId: defaultValues.jobCategoryId ?? null,
           featuredMediaId: null,
         }
@@ -118,11 +117,6 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     setValue("metaDescription", excerpt, { shouldValidate: true });
   };
 
-  // Tags are only known on edit when the blog response includes them. When it
-  // doesn't, tagIds is sent only if the author changed the tags, so unseen
-  // tags aren't replaced by accident.
-  const areBlogTagsKnown = !isEdit || defaultValues.categories !== undefined;
-
   const toRequestPayload = (
     { tags, ...values }: BlogFormValues,
     status: BlogStatus,
@@ -130,13 +124,12 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     const hasFeaturedImage = Boolean(
       values.featuredImage || values.featuredMediaId || featuredImagePreview,
     );
-    const shouldSendTags = areBlogTagsKnown || getFieldState("tags").isDirty;
 
     return {
       ...values,
       status,
       featuredMediaId: values.featuredImage ? null : values.featuredMediaId,
-      tagIds: shouldSendTags ? tags.map(({ tagId }) => tagId) : undefined,
+      tagIds: tags.map(({ tagId }) => tagId),
       contentMediaIds: getContentMediaIds(
         values.content,
         defaultValues?.blogMedia,

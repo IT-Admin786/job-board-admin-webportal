@@ -32,10 +32,12 @@ import * as React from "react";
 import { ActionMenu } from "@/components/common/action-menu";
 import {
   EditorMediaAlign,
+  EditorMediaLayout,
   EditorMediaNode,
   EditorMediaWidth,
   getEditorMediaSources,
   getSelectedMediaNode,
+  hasEditorMedia,
   htmlEditorVariants,
   isMediaWidthAllowed,
 } from "@/components/common/html-editor";
@@ -263,6 +265,7 @@ function HtmlEditorToolbar({
         isLink: editor.isActive("link"),
         linkHref: editor.getAttributes("link").href,
         showMediaPreview: editor.storage.editorMedia.showPreview,
+        hasMedia: hasEditorMedia(editor),
         selectedMediaName: selectedMedia?.type.name ?? null,
         mediaAlign:
           (selectedMedia?.attrs.align as EditorMediaAlign | null) ?? null,
@@ -287,6 +290,8 @@ function HtmlEditorToolbar({
   }
 
   const isFull = variant === "full";
+  const hasMediaTools =
+    allowImageUpload || allowVideoUpload || allowYoutubeEmbed;
 
   const onToggleGroupValueChange = (value: string) => {
     if (!value) {
@@ -342,6 +347,15 @@ function HtmlEditorToolbar({
       .run();
     onYoutubePopoverOpenChange(false);
   };
+
+  const onMediaLayoutChange = (key: keyof EditorMediaLayout, value: string) =>
+    editor
+      .chain()
+      .focus()
+      .setMediaLayout({
+        [key]: value === MEDIA_LAYOUT_NONE ? null : value,
+      } as EditorMediaLayout)
+      .run();
 
   const onMediaSelect = ({ added, removedUrls }: MediaPickerSelection) =>
     editor
@@ -612,7 +626,7 @@ function HtmlEditorToolbar({
           </Popover>
         )}
 
-        {(allowImageUpload || allowVideoUpload || allowYoutubeEmbed) && (
+        {hasMediaTools && state.hasMedia && (
           <ToolbarTooltip
             label={state.showMediaPreview ? "Hide Previews" : "Show Previews"}
           >
@@ -627,7 +641,7 @@ function HtmlEditorToolbar({
           </ToolbarTooltip>
         )}
 
-        {(allowImageUpload || allowVideoUpload || allowYoutubeEmbed) && (
+        {hasMediaTools && state.hasMedia && (
           <>
             <ToolbarMenu
               label="Media Alignment"
@@ -641,18 +655,7 @@ function HtmlEditorToolbar({
               emptyMessage={
                 state.selectedMediaName ? undefined : MEDIA_LAYOUT_EMPTY_MESSAGE
               }
-              onValueChange={(align) =>
-                editor
-                  .chain()
-                  .focus()
-                  .setMediaLayout({
-                    align:
-                      align === MEDIA_LAYOUT_NONE
-                        ? null
-                        : (align as EditorMediaAlign),
-                  })
-                  .run()
-              }
+              onValueChange={(align) => onMediaLayoutChange("align", align)}
             />
             <ToolbarMenu
               label="Media Size"
@@ -662,18 +665,7 @@ function HtmlEditorToolbar({
               emptyMessage={
                 state.selectedMediaName ? undefined : MEDIA_LAYOUT_EMPTY_MESSAGE
               }
-              onValueChange={(width) =>
-                editor
-                  .chain()
-                  .focus()
-                  .setMediaLayout({
-                    width:
-                      width === MEDIA_LAYOUT_NONE
-                        ? null
-                        : (width as EditorMediaWidth),
-                  })
-                  .run()
-              }
+              onValueChange={(width) => onMediaLayoutChange("width", width)}
             />
           </>
         )}

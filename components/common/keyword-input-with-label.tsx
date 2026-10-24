@@ -1,9 +1,8 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { RemovableBadge } from "@/components/common/removable-badge";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -92,21 +91,12 @@ export function KeywordInputWithLabel({
           )}
         >
           {keywords.map((keyword) => (
-            <Badge key={keyword} variant="secondary" className="h-6 pr-1">
-              {keyword}
-              <button
-                type="button"
-                aria-label={`Remove ${keyword}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  removeKeyword(keyword);
-                }}
-                disabled={disabled}
-                className="rounded-full hover:text-ring"
-              >
-                <X className="size-3" />
-              </button>
-            </Badge>
+            <RemovableBadge
+              key={keyword}
+              label={keyword}
+              onRemove={() => removeKeyword(keyword)}
+              disabled={disabled}
+            />
           ))}
           <Input
             ref={inputRef}

@@ -133,6 +133,18 @@ export function getSelectedMediaNode(selection: Selection) {
   return null;
 }
 
+export function hasEditorMedia(editor: Editor): boolean {
+  let hasMedia = false;
+
+  editor.state.doc.descendants((node) => {
+    if (hasMedia) return false;
+    hasMedia = MEDIA_NODE_NAMES.has(node.type.name);
+    return !hasMedia;
+  });
+
+  return hasMedia;
+}
+
 export function getEditorMediaSources(
   editor: Editor,
   nodeName: EditorMediaNode,

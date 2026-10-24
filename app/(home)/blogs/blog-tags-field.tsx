@@ -1,11 +1,9 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useState } from "react";
 
-import { SelectWithLabel } from "@/components/common";
+import { RemovableBadge, SelectWithLabel } from "@/components/common";
 import { TagModal } from "@/components/features";
-import { Badge } from "@/components/ui/badge";
 
 import { getTagsClient } from "@/lib/api/blog-management/tags";
 import { BlogTag, Tag } from "@/lib/schemas/blogs";
@@ -92,18 +90,12 @@ export function BlogTagsField({
       {value.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {value.map((tag) => (
-            <Badge key={tag.tagId} variant="secondary" className="h-6 pr-1">
-              #{tag.name}
-              <button
-                type="button"
-                aria-label={`Remove #${tag.name}`}
-                onClick={() => onRemoveTag(tag.tagId)}
-                disabled={disabled}
-                className="rounded-full hover:text-ring"
-              >
-                <X className="size-3" />
-              </button>
-            </Badge>
+            <RemovableBadge
+              key={tag.tagId}
+              label={`#${tag.name}`}
+              onRemove={() => onRemoveTag(tag.tagId)}
+              disabled={disabled}
+            />
           ))}
         </div>
       )}
