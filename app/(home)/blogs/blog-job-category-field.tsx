@@ -1,14 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { SelectWithLabel } from "@/components/common";
 
-import {
-  getJobCategoriesClient,
-  getJobCategoryById,
-} from "@/lib/api/master-management/job-categories";
+import { getJobCategoriesClient } from "@/lib/api/master-management/job-categories";
 import { ApiJobCategory } from "@/lib/schemas/master-management/job-category";
 import { SelectOption } from "@/lib/types";
 import { StatusEnum } from "@/lib/types/common";
@@ -45,20 +41,11 @@ export function BlogJobCategoryField({
       objectToSelectOption: toJobCategoryOption,
     });
 
-  const knownOption = [pickedOption, defaultOption, ...selectOptions].find(
-    (option) => option && option.value === value,
-  );
-
-  const { data: fetchedOption } = useQuery({
-    queryKey: ["blog-job-category", value],
-    queryFn: async () => {
-      const response = await getJobCategoryById(String(value));
-      return response.data ? toJobCategoryOption(response.data) : null;
-    },
-    enabled: Boolean(value) && !knownOption,
-  });
-
-  const selectedOption = value ? (knownOption ?? fetchedOption ?? null) : null;
+  const selectedOption = value
+    ? ([pickedOption, defaultOption, ...selectOptions].find(
+        (option) => option?.value === value,
+      ) ?? null)
+    : null;
   const items =
     selectedOption &&
     !selectOptions.some((option) => option.value === selectedOption.value)
@@ -89,7 +76,6 @@ export function BlogJobCategoryField({
         }}
         comboboxListProps={{ onScroll, className: "max-h-40" }}
         comboInputProps={{ showClear: false }}
-
         error={error}
       />
     </div>
