@@ -50,7 +50,7 @@ interface FeaturedImagePreview {
 }
 
 function getFeaturedImagePreview(url?: string | null) {
-  return url ? { name: url.split(/[\\/]/).pop(), url } : undefined;
+  return url ? { name: url.split("/").pop(), url } : undefined;
 }
 
 const BlogForm = ({ defaultValues }: BlogFormProps) => {
