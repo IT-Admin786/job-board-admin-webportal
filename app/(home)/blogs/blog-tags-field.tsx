@@ -15,6 +15,7 @@ interface BlogTagsFieldProps {
   value: BlogTag[];
   onChange: (tags: BlogTag[]) => void;
   disabled?: boolean;
+  error?: string;
   containerClassName?: string;
 }
 
@@ -22,6 +23,7 @@ export function BlogTagsField({
   value,
   onChange,
   disabled = false,
+  error,
   containerClassName,
 }: BlogTagsFieldProps) {
   const [isTagModalOpen, setIsTagModalOpen] = useState(false);
@@ -86,6 +88,8 @@ export function BlogTagsField({
         comboInputProps={{ showClear: false }}
         onAddNew={() => setIsTagModalOpen(true)}
         addNewLabel="Add New Tag"
+        error={error}
+        required
       />
       {value.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">

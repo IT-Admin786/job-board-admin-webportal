@@ -82,7 +82,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
           metaDescription: defaultValues.metaDescription ?? "",
           metaKeywords: defaultValues.metaKeywords ?? "",
           tags: defaultValues.blogTags,
-          jobCategoryId: defaultValues.jobCategoryId ?? null,
+          jobCategoryId: defaultValues.jobCategoryId ?? "",
           featuredMediaId: null,
         }
       : blogsDefaultValues,
@@ -262,11 +262,12 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                 <Controller
                   name="tags"
                   control={control}
-                  render={({ field }) => (
+                  render={({ field, fieldState }) => (
                     <BlogTagsField
                       value={field.value}
                       onChange={field.onChange}
                       disabled={isSubmitting}
+                      error={fieldState.error?.message}
                       containerClassName="col-span-11 lg:col-span-12"
                     />
                   )}

@@ -62,6 +62,7 @@ export function BlogJobCategoryField({
         comboboxListProps={{ onScroll, className: "max-h-40" }}
         comboInputProps={{ showClear: false }}
         error={error}
+        required
       />
     </div>
   );

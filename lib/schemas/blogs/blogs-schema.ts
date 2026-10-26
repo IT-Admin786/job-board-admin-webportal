@@ -15,8 +15,10 @@ export const blogSchema = z.object({
   metaTitle: z.string().trim().min(1, "Meta Title is required."),
   metaDescription: z.string().trim().min(1, "Meta Description is required."),
   metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
-  tags: z.array(blogTagSchema),
-  jobCategoryId: z.string().nullish(),
+  tags: z.array(blogTagSchema).min(1, "At least one tag is required."),
+  jobCategoryId: z
+    .string({ error: "Job Category is required." })
+    .min(1, "Job Category is required."),
   featuredMediaId: z.string().nullish(),
 });
 
@@ -32,7 +34,7 @@ export const blogsDefaultValues: BlogFormValues = {
   metaDescription: "",
   metaKeywords: "",
   tags: [],
-  jobCategoryId: null,
+  jobCategoryId: "",
   featuredMediaId: null,
   status: BlogStatus.PUBLISHED,
 };
@@ -65,6 +67,7 @@ export const blogApiSchema = blogSchema
   .extend({
     blogId: idSchema({ name: "Blog", required: true }),
     featuredImage: z.string().nullish(),
+    jobCategoryId: z.string().nullish(),
     blogTags: z
       .array(blogTagRelationApiSchema)
       .default([])
