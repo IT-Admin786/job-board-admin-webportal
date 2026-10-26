@@ -251,15 +251,7 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
                   control={control}
                   render={({ field, fieldState }) => (
                     <BlogJobCategoryField
-                      value={field.value}
-                      defaultOption={
-                        defaultValues?.jobCategory
-                          ? {
-                              label: defaultValues.jobCategory.name,
-                              value: defaultValues.jobCategory.jobCategoryId,
-                            }
-                          : null
-                      }
+                      defaultJobCategory={defaultValues?.jobCategory}
                       onChange={field.onChange}
                       disabled={isSubmitting}
                       error={fieldState.error?.message}

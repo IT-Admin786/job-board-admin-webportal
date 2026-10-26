@@ -58,6 +58,8 @@ export const blogJobCategoryApiSchema = z.object({
   name: z.string(),
 });
 
+export type BlogJobCategory = z.infer<typeof blogJobCategoryApiSchema>;
+
 export const blogApiSchema = blogSchema
   .omit({ featuredImage: true, featuredMediaId: true, tags: true })
   .extend({

@@ -1,61 +1,46 @@
 "use client";
 
-import { useState } from "react";
-
 import { SelectWithLabel } from "@/components/common";
 
 import { getJobCategoriesClient } from "@/lib/api/master-management/job-categories";
-import { ApiJobCategory } from "@/lib/schemas/master-management/job-category";
-import { SelectOption } from "@/lib/types";
+import { BlogJobCategory } from "@/lib/schemas/blogs";
+import { SelectOptionValue } from "@/lib/types";
 import { StatusEnum } from "@/lib/types/common";
 import { useApiSelect } from "@/hooks/use-api-select";
 
 interface BlogJobCategoryFieldProps {
-  value?: string | null;
-  defaultOption?: SelectOption | null;
-  onChange: (jobCategoryId: string | null) => void;
+  defaultJobCategory?: BlogJobCategory | null;
+  onChange: (jobCategoryId?: SelectOptionValue) => void;
   disabled?: boolean;
   error?: string;
   containerClassName?: string;
 }
 
-function toJobCategoryOption(jobCategory: ApiJobCategory): SelectOption {
-  return { label: jobCategory.name, value: jobCategory.jobCategoryId };
-}
-
 export function BlogJobCategoryField({
-  value,
-  defaultOption,
+  defaultJobCategory,
   onChange,
   disabled = false,
   error,
   containerClassName,
 }: BlogJobCategoryFieldProps) {
-  const [pickedOption, setPickedOption] = useState<SelectOption | null>(null);
-
-  const { selectOptions, isLoading, isFetching, setSearch, onScroll } =
-    useApiSelect<ApiJobCategory>({
-      queryKey: ["blog-job-categories-dropdown"],
-      fetchFunction: (query) =>
-        getJobCategoriesClient({ ...query, status: StatusEnum.ACTIVE }),
-      objectToSelectOption: toJobCategoryOption,
-    });
-
-  const selectedOption = value
-    ? ([pickedOption, defaultOption, ...selectOptions].find(
-        (option) => option?.value === value,
-      ) ?? null)
-    : null;
-  const items =
-    selectedOption &&
-    !selectOptions.some((option) => option.value === selectedOption.value)
-      ? [...selectOptions, selectedOption]
-      : selectOptions;
-
-  const onSelect = (option: SelectOption | null) => {
-    setPickedOption(option);
-    onChange(option ? String(option.value) : null);
-  };
+  const {
+    selectOptions,
+    selectedOption,
+    isLoading,
+    isFetching,
+    setSearch,
+    onScroll,
+    onValueChange,
+  } = useApiSelect<BlogJobCategory>({
+    queryKey: ["blog-job-categories-dropdown"],
+    fetchFunction: (query) =>
+      getJobCategoriesClient({ ...query, status: StatusEnum.ACTIVE }),
+    objectToSelectOption: ({ name, jobCategoryId }) => ({
+      label: name,
+      value: jobCategoryId,
+    }),
+    defaultItem: defaultJobCategory,
+  });
 
   return (
     <div className={containerClassName}>
@@ -67,11 +52,11 @@ export function BlogJobCategoryField({
         isLoading={isLoading}
         isFetching={isFetching}
         comboboxProps={{
-          items,
-          filteredItems: items,
+          items: selectOptions,
+          filteredItems: selectOptions,
           onInputValueChange: setSearch,
           value: selectedOption,
-          onValueChange: onSelect,
+          onValueChange: (option) => onValueChange(onChange, option),
           disabled: isLoading || disabled,
         }}
         comboboxListProps={{ onScroll, className: "max-h-40" }}
