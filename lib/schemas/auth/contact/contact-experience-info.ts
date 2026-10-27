@@ -11,6 +11,7 @@ import {
   contactReferenceSchema,
 } from "@/lib/schemas/auth/contact-reference";
 import { idSchema, uniqueValues } from "@/lib/schemas/common";
+import { AllFields } from "@/lib/types";
 import { isDateBefore } from "@/lib/utils";
 
 export const contactEmploymentHistoryRowSchema =
@@ -89,7 +90,7 @@ export const getContactReferenceRowDefaultValues = (
 
 export const toContactEmploymentHistoryRow = (
   employment: ApiContactEmploymentHistory,
-): ContactEmploymentHistoryRow => ({
+): AllFields<ContactEmploymentHistoryRow> => ({
   contactEmploymentHistoryId: employment.contactEmploymentHistoryId,
   contactId: employment.contactId,
   schoolId: employment.schoolId,
@@ -116,7 +117,7 @@ export const toContactEmploymentHistoryRow = (
 
 export const toContactReferenceRow = (
   reference: ApiContactReference,
-): ContactReferenceRow => ({
+): AllFields<ContactReferenceRow> => ({
   contactReferenceId: reference.contactReferenceId,
   contactId: reference.contactId,
   firstName: reference.firstName,

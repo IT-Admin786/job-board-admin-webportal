@@ -46,8 +46,11 @@ export function ContactDetail({
   languages,
 }: ContactDetailProps) {
   const fullName = getFullName(contact.firstName, contact.lastName);
-  const primaryEmail = contact.emails[0]?.email;
-  const primaryMobile = contact.mobiles[0]?.mobile;
+
+  const primaryEmail = contact.emails.find((email) => email.verifiedAt)?.email;
+  const primaryMobile = contact.mobiles.find(
+    (mobile) => mobile.verifiedAt,
+  )?.mobile;
 
   const tabs = [
     { value: ContactDetailTab.OVERVIEW, label: "Overview" },

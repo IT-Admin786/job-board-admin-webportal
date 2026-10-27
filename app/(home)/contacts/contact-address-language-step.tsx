@@ -1,7 +1,6 @@
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 
 import { AddressAutofillField } from "@/components/common/address-autofill-field";
-import InputWithLabel from "@/components/common/input-with-label";
 import { Separator } from "@/components/ui/separator";
 
 import { LANGUAGE_ABILITY_OPTIONS } from "@/lib/constants/contact";
@@ -11,7 +10,7 @@ import {
   getContactLanguageRowDefaultValues,
 } from "@/lib/schemas/auth/contact";
 import { LanguageAbility } from "@/lib/types";
-import { FormOptionSelect } from "./contact-form-fields";
+import { FormOptionSelect, FormTextInput } from "./contact-form-fields";
 import { ContactFormEntry, ContactFormSection } from "./contact-form-section";
 import { LanguageSelect, toDefaultOption } from "./contact-master-data-selects";
 
@@ -45,132 +44,65 @@ function AddressEntry({
         disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.label`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Label"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Home",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Label"
+        placeholder="e.g. Home"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.addressLine1`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Address Line 1"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. 221B Baker Street",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        label="Address Line 1"
+        placeholder="e.g. 221B Baker Street"
+        disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.addressLine2`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Address Line 2"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Apartment 4",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        label="Address Line 2"
+        placeholder="e.g. Apartment 4"
+        disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.city`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="City"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Austin",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="City"
+        placeholder="e.g. Austin"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.state`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="State"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Texas",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="State"
+        placeholder="e.g. Texas"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`addresses.${index}.country`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Country"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. United States",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Country"
+        placeholder="e.g. United States"
+        disabled={disabled}
+        required
       />
 
-      <Controller
-        name={`addresses.${index}.zipCode`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Zip Code"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. 73301",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`addresses.${index}.zipCode`}
+        label="Zip Code"
+        placeholder="e.g. 73301"
+        disabled={disabled}
+        required
       />
     </ContactFormEntry>
   );

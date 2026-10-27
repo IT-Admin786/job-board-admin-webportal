@@ -15,7 +15,7 @@ import {
   urlSchema,
 } from "@/lib/schemas/common";
 import { schoolApiSchema } from "@/lib/schemas/district-and-school/school";
-import { Gender } from "@/lib/types";
+import { AllFields, Gender } from "@/lib/types";
 import { formatFileSize } from "@/lib/utils";
 
 export const contactSchema = z.object({
@@ -53,21 +53,22 @@ export const createUpdateContactSchema = contactSchema
       .nullish(),
   });
 
-export const createUpdateContactDefaultValues: CreateUpdateContact = {
-  schoolId: undefined,
-  roleId: "",
-  firstName: "",
-  lastName: "",
-  gender: null,
-  dob: null,
-  profileUrl: "",
-  bio: "",
-  linkedinUrl: "",
-  // password: "",
-  // confirmPassword: "",
-  deactivated: false,
-  profileFile: null,
-};
+export const createUpdateContactDefaultValues: AllFields<CreateUpdateContact> =
+  {
+    schoolId: undefined,
+    roleId: "",
+    firstName: "",
+    lastName: "",
+    gender: null,
+    dob: null,
+    profileUrl: "",
+    bio: "",
+    linkedinUrl: "",
+    // password: "",
+    // confirmPassword: "",
+    deactivated: false,
+    profileFile: null,
+  };
 
 export type CreateUpdateContact = z.input<typeof createUpdateContactSchema>;
 
@@ -91,7 +92,7 @@ export type ApiContact = z.infer<typeof contactApiSchema>;
 
 export const getCreateUpdateContactDefaultValues = (
   contact?: ApiContact,
-): CreateUpdateContact => {
+): AllFields<CreateUpdateContact> => {
   if (!contact) return createUpdateContactDefaultValues;
 
   return {

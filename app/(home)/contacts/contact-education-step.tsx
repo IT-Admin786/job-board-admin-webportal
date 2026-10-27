@@ -5,7 +5,6 @@ import {
   useWatch,
 } from "react-hook-form";
 
-import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 import { Separator } from "@/components/ui/separator";
 
@@ -16,18 +15,17 @@ import {
   getContactEducationRowDefaultValues,
 } from "@/lib/schemas/auth/contact";
 import { EducationLevel } from "@/lib/types";
-import { FormDateInput, FormOptionSelect } from "./contact-form-fields";
+import {
+  FormDateInput,
+  FormOptionSelect,
+  FormTextInput,
+} from "./contact-form-fields";
 import { ContactFormEntry, ContactFormSection } from "./contact-form-section";
 import {
   CertificationAreaSelect,
   SchoolTypeSelect,
   toDefaultOption,
 } from "./contact-master-data-selects";
-
-interface ContactEducationStepProps {
-  contactId: string;
-  disabled?: boolean;
-}
 
 interface ContactEducationEntryProps {
   index: number;
@@ -68,22 +66,13 @@ function EducationEntry({
         )}
       />
 
-      <Controller
-        name={`educations.${index}.nameOfSchool`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Name of School"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. University of Texas",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`educations.${index}.nameOfSchool`}
+        label="Name of School"
+        placeholder="e.g. University of Texas"
+        disabled={disabled}
+        required
       />
 
       <SchoolTypeSelect
@@ -98,42 +87,20 @@ function EducationEntry({
         }}
       />
 
-      <Controller
-        name={`educations.${index}.degree`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Degree"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Bachelor of Science",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`educations.${index}.degree`}
+        label="Degree"
+        placeholder="e.g. Bachelor of Science"
+        disabled={disabled}
       />
 
-      <Controller
-        name={`educations.${index}.gpa`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="GPA"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. 3.75",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`educations.${index}.gpa`}
+        label="GPA"
+        placeholder="e.g. 3.75"
+        disabled={disabled}
       />
 
       <Controller
@@ -150,42 +117,20 @@ function EducationEntry({
         )}
       />
 
-      <Controller
-        name={`educations.${index}.state`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="State"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Texas",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`educations.${index}.state`}
+        label="State"
+        placeholder="e.g. Texas"
+        disabled={disabled}
       />
 
-      <Controller
-        name={`educations.${index}.address`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Address"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Austin, TX",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`educations.${index}.address`}
+        label="Address"
+        placeholder="e.g. Austin, TX"
+        disabled={disabled}
       />
 
       <Controller
@@ -250,42 +195,20 @@ function CertificationEntry({
         )}
       />
 
-      <Controller
-        name={`certifications.${index}.certificateId`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Certificate ID"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. TX-123456",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`certifications.${index}.certificateId`}
+        label="Certificate ID"
+        placeholder="e.g. TX-123456"
+        disabled={disabled}
       />
 
-      <Controller
-        name={`certifications.${index}.address`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Issuing Address"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Austin, TX",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`certifications.${index}.address`}
+        label="Issuing Address"
+        placeholder="e.g. Austin, TX"
+        disabled={disabled}
       />
 
       <Controller
@@ -331,6 +254,11 @@ function CertificationEntry({
       />
     </ContactFormEntry>
   );
+}
+
+interface ContactEducationStepProps {
+  contactId: string;
+  disabled?: boolean;
 }
 
 export default function ContactEducationStep({

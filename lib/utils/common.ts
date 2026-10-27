@@ -342,3 +342,14 @@ export function isPastDate(date?: string | Date | null) {
 
   return new Date(date).getTime() < Date.now();
 }
+
+export function isShallowEqual(first: object, second: object) {
+  const firstEntries = Object.entries(first);
+
+  return (
+    firstEntries.length === Object.keys(second).length &&
+    firstEntries.every(
+      ([key, value]) => (second as Record<string, unknown>)[key] === value,
+    )
+  );
+}

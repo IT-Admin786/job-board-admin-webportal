@@ -167,3 +167,10 @@ export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
   emptyText?: string;
   loadingText?: string;
 }
+
+// Lists every key of T (except the omitted ones) as required, so an object
+// literal of this type is a type error until every field is mapped. Use it for
+// field-by-field mappers so a newly added schema field cannot be forgotten.
+export type AllFields<T, OmittedKeys extends keyof T = never> = {
+  [K in Exclude<keyof T, OmittedKeys>]: T[K];
+};

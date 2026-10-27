@@ -6,19 +6,25 @@ import {
 } from "react-hook-form";
 
 import { AddressAutofillField } from "@/components/common/address-autofill-field";
-import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
-import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { FieldLegend } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 
-import { EMPLOYER_ADDRESS_AUTOFILL_FIELD_MAP } from "@/lib/constants/contact";
+import {
+  EMPLOYER_ADDRESS_AUTOFILL_FIELD_MAP,
+  EMPLOYER_DETAIL_FIELDS,
+  SUPERVISOR_DETAIL_FIELDS,
+} from "@/lib/constants/contact";
 import {
   ContactExperienceInfo,
   getContactEmploymentHistoryRowDefaultValues,
   getContactReferenceRowDefaultValues,
 } from "@/lib/schemas/auth/contact";
-import { FormDateInput } from "./contact-form-fields";
+import {
+  FormDateInput,
+  FormTextarea,
+  FormTextInput,
+} from "./contact-form-fields";
 import {
   ContactFormEntry,
   ContactFormSection,
@@ -50,55 +56,31 @@ function EmploymentHistoryEntry({
     name: `employmentHistories.${index}.currentlyWorking`,
   });
 
-  const hasEmployerDetails = Boolean(
-    employment.employerName ||
-    employment.employerEmail ||
-    employment.employerMobile ||
-    employment.employerAddressLine1 ||
-    employment.employerAddressLine2 ||
-    employment.employerCity ||
-    employment.employerState ||
-    employment.employerZipcode,
+  const hasEmployerDetails = EMPLOYER_DETAIL_FIELDS.some(
+    (name) => employment[name],
   );
 
-  const hasSupervisorDetails = Boolean(
-    employment.supervisorName ||
-    employment.supervisorEmail ||
-    employment.supervisorMobile,
+  const hasSupervisorDetails = SUPERVISOR_DETAIL_FIELDS.some(
+    (name) => employment[name],
   );
+
+  const clearFields = (
+    names: typeof EMPLOYER_DETAIL_FIELDS | typeof SUPERVISOR_DETAIL_FIELDS,
+  ) => {
+    const paths = names.map(
+      (name) => `employmentHistories.${index}.${name}` as const,
+    );
+
+    paths.forEach((path) => setValue(path, null));
+    clearErrors(paths);
+  };
 
   const clearEmployerDetails = () => {
-    setValue(`employmentHistories.${index}.employerName`, null);
-    setValue(`employmentHistories.${index}.employerEmail`, null);
-    setValue(`employmentHistories.${index}.employerMobile`, null);
-    setValue(`employmentHistories.${index}.employerAddressLine1`, null);
-    setValue(`employmentHistories.${index}.employerAddressLine2`, null);
-    setValue(`employmentHistories.${index}.employerCity`, null);
-    setValue(`employmentHistories.${index}.employerState`, null);
-    setValue(`employmentHistories.${index}.employerZipcode`, null);
+    clearFields(EMPLOYER_DETAIL_FIELDS);
     setValue(`employmentHistories.${index}.canContactEmployer`, true);
-    clearErrors([
-      `employmentHistories.${index}.employerName`,
-      `employmentHistories.${index}.employerEmail`,
-      `employmentHistories.${index}.employerMobile`,
-      `employmentHistories.${index}.employerAddressLine1`,
-      `employmentHistories.${index}.employerAddressLine2`,
-      `employmentHistories.${index}.employerCity`,
-      `employmentHistories.${index}.employerState`,
-      `employmentHistories.${index}.employerZipcode`,
-    ]);
   };
 
-  const clearSupervisorDetails = () => {
-    setValue(`employmentHistories.${index}.supervisorName`, null);
-    setValue(`employmentHistories.${index}.supervisorEmail`, null);
-    setValue(`employmentHistories.${index}.supervisorMobile`, null);
-    clearErrors([
-      `employmentHistories.${index}.supervisorName`,
-      `employmentHistories.${index}.supervisorEmail`,
-      `employmentHistories.${index}.supervisorMobile`,
-    ]);
-  };
+  const clearSupervisorDetails = () => clearFields(SUPERVISOR_DETAIL_FIELDS);
 
   return (
     <ContactFormEntry
@@ -127,40 +109,22 @@ function EmploymentHistoryEntry({
         }}
       />
 
-      <Controller
-        name={`employmentHistories.${index}.schoolName`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="School Name"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Campbell Pre-School",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`employmentHistories.${index}.schoolName`}
+        label="School Name"
+        placeholder="e.g. Campbell Pre-School"
+        disabled={disabled}
+        required
       />
 
-      <Controller
-        name={`employmentHistories.${index}.title`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Title"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Special Education Teacher",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`employmentHistories.${index}.title`}
+        label="Title"
+        placeholder="e.g. Special Education Teacher"
+        disabled={disabled}
+        required
       />
 
       <Controller
@@ -204,6 +168,24 @@ function EmploymentHistoryEntry({
         )}
       />
 
+      <FormTextarea
+        control={control}
+        name={`employmentHistories.${index}.reasonForLeaving`}
+        label="Reason for Leaving"
+        className="md:col-span-6 lg:col-span-6"
+        placeholder="Why the contact left this role"
+        disabled={disabled}
+      />
+
+      <FormTextarea
+        control={control}
+        name={`employmentHistories.${index}.description`}
+        label="Description"
+        className="md:col-span-6 lg:col-span-6"
+        placeholder="Responsibilities and achievements"
+        disabled={disabled}
+      />
+
       <OptionalFieldGroup
         title="Employer"
         addLabel="Add Employer Details"
@@ -218,158 +200,70 @@ function EmploymentHistoryEntry({
           disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerName`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Employer Name"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. Austin ISD",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Employer Name"
+          placeholder="e.g. Austin ISD"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerEmail`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Employer Email"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                type: "email",
-                placeholder: "e.g. hr@school.com",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Employer Email"
+          type="email"
+          placeholder="e.g. hr@school.com"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerMobile`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Employer Mobile"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                type: "tel",
-                placeholder: "e.g. 8767876789",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Employer Mobile"
+          type="tel"
+          placeholder="e.g. 8767876789"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerAddressLine1`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Address Line 1"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. 1111 W 6th St",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Address Line 1"
+          placeholder="e.g. 1111 W 6th St"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerAddressLine2`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Address Line 2"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. Suite 200",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Address Line 2"
+          placeholder="e.g. Suite 200"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerCity`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="City"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. Austin",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="City"
+          placeholder="e.g. Austin"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.employerState`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="State"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. Texas",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="State"
+          placeholder="e.g. Texas"
+          disabled={disabled}
         />
 
-        <Controller
-          name={`employmentHistories.${index}.employerZipcode`}
+        <FormTextInput
           control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Zip Code"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. 73301",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          name={`employmentHistories.${index}.employerZipcode`}
+          label="Zip Code"
+          placeholder="e.g. 73301"
+          disabled={disabled}
         />
 
         <Controller
@@ -393,103 +287,32 @@ function EmploymentHistoryEntry({
         disabled={disabled}
         onRemove={clearSupervisorDetails}
       >
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.supervisorName`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Supervisor Name"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                placeholder: "e.g. Jane Smith",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Supervisor Name"
+          placeholder="e.g. Jane Smith"
+          disabled={disabled}
         />
 
-        <Controller
+        <FormTextInput
+          control={control}
           name={`employmentHistories.${index}.supervisorEmail`}
-          control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Supervisor Email"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                type: "email",
-                placeholder: "e.g. jane@school.com",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          label="Supervisor Email"
+          type="email"
+          placeholder="e.g. jane@school.com"
+          disabled={disabled}
         />
 
-        <Controller
-          name={`employmentHistories.${index}.supervisorMobile`}
+        <FormTextInput
           control={control}
-          render={({ field, fieldState }) => (
-            <InputWithLabel
-              label="Supervisor Mobile"
-              inputProps={{
-                ...field,
-                value: field.value ?? "",
-                onChange: (event) => field.onChange(event.target.value || null),
-                type: "tel",
-                placeholder: "e.g. 8767876789",
-                autoComplete: "off",
-                disabled,
-              }}
-              error={fieldState.error?.message}
-            />
-          )}
+          name={`employmentHistories.${index}.supervisorMobile`}
+          label="Supervisor Mobile"
+          type="tel"
+          placeholder="e.g. 8767876789"
+          disabled={disabled}
         />
       </OptionalFieldGroup>
-
-      <Controller
-        name={`employmentHistories.${index}.reasonForLeaving`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <TextareaWithLabel
-            className="md:col-span-6 lg:col-span-6"
-            label="Reason for Leaving"
-            textareaProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "Why the contact left this role",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-
-      <Controller
-        name={`employmentHistories.${index}.description`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <TextareaWithLabel
-            className="md:col-span-6 lg:col-span-6"
-            label="Description"
-            textareaProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "Responsibilities and achievements",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
     </ContactFormEntry>
   );
 }
@@ -508,114 +331,60 @@ function ReferenceEntry({
       disabled={disabled}
       onRemove={onRemove}
     >
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.firstName`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="First Name"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Jane",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="First Name"
+        placeholder="e.g. Jane"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.lastName`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Last Name"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Smith",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Last Name"
+        placeholder="e.g. Smith"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.title`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Title"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Principal",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Title"
+        placeholder="e.g. Principal"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.relationship`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Relationship"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Former Manager",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Relationship"
+        placeholder="e.g. Former Manager"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.email`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Email"
-            inputProps={{
-              ...field,
-              type: "email",
-              placeholder: "e.g. jane@school.com",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Email"
+        type="email"
+        placeholder="e.g. jane@school.com"
+        disabled={disabled}
+        required
       />
 
-      <Controller
-        name={`references.${index}.mobile`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Mobile"
-            inputProps={{
-              ...field,
-              type: "tel",
-              placeholder: "e.g. 8767876789",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`references.${index}.mobile`}
+        label="Mobile"
+        type="tel"
+        placeholder="e.g. 8767876789"
+        disabled={disabled}
+        required
       />
 
       <Controller
@@ -646,24 +415,13 @@ function ReferenceEntry({
         )}
       />
 
-      <Controller
-        name={`references.${index}.referenceLetter`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Reference Letter URL"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              type: "url",
-              placeholder: "e.g. https://example.com/letter.pdf",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        name={`references.${index}.referenceLetter`}
+        label="Reference Letter URL"
+        type="url"
+        placeholder="e.g. https://example.com/letter.pdf"
+        disabled={disabled}
       />
 
       <FieldLegend variant="label" className="mt-2 mb-0">
@@ -675,132 +433,65 @@ function ReferenceEntry({
         disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.label`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Label"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Work",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Label"
+        placeholder="e.g. Work"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.addressLine1`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Address Line 1"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. 221B Baker Street",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        label="Address Line 1"
+        placeholder="e.g. 221B Baker Street"
+        disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.addressLine2`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Address Line 2"
-            inputProps={{
-              ...field,
-              value: field.value ?? "",
-              onChange: (event) => field.onChange(event.target.value || null),
-              placeholder: "e.g. Apartment 4",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-          />
-        )}
+        label="Address Line 2"
+        placeholder="e.g. Apartment 4"
+        disabled={disabled}
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.city`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="City"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Austin",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="City"
+        placeholder="e.g. Austin"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.state`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="State"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. Texas",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="State"
+        placeholder="e.g. Texas"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormTextInput
+        control={control}
         name={`references.${index}.country`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Country"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. United States",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        label="Country"
+        placeholder="e.g. United States"
+        disabled={disabled}
+        required
       />
 
-      <Controller
-        name={`references.${index}.zipCode`}
+      <FormTextInput
         control={control}
-        render={({ field, fieldState }) => (
-          <InputWithLabel
-            label="Zip Code"
-            inputProps={{
-              ...field,
-              placeholder: "e.g. 73301",
-              autoComplete: "off",
-              disabled,
-            }}
-            error={fieldState.error?.message}
-            required
-          />
-        )}
+        name={`references.${index}.zipCode`}
+        label="Zip Code"
+        placeholder="e.g. 73301"
+        disabled={disabled}
+        required
       />
     </ContactFormEntry>
   );

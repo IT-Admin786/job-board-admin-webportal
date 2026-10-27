@@ -1,27 +1,51 @@
-import { ListSnapshot, syncList } from "@/lib/api/common";
+import {
+  combineSyncResults,
+  SyncGroupResult,
+  syncList,
+} from "@/lib/api/common";
 import {
   ContactCertificationRow,
+  ContactEducationInfo,
   ContactEducationRow,
   toContactCertificationRow,
   toContactEducationRow,
 } from "@/lib/schemas/auth/contact";
 import { contactCertificationApiDataSchema } from "@/lib/schemas/auth/contact-certification";
 import { contactEducationApiDataSchema } from "@/lib/schemas/auth/contact-education";
+import { AllFields } from "@/lib/types";
 import { RequestMethod } from "@/lib/types/api";
+import { SyncContactStepPayload } from "@/lib/types/api/contact";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
-export interface SyncContactEducationInfoPayload {
-  contactId: string;
-  educations: ListSnapshot<ContactEducationRow>;
-  certifications: ListSnapshot<ContactCertificationRow>;
-}
+export const toContactEducationPayload = (
+  education: ContactEducationRow,
+): AllFields<ContactEducationRow, "contactId" | "typeOfSchool"> => ({
+  contactEducationId: education.contactEducationId,
+  educationLevel: education.educationLevel,
+  nameOfSchool: education.nameOfSchool,
+  typeOfSchoolId: education.typeOfSchoolId,
+  degree: education.degree,
+  gpa: education.gpa,
+  address: education.address,
+  state: education.state,
+  graduationDate: education.graduationDate,
+  isCurrentlyPersuing: education.isCurrentlyPersuing,
+});
 
-export interface SyncContactEducationInfoResult {
-  educations: ListSnapshot<ContactEducationRow>;
-  certifications: ListSnapshot<ContactCertificationRow>;
-  errors: string[];
-}
+export const toContactCertificationPayload = (
+  certification: ContactCertificationRow,
+): AllFields<ContactCertificationRow, "contactId" | "certificationArea"> => ({
+  contactCertificationId: certification.contactCertificationId,
+  certificationAreaId: certification.certificationAreaId,
+  certificateId: certification.certificateId,
+  issueDate: certification.issueDate,
+  expirationDate: certification.doesNotExpire
+    ? null
+    : certification.expirationDate,
+  doesNotExpire: certification.doesNotExpire,
+  address: certification.address,
+});
 
 export async function upsertEducations(
   contactId: string,
@@ -33,18 +57,7 @@ export async function upsertEducations(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        educations: educations.map((education) => ({
-          contactEducationId: education.contactEducationId,
-          educationLevel: education.educationLevel,
-          nameOfSchool: education.nameOfSchool,
-          typeOfSchoolId: education.typeOfSchoolId,
-          degree: education.degree,
-          gpa: education.gpa,
-          address: education.address,
-          state: education.state,
-          graduationDate: education.graduationDate,
-          isCurrentlyPersuing: education.isCurrentlyPersuing,
-        })),
+        educations: educations.map(toContactEducationPayload),
       },
     });
 
@@ -86,17 +99,7 @@ export async function upsertCertifications(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        certifications: certifications.map((certification) => ({
-          contactCertificationId: certification.contactCertificationId,
-          certificationAreaId: certification.certificationAreaId,
-          certificateId: certification.certificateId,
-          issueDate: certification.issueDate,
-          expirationDate: certification.doesNotExpire
-            ? null
-            : certification.expirationDate,
-          doesNotExpire: certification.doesNotExpire,
-          address: certification.address,
-        })),
+        certifications: certifications.map(toContactCertificationPayload),
       },
     });
 
@@ -130,50 +133,29 @@ export async function deleteCertifications(
 
 export async function syncContactEducationInfo({
   contactId,
-  educations,
-  certifications,
-}: SyncContactEducationInfoPayload): Promise<SyncContactEducationInfoResult> {
-  const [educationResult, certificationResult] = await Promise.all([
-    syncList<ContactEducationRow>({
-      ...educations,
+  saved,
+  current,
+}: SyncContactStepPayload<ContactEducationInfo>): Promise<
+  SyncGroupResult<ContactEducationInfo>
+> {
+  const [educations, certifications] = await Promise.all([
+    syncList({
+      saved: saved.educations,
+      current: current.educations,
       getId: (item) => item.contactEducationId ?? undefined,
-      isChanged: (saved, current) =>
-        saved.educationLevel !== current.educationLevel ||
-        saved.nameOfSchool !== current.nameOfSchool ||
-        saved.typeOfSchoolId !== current.typeOfSchoolId ||
-        saved.degree !== current.degree ||
-        saved.gpa !== current.gpa ||
-        saved.address !== current.address ||
-        saved.state !== current.state ||
-        saved.graduationDate !== current.graduationDate ||
-        saved.isCurrentlyPersuing !== current.isCurrentlyPersuing,
+      toPayload: toContactEducationPayload,
       upsertMany: (items) => upsertEducations(contactId, items),
       deleteMany: (ids) => deleteEducations(contactId, ids),
     }),
-    syncList<ContactCertificationRow>({
-      ...certifications,
+    syncList({
+      saved: saved.certifications,
+      current: current.certifications,
       getId: (item) => item.contactCertificationId ?? undefined,
-      isChanged: (saved, current) =>
-        saved.certificationAreaId !== current.certificationAreaId ||
-        saved.certificateId !== current.certificateId ||
-        saved.issueDate !== current.issueDate ||
-        saved.expirationDate !== current.expirationDate ||
-        saved.doesNotExpire !== current.doesNotExpire ||
-        saved.address !== current.address,
+      toPayload: toContactCertificationPayload,
       upsertMany: (items) => upsertCertifications(contactId, items),
       deleteMany: (ids) => deleteCertifications(contactId, ids),
     }),
   ]);
 
-  return {
-    educations: {
-      saved: educationResult.saved,
-      current: educationResult.current,
-    },
-    certifications: {
-      saved: certificationResult.saved,
-      current: certificationResult.current,
-    },
-    errors: [...educationResult.errors, ...certificationResult.errors],
-  };
+  return combineSyncResults({ educations, certifications });
 }

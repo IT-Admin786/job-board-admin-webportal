@@ -19,7 +19,7 @@ export const emailsDefaultValues: Emails = {
   verified: false,
 };
 
-export const emailsApiSchema = emailsSchema.extend({
+export const emailsApiSchema = emailsSchema.omit({ verified: true }).extend({
   emailId: z.uuid(),
   verifiedAt: z.coerce.date().nullable(),
 });

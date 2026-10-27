@@ -11,6 +11,7 @@ import {
   contactEducationSchema,
 } from "@/lib/schemas/auth/contact-education";
 import { idSchema } from "@/lib/schemas/common";
+import { AllFields } from "@/lib/types";
 import { isDateBefore } from "@/lib/utils";
 
 export const contactEducationRowSchema = contactEducationSchema.extend({
@@ -77,7 +78,7 @@ export const getContactCertificationRowDefaultValues = (
 
 export const toContactEducationRow = (
   education: ApiContactEducation,
-): ContactEducationRow => ({
+): AllFields<ContactEducationRow> => ({
   contactEducationId: education.contactEducationId,
   contactId: education.contactId,
   educationLevel: education.educationLevel,
@@ -94,7 +95,7 @@ export const toContactEducationRow = (
 
 export const toContactCertificationRow = (
   certification: ApiContactCertification,
-): ContactCertificationRow => ({
+): AllFields<ContactCertificationRow> => ({
   contactCertificationId: certification.contactCertificationId,
   contactId: certification.contactId,
   certificationAreaId: certification.certificationAreaId ?? "",

@@ -1,4 +1,9 @@
+import { HTMLInputTypeAttribute } from "react";
+import { Control, Controller, FieldPath, FieldValues } from "react-hook-form";
+
 import { DatePicker } from "@/components/common/date-picker";
+import InputWithLabel from "@/components/common/input-with-label";
+import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -18,18 +23,6 @@ interface FormDateInputProps {
   onChange: (value: string | null) => void;
   error?: string;
   disabled?: boolean;
-  containerClassName?: string;
-}
-
-interface FormOptionSelectProps {
-  label: string;
-  value?: string | null;
-  options: SelectOption[];
-  onChange: (value: string) => void;
-  error?: string;
-  required?: boolean;
-  disabled?: boolean;
-  placeholder?: string;
   containerClassName?: string;
 }
 
@@ -56,6 +49,18 @@ export function FormDateInput({
       error={error}
     />
   );
+}
+
+interface FormOptionSelectProps {
+  label: string;
+  value?: string | null;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  containerClassName?: string;
 }
 
 export function FormOptionSelect({
@@ -92,5 +97,98 @@ export function FormOptionSelect({
         {error && <FieldError>{error}</FieldError>}
       </div>
     </Field>
+  );
+}
+
+interface FormTextFieldProps<T extends FieldValues> {
+  control: Control<T>;
+  name: FieldPath<T>;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+}
+
+// Optional fields store an empty value as null; required fields keep the
+// empty string so the schema reports them as required.
+const toFieldValue = (value: string, required?: boolean) =>
+  required ? value : value || null;
+
+interface FormTextInputProps<
+  T extends FieldValues,
+> extends FormTextFieldProps<T> {
+  type?: HTMLInputTypeAttribute;
+}
+
+export function FormTextInput<T extends FieldValues>({
+  control,
+  name,
+  label,
+  placeholder,
+  type,
+  required,
+  disabled,
+}: FormTextInputProps<T>) {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState }) => (
+        <InputWithLabel
+          label={label}
+          inputProps={{
+            ...field,
+            value: field.value ?? "",
+            onChange: (event) =>
+              field.onChange(toFieldValue(event.target.value, required)),
+            type,
+            placeholder,
+            autoComplete: "off",
+            disabled,
+          }}
+          error={fieldState.error?.message}
+          required={required}
+        />
+      )}
+    />
+  );
+}
+
+interface FormTextareaProps<
+  T extends FieldValues,
+> extends FormTextFieldProps<T> {
+  className?: string;
+}
+
+export function FormTextarea<T extends FieldValues>({
+  control,
+  name,
+  label,
+  placeholder,
+  required,
+  disabled,
+  className,
+}: FormTextareaProps<T>) {
+  return (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field, fieldState }) => (
+        <TextareaWithLabel
+          className={className}
+          label={label}
+          textareaProps={{
+            ...field,
+            value: field.value ?? "",
+            onChange: (event) =>
+              field.onChange(toFieldValue(event.target.value, required)),
+            placeholder,
+            disabled,
+          }}
+          error={fieldState.error?.message}
+          required={required}
+        />
+      )}
+    />
   );
 }

@@ -160,6 +160,8 @@ export function OptionalFieldGroup({
         </FieldLegend>
         {children}
       </FieldSet>
+
+      <Separator className="col-span-full" />
     </>
   );
 }

@@ -1,22 +1,46 @@
-import { ListSnapshot, syncList } from "@/lib/api/common";
-import { ContactEmail, ContactMobile } from "@/lib/schemas/auth/contact";
+import {
+  combineSyncResults,
+  SyncGroupResult,
+  syncList,
+} from "@/lib/api/common";
+import {
+  ContactEmail,
+  ContactInfo,
+  ContactMobile,
+  toContactEmail,
+  toContactMobile,
+} from "@/lib/schemas/auth/contact";
 import { emailsApiDataSchema } from "@/lib/schemas/auth/emails";
 import { mobilesApiDataSchema } from "@/lib/schemas/auth/mobile-numbers";
+import { AllFields } from "@/lib/types";
 import { RequestMethod } from "@/lib/types/api";
+import { SyncContactStepPayload } from "@/lib/types/api/contact";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
-export interface SyncContactInfoPayload {
-  contactId: string;
-  emails: ListSnapshot<ContactEmail>;
-  mobiles: ListSnapshot<ContactMobile>;
-}
+export const toContactEmailPayload = ({
+  emailId,
+  email,
+  emailType,
+  verified,
+}: ContactEmail): AllFields<ContactEmail, "contactId"> => ({
+  emailId,
+  email,
+  emailType,
+  verified,
+});
 
-export interface SyncContactInfoResult {
-  emails: ListSnapshot<ContactEmail>;
-  mobiles: ListSnapshot<ContactMobile>;
-  errors: string[];
-}
+export const toContactMobilePayload = ({
+  mobileId,
+  mobile,
+  mobileType,
+  verified,
+}: ContactMobile): AllFields<ContactMobile, "contactId"> => ({
+  mobileId,
+  mobile,
+  mobileType,
+  verified,
+});
 
 export async function upsertEmails(
   contactId: string,
@@ -28,12 +52,7 @@ export async function upsertEmails(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        emails: emails.map(({ emailId, email, emailType, verified }) => ({
-          emailId,
-          email,
-          emailType,
-          verified,
-        })),
+        emails: emails.map(toContactEmailPayload),
       },
     });
 
@@ -42,13 +61,7 @@ export async function upsertEmails(
       data: response?.data
         ? emailsApiDataSchema
             .parse(response.data)
-            .map(({ emailId, email, emailType, verifiedAt }) => ({
-              emailId,
-              email,
-              emailType,
-              contactId,
-              verified: Boolean(verifiedAt),
-            }))
+            .map((email) => toContactEmail(email, contactId))
         : undefined,
     };
   } catch (e) {
@@ -81,12 +94,7 @@ export async function upsertMobiles(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        mobiles: mobiles.map(({ mobileId, mobile, mobileType, verified }) => ({
-          mobileId,
-          mobile,
-          mobileType,
-          verified,
-        })),
+        mobiles: mobiles.map(toContactMobilePayload),
       },
     });
 
@@ -95,13 +103,7 @@ export async function upsertMobiles(
       data: response?.data
         ? mobilesApiDataSchema
             .parse(response.data)
-            .map(({ mobileId, mobile, mobileType, verifiedAt }) => ({
-              mobileId,
-              mobile,
-              mobileType,
-              contactId,
-              verified: Boolean(verifiedAt),
-            }))
+            .map((mobile) => toContactMobile(mobile, contactId))
         : undefined,
     };
   } catch (e) {
@@ -126,35 +128,27 @@ export async function deleteMobiles(
 
 export async function syncContactInfo({
   contactId,
-  emails,
-  mobiles,
-}: SyncContactInfoPayload): Promise<SyncContactInfoResult> {
-  const [emailResult, mobileResult] = await Promise.all([
-    syncList<ContactEmail>({
-      ...emails,
+  saved,
+  current,
+}: SyncContactStepPayload<ContactInfo>): Promise<SyncGroupResult<ContactInfo>> {
+  const [emails, mobiles] = await Promise.all([
+    syncList({
+      saved: saved.emails,
+      current: current.emails,
       getId: (item) => item.emailId,
-      isChanged: (saved, current) =>
-        saved.email !== current.email ||
-        saved.emailType !== current.emailType ||
-        saved.verified !== current.verified,
+      toPayload: toContactEmailPayload,
       upsertMany: (items) => upsertEmails(contactId, items),
       deleteMany: (ids) => deleteEmails(contactId, ids),
     }),
-    syncList<ContactMobile>({
-      ...mobiles,
+    syncList({
+      saved: saved.mobiles,
+      current: current.mobiles,
       getId: (item) => item.mobileId,
-      isChanged: (saved, current) =>
-        saved.mobile !== current.mobile ||
-        saved.mobileType !== current.mobileType ||
-        saved.verified !== current.verified,
+      toPayload: toContactMobilePayload,
       upsertMany: (items) => upsertMobiles(contactId, items),
       deleteMany: (ids) => deleteMobiles(contactId, ids),
     }),
   ]);
 
-  return {
-    emails: { saved: emailResult.saved, current: emailResult.current },
-    mobiles: { saved: mobileResult.saved, current: mobileResult.current },
-    errors: [...emailResult.errors, ...mobileResult.errors],
-  };
+  return combineSyncResults({ emails, mobiles });
 }

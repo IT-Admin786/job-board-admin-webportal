@@ -1,3 +1,4 @@
+import { ContactEmploymentHistoryRow } from "@/lib/schemas/auth/contact";
 import {
   EducationLevel,
   EmailTypeEnum,
@@ -40,6 +41,23 @@ export const EMPLOYER_ADDRESS_AUTOFILL_FIELD_MAP: AddressAutofillFieldMap = {
   state: "employerState",
   zipCode: "employerZipcode",
 };
+
+export const EMPLOYER_DETAIL_FIELDS = [
+  "employerName",
+  "employerEmail",
+  "employerMobile",
+  "employerAddressLine1",
+  "employerAddressLine2",
+  "employerCity",
+  "employerState",
+  "employerZipcode",
+] as const satisfies (keyof ContactEmploymentHistoryRow)[];
+
+export const SUPERVISOR_DETAIL_FIELDS = [
+  "supervisorName",
+  "supervisorEmail",
+  "supervisorMobile",
+] as const satisfies (keyof ContactEmploymentHistoryRow)[];
 
 export enum ContactDetailTab {
   OVERVIEW = "overview",

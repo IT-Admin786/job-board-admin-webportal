@@ -1,4 +1,4 @@
-import { getApiMessage } from "@/lib/utils";
+import { getApiMessage, isShallowEqual } from "@/lib/utils";
 
 export interface ListSnapshot<T> {
   saved: T[];
@@ -9,20 +9,30 @@ export interface SyncListResult<T> extends ListSnapshot<T> {
   errors: string[];
 }
 
+export interface GroupSnapshot<T> {
+  saved: T;
+  current: T;
+}
+
+export interface SyncGroupResult<T> extends GroupSnapshot<T> {
+  errors: string[];
+}
+
 export interface SyncListOptions<T> extends ListSnapshot<T> {
   getId: (item: T) => string | undefined;
-  isChanged: (saved: T, current: T) => boolean;
+  toPayload: (item: T) => object;
   upsertMany: (items: T[]) => Promise<ApiResponse<T[]>>;
   deleteMany: (ids: string[]) => Promise<ApiResponse<unknown>>;
 }
 
-// Syncs a list with one bulk delete and one bulk upsert. The upsert returns
+// Syncs a list with one bulk delete and one bulk upsert. A row is upserted
+// when it is new or its payload differs from the saved one. The upsert returns
 // the full saved list, which becomes both the new saved and current state.
 export async function syncList<T>({
   saved,
   current,
   getId,
-  isChanged,
+  toPayload,
   upsertMany,
   deleteMany,
 }: SyncListOptions<T>): Promise<SyncListResult<T>> {
@@ -48,7 +58,7 @@ export async function syncList<T>({
 
   const changedItems = current.filter((item) => {
     const savedItem = savedById.get(getId(item));
-    return !savedItem || isChanged(savedItem, item);
+    return !savedItem || !isShallowEqual(toPayload(savedItem), toPayload(item));
   });
 
   if (changedItems.length === 0) {
@@ -62,4 +72,22 @@ export async function syncList<T>({
   }
 
   return { saved: response.data, current: response.data, errors: [] };
+}
+
+// Turns { educations: result, certifications: result } into
+// { saved: { educations, certifications }, current: { ... }, errors }.
+export function combineSyncResults<
+  R extends Record<string, SyncListResult<unknown>>,
+>(results: R): SyncGroupResult<{ [K in keyof R]: R[K]["saved"] }> {
+  const entries = Object.entries(results);
+
+  return {
+    saved: Object.fromEntries(
+      entries.map(([key, result]) => [key, result.saved]),
+    ) as { [K in keyof R]: R[K]["saved"] },
+    current: Object.fromEntries(
+      entries.map(([key, result]) => [key, result.current]),
+    ) as { [K in keyof R]: R[K]["current"] },
+    errors: entries.flatMap(([, result]) => result.errors),
+  };
 }

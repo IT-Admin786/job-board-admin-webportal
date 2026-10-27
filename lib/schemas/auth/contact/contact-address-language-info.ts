@@ -11,6 +11,7 @@ import {
   contactLanguageSchema,
 } from "@/lib/schemas/auth/contact-language";
 import { idSchema, uniqueValues } from "@/lib/schemas/common";
+import { AllFields } from "@/lib/types";
 
 export const contactAddressRowSchema = contactAddressSchema.extend({
   contactAddressId: idSchema({ required: false }),
@@ -65,7 +66,7 @@ export const getContactLanguageRowDefaultValues = (
 
 export const toContactAddressRow = (
   address: ApiContactAddress,
-): ContactAddressRow => ({
+): AllFields<ContactAddressRow> => ({
   contactAddressId: address.contactAddressId,
   contactId: address.contactId,
   label: address.label,
@@ -83,7 +84,7 @@ export const toContactAddressRow = (
 
 export const toContactLanguageRow = (
   language: ApiContactLanguage,
-): ContactLanguageRow => ({
+): AllFields<ContactLanguageRow> => ({
   contactLanguageId: language.contactLanguageId,
   contactId: language.contactId,
   languageId: language.languageId,

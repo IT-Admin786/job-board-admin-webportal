@@ -1,10 +1,13 @@
 import z from "zod";
 
 import { ApiContact } from "@/lib/schemas/auth/contact/contact";
-import { emailsSchema } from "@/lib/schemas/auth/emails";
-import { mobileNumbersSchema } from "@/lib/schemas/auth/mobile-numbers";
+import { ApiEmails, emailsSchema } from "@/lib/schemas/auth/emails";
+import {
+  ApiMobiles,
+  mobileNumbersSchema,
+} from "@/lib/schemas/auth/mobile-numbers";
 import { uniqueValues } from "@/lib/schemas/common";
-import { EmailTypeEnum, MobileTypeEnum } from "@/lib/types";
+import { AllFields, EmailTypeEnum, MobileTypeEnum } from "@/lib/types";
 
 export const contactEmailSchema = emailsSchema.extend({
   emailId: z.uuid().optional(),
@@ -60,26 +63,36 @@ export const getContactMobileDefaultValues = (
   verified: false,
 });
 
+export const toContactEmail = (
+  { emailId, email, emailType, verifiedAt }: ApiEmails,
+  contactId: string,
+): AllFields<ContactEmail> => ({
+  emailId,
+  email,
+  emailType,
+  contactId,
+  verified: Boolean(verifiedAt),
+});
+
+export const toContactMobile = (
+  { mobileId, mobile, mobileType, verifiedAt }: ApiMobiles,
+  contactId: string,
+): AllFields<ContactMobile> => ({
+  mobileId,
+  mobile,
+  mobileType,
+  contactId,
+  verified: Boolean(verifiedAt),
+});
+
 export const getContactInfoDefaultValues = (
   contactId: string,
   contact?: ApiContact,
 ): ContactInfo => ({
   emails: contact?.emails?.length
-    ? contact.emails.map(({ emailId, email, emailType, verifiedAt }) => ({
-        emailId,
-        email,
-        emailType,
-        contactId,
-        verified: Boolean(verifiedAt),
-      }))
+    ? contact.emails.map((email) => toContactEmail(email, contactId))
     : [getContactEmailDefaultValues(contactId)],
   mobiles: contact?.mobiles?.length
-    ? contact.mobiles.map(({ mobileId, mobile, mobileType, verifiedAt }) => ({
-        mobileId,
-        mobile,
-        mobileType,
-        contactId,
-        verified: Boolean(verifiedAt),
-      }))
+    ? contact.mobiles.map((mobile) => toContactMobile(mobile, contactId))
     : [getContactMobileDefaultValues(contactId)],
 });
