@@ -79,15 +79,19 @@ export async function syncList<T>({
 export function combineSyncResults<
   R extends Record<string, SyncListResult<unknown>>,
 >(results: R): SyncGroupResult<{ [K in keyof R]: R[K]["saved"] }> {
-  const entries = Object.entries(results);
+  const saved: Record<string, unknown> = {};
+  const current: Record<string, unknown> = {};
+  const errors: SyncGroupResult<unknown>["errors"] = [];
+
+  for (const [key, result] of Object.entries(results)) {
+    saved[key] = result.saved;
+    current[key] = result.current;
+    errors.push(...result.errors);
+  }
 
   return {
-    saved: Object.fromEntries(
-      entries.map(([key, result]) => [key, result.saved]),
-    ) as { [K in keyof R]: R[K]["saved"] },
-    current: Object.fromEntries(
-      entries.map(([key, result]) => [key, result.current]),
-    ) as { [K in keyof R]: R[K]["current"] },
-    errors: entries.flatMap(([, result]) => result.errors),
+    saved: saved as { [K in keyof R]: R[K]["saved"] },
+    current: current as { [K in keyof R]: R[K]["current"] },
+    errors,
   };
 }
