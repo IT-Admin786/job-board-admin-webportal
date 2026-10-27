@@ -5,7 +5,6 @@ import {
   useWatch,
 } from "react-hook-form";
 
-import { SwitchInput } from "@/components/common/switch-input";
 import { Separator } from "@/components/ui/separator";
 
 import { EDUCATION_LEVEL_OPTIONS } from "@/lib/constants/contact";
@@ -14,10 +13,10 @@ import {
   getContactCertificationRowDefaultValues,
   getContactEducationRowDefaultValues,
 } from "@/lib/schemas/auth/contact";
-import { EducationLevel } from "@/lib/types";
 import {
   FormDateInput,
   FormOptionSelect,
+  FormSwitch,
   FormTextInput,
 } from "./contact-form-fields";
 import { ContactFormEntry, ContactFormSection } from "./contact-form-section";
@@ -49,21 +48,13 @@ function EducationEntry({
       disabled={disabled}
       onRemove={onRemove}
     >
-      <Controller
-        name={`educations.${index}.educationLevel`}
+      <FormOptionSelect
         control={control}
-        render={({ field, fieldState }) => (
-          <FormOptionSelect
-            label="Education Level"
-            value={field.value}
-            options={EDUCATION_LEVEL_OPTIONS}
-            onChange={(level) => field.onChange(level as EducationLevel)}
-            error={fieldState.error?.message}
-            placeholder="Select education level"
-            disabled={disabled}
-            required
-          />
-        )}
+        name={`educations.${index}.educationLevel`}
+        label="Education Level"
+        options={EDUCATION_LEVEL_OPTIONS}
+        placeholder="Select education level"
+        required
       />
 
       <FormTextInput
@@ -103,18 +94,11 @@ function EducationEntry({
         disabled={disabled}
       />
 
-      <Controller
-        name={`educations.${index}.graduationDate`}
+      <FormDateInput
         control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="Graduation Date"
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`educations.${index}.graduationDate`}
+        label="Graduation Date"
+        disabled={disabled}
       />
 
       <FormTextInput
@@ -133,18 +117,11 @@ function EducationEntry({
         disabled={disabled}
       />
 
-      <Controller
-        name={`educations.${index}.isCurrentlyPersuing`}
+      <FormSwitch
         control={control}
-        render={({ field, fieldState }) => (
-          <SwitchInput
-            label="Currently Pursuing"
-            checked={Boolean(field.value)}
-            onCheckedChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`educations.${index}.isCurrentlyPersuing`}
+        label="Currently Pursuing"
+        disabled={disabled}
       />
     </ContactFormEntry>
   );
@@ -211,46 +188,26 @@ function CertificationEntry({
         disabled={disabled}
       />
 
-      <Controller
+      <FormDateInput
+        control={control}
         name={`certifications.${index}.issueDate`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="Issue Date"
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        label="Issue Date"
+        disabled={disabled}
       />
 
-      <Controller
+      <FormDateInput
+        control={control}
         name={`certifications.${index}.expirationDate`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="Expiration Date"
-            value={doesNotExpire ? null : field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled || Boolean(doesNotExpire)}
-          />
-        )}
+        label="Expiration Date"
+        disabled={disabled}
+        notApplicable={Boolean(doesNotExpire)}
       />
 
-      <Controller
-        name={`certifications.${index}.doesNotExpire`}
+      <FormSwitch
         control={control}
-        render={({ field, fieldState }) => (
-          <SwitchInput
-            label="Does Not Expire"
-            checked={Boolean(field.value)}
-            onCheckedChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`certifications.${index}.doesNotExpire`}
+        label="Does Not Expire"
+        disabled={disabled}
       />
     </ContactFormEntry>
   );

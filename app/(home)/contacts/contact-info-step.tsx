@@ -1,6 +1,5 @@
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 
-import { SwitchInput } from "@/components/common/switch-input";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -22,6 +21,7 @@ import {
   getContactMobileDefaultValues,
 } from "@/lib/schemas/auth/contact";
 import { SelectOption } from "@/lib/types";
+import { FormSwitch } from "./contact-form-fields";
 import { ContactFormSection, RemoveRowButton } from "./contact-form-section";
 
 interface ContactInfoStepProps {
@@ -105,17 +105,13 @@ export default function ContactInfoStep({
               )}
             />
 
-            <Controller
-              name={`emails.${index}.verified`}
+            <FormSwitch
               control={control}
-              render={({ field }) => (
-                <VerifiedSwitch
-                  label={`Email ${index + 1} verified`}
-                  checked={field.value ?? false}
-                  disabled={disabled}
-                  onChange={field.onChange}
-                />
-              )}
+              name={`emails.${index}.verified`}
+              endLabel="Verified"
+              ariaLabel={`Email ${index + 1} verified`}
+              className="col-span-5 min-h-9 justify-center sm:col-span-3 md:col-span-3 lg:col-span-3"
+              disabled={disabled}
             />
 
             <RemoveRowButton
@@ -183,17 +179,13 @@ export default function ContactInfoStep({
               )}
             />
 
-            <Controller
-              name={`mobiles.${index}.verified`}
+            <FormSwitch
               control={control}
-              render={({ field }) => (
-                <VerifiedSwitch
-                  label={`Phone number ${index + 1} verified`}
-                  checked={field.value ?? false}
-                  disabled={disabled}
-                  onChange={field.onChange}
-                />
-              )}
+              name={`mobiles.${index}.verified`}
+              endLabel="Verified"
+              ariaLabel={`Phone number ${index + 1} verified`}
+              className="col-span-5 min-h-9 justify-center sm:col-span-3 md:col-span-3 lg:col-span-3"
+              disabled={disabled}
             />
 
             <RemoveRowButton
@@ -239,30 +231,5 @@ function TypeSelect({
         </SelectContent>
       </Select>
     </Field>
-  );
-}
-
-interface VerifiedSwitchProps {
-  label: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: (checked: boolean) => void;
-}
-
-function VerifiedSwitch({
-  label,
-  checked,
-  disabled,
-  onChange,
-}: VerifiedSwitchProps) {
-  return (
-    <SwitchInput
-      className="col-span-5 min-h-9 justify-center sm:col-span-3 md:col-span-3 lg:col-span-3"
-      endLabel="Verified"
-      aria-label={label}
-      checked={checked}
-      onCheckedChange={onChange}
-      disabled={disabled}
-    />
   );
 }

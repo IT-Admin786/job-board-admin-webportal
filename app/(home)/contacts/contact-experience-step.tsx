@@ -1,12 +1,6 @@
-import {
-  Controller,
-  useFieldArray,
-  useFormContext,
-  useWatch,
-} from "react-hook-form";
+import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { AddressAutofillField } from "@/components/common/address-autofill-field";
-import { SwitchInput } from "@/components/common/switch-input";
 import { FieldLegend } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 
@@ -22,6 +16,7 @@ import {
 } from "@/lib/schemas/auth/contact";
 import {
   FormDateInput,
+  FormSwitch,
   FormTextarea,
   FormTextInput,
 } from "./contact-form-fields";
@@ -127,45 +122,27 @@ function EmploymentHistoryEntry({
         required
       />
 
-      <Controller
+      <FormDateInput
+        control={control}
         name={`employmentHistories.${index}.fromDate`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="From Date"
-            value={field.value}
-            onChange={(date) => field.onChange(date ?? "")}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        label="From Date"
+        disabled={disabled}
+        required
       />
 
-      <Controller
+      <FormDateInput
+        control={control}
         name={`employmentHistories.${index}.toDate`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="To Date"
-            value={currentlyWorking ? null : field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-            disabled={disabled || Boolean(currentlyWorking)}
-          />
-        )}
+        label="To Date"
+        disabled={disabled}
+        notApplicable={Boolean(currentlyWorking)}
       />
 
-      <Controller
-        name={`employmentHistories.${index}.currentlyWorking`}
+      <FormSwitch
         control={control}
-        render={({ field }) => (
-          <SwitchInput
-            label="Currently Working Here"
-            checked={Boolean(field.value)}
-            onCheckedChange={field.onChange}
-            disabled={disabled}
-          />
-        )}
+        name={`employmentHistories.${index}.currentlyWorking`}
+        label="Currently Working Here"
+        disabled={disabled}
       />
 
       <FormTextarea
@@ -266,17 +243,11 @@ function EmploymentHistoryEntry({
           disabled={disabled}
         />
 
-        <Controller
-          name={`employmentHistories.${index}.canContactEmployer`}
+        <FormSwitch
           control={control}
-          render={({ field }) => (
-            <SwitchInput
-              label="Can Contact Employer"
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              disabled={disabled}
-            />
-          )}
+          name={`employmentHistories.${index}.canContactEmployer`}
+          label="Can Contact Employer"
+          disabled={disabled}
         />
       </OptionalFieldGroup>
 
@@ -387,32 +358,20 @@ function ReferenceEntry({
         required
       />
 
-      <Controller
-        name={`references.${index}.fromDate`}
+      <FormDateInput
         control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="Known From"
-            value={field.value}
-            onChange={(date) => field.onChange(date ?? "")}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`references.${index}.fromDate`}
+        label="Known From"
+        disabled={disabled}
+        required
       />
 
-      <Controller
-        name={`references.${index}.toDate`}
+      <FormDateInput
         control={control}
-        render={({ field, fieldState }) => (
-          <FormDateInput
-            label="Known Until"
-            value={field.value}
-            onChange={(date) => field.onChange(date ?? "")}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`references.${index}.toDate`}
+        label="Known Until"
+        disabled={disabled}
+        required
       />
 
       <FormTextInput

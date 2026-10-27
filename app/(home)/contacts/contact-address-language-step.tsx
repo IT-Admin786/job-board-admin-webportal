@@ -9,7 +9,6 @@ import {
   getContactAddressRowDefaultValues,
   getContactLanguageRowDefaultValues,
 } from "@/lib/schemas/auth/contact";
-import { LanguageAbility } from "@/lib/types";
 import { FormOptionSelect, FormTextInput } from "./contact-form-fields";
 import { ContactFormEntry, ContactFormSection } from "./contact-form-section";
 import { LanguageSelect, toDefaultOption } from "./contact-master-data-selects";
@@ -145,52 +144,28 @@ function LanguageEntry({
         )}
       />
 
-      <Controller
+      <FormOptionSelect
+        control={control}
         name={`languages.${index}.speakingAbility`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormOptionSelect
-            label="Speaking"
-            containerClassName="md:col-span-6 lg:col-span-3"
-            value={field.value}
-            options={LANGUAGE_ABILITY_OPTIONS}
-            onChange={(ability) => field.onChange(ability as LanguageAbility)}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        label="Speaking"
+        containerClassName="md:col-span-6 lg:col-span-3"
+        options={LANGUAGE_ABILITY_OPTIONS}
       />
 
-      <Controller
+      <FormOptionSelect
+        control={control}
         name={`languages.${index}.readingAbility`}
-        control={control}
-        render={({ field, fieldState }) => (
-          <FormOptionSelect
-            label="Reading"
-            containerClassName="md:col-span-6 lg:col-span-3"
-            value={field.value}
-            options={LANGUAGE_ABILITY_OPTIONS}
-            onChange={(ability) => field.onChange(ability as LanguageAbility)}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        label="Reading"
+        containerClassName="md:col-span-6 lg:col-span-3"
+        options={LANGUAGE_ABILITY_OPTIONS}
       />
 
-      <Controller
-        name={`languages.${index}.writingAbility`}
+      <FormOptionSelect
         control={control}
-        render={({ field, fieldState }) => (
-          <FormOptionSelect
-            label="Writing"
-            containerClassName="md:col-span-6 lg:col-span-3"
-            value={field.value}
-            options={LANGUAGE_ABILITY_OPTIONS}
-            onChange={(ability) => field.onChange(ability as LanguageAbility)}
-            error={fieldState.error?.message}
-            disabled={disabled}
-          />
-        )}
+        name={`languages.${index}.writingAbility`}
+        label="Writing"
+        containerClassName="md:col-span-6 lg:col-span-3"
+        options={LANGUAGE_ABILITY_OPTIONS}
       />
     </ContactFormEntry>
   );
