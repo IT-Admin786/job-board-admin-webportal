@@ -41,3 +41,7 @@ export const FIELD_VARIANTS = cva(
     },
   },
 );
+
+// HTML attribute holding the Media library id of an image or video inserted
+// into the rich text editor.
+export const MEDIA_ID_ATTRIBUTE = "data-media-id";

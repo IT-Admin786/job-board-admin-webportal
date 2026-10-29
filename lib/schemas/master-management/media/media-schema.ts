@@ -5,6 +5,12 @@ import {
   MEDIA_MAX_FILE_SIZES,
   MediaMimeType,
 } from "@/lib/constants/master-management";
+import {
+  dateSchema,
+  idSchema,
+  nameSchema,
+  urlSchema,
+} from "@/lib/schemas/common";
 import { MediaType } from "@/lib/types/master-management";
 import { formatFileSize } from "@/lib/utils";
 
@@ -69,15 +75,15 @@ export const mediaUpdateDefaultValues: MediaUpdateFormValues = {
 };
 
 export const mediaApiSchema = z.object({
-  mediaId: z.string(),
-  fileName: z.string(),
-  fileUrl: z.string(),
+  mediaId: idSchema({ name: "Media" }),
+  fileName: nameSchema({ name: "File Name", regex: /.*/ }),
+  fileUrl: urlSchema({ name: "File URL", required: true }),
   mediaType: mediaTypeSchema,
   mimeType: z.string().nullable(),
   fileSize: z.number().nullable(),
   altText: z.string().nullable(),
-  createdAt: z.string(),
-  updatedAt: z.string().nullable(),
+  createdAt: dateSchema({ name: "Created Date" }),
+  updatedAt: dateSchema({ name: "Updated Date", required: false }),
 });
 
 export const mediaApiDataSchema = z.array(mediaApiSchema);

@@ -253,6 +253,11 @@ export function toFormData(values: Record<string, unknown>): FormData {
       return;
     }
 
+    if (Array.isArray(value)) {
+      value.forEach((item) => formData.append(key, String(item)));
+      return;
+    }
+
     formData.append(key, String(value));
   });
 
@@ -315,4 +320,15 @@ export function getYoutubeEmbedUrl(link: string): string | null {
   const startSeconds = startTime?.match(YOUTUBE_START_SECONDS_REGEX)?.[1];
 
   return `${YOUTUBE_EMBED_BASE_URL}${videoId}${startSeconds ? `?start=${startSeconds}` : ""}`;
+}
+
+export function splitKeywords(value: string): string[] {
+  return value
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+}
+
+export function joinKeywords(keywords: string[]): string {
+  return keywords.join(", ");
 }

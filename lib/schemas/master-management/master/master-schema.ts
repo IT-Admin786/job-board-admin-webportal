@@ -1,6 +1,11 @@
 import z from "zod";
 
-import { descriptionSchema, nameSchema } from "@/lib/schemas/common";
+import {
+  dateSchema,
+  descriptionSchema,
+  idSchema,
+  nameSchema,
+} from "@/lib/schemas/common";
 
 export const masterSchema = z.object({
   name: nameSchema({ name: "name" }),
@@ -15,8 +20,8 @@ export const masterDefaultValue: MasterFormValues = {
 };
 
 export const masterApiSchema = masterSchema.extend({
-  masterId: z.string(),
-  deactivatedAt: z.coerce.date().nullable(),
+  masterId: idSchema({ name: "Master" }),
+  deactivatedAt: dateSchema({ name: "Date", required: false }),
 });
 
 export const masterApiDataSchema = z.array(masterApiSchema);

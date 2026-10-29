@@ -1,7 +1,7 @@
 "use client";
 
 import { Placeholder } from "@tiptap/extensions";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { cva } from "class-variance-authority";
 import * as React from "react";
@@ -81,6 +81,11 @@ function HtmlEditor({
     [variant],
   );
 
+  const showMediaPreview = useEditorState({
+    editor,
+    selector: ({ editor }) => editor?.storage.editorMedia.showPreview ?? true,
+  });
+
   React.useEffect(() => {
     if (!editor) {
       return;
@@ -128,7 +133,11 @@ function HtmlEditor({
         allowYoutubeEmbed={allowYoutubeEmbed}
       />
       <Separator />
-      <EditorContent editor={editor} className="px-2.5 py-2" />
+      <EditorContent
+        editor={editor}
+        data-media-preview={showMediaPreview}
+        className="px-2.5 py-2"
+      />
     </div>
   );
 }

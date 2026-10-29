@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 import { InputType } from "@/lib/constants";
+import { dateSchema, idSchema, nameSchema } from "@/lib/schemas/common";
 
 export const configFieldsSchema = z
   .object({
-    configKey: z.string().min(1, "Config key is required"),
+    configKey: nameSchema({ name: "Config Key", regex: /.*/ }),
     configValue: z.string(),
     inputType: z.enum(InputType, { message: "Input type is required" }),
     isSystemDefined: z.boolean(),
@@ -77,10 +78,10 @@ export const configItemSchema = z.object({
   configValue: z.string(),
   inputType: z.enum(InputType),
   isSystemDefined: z.boolean(),
-  systemConfigId: z.string(),
-  deactivatedAt: z.string().nullable(),
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
+  systemConfigId: idSchema({ name: "System Config" }),
+  deactivatedAt: dateSchema({ name: "Deactivation Date", required: false }),
+  createdAt: dateSchema({ name: "Created Date", required: false }),
+  updatedAt: dateSchema({ name: "Updated Date", required: false }),
 });
 
 export const configDataSchema = z.array(configItemSchema);

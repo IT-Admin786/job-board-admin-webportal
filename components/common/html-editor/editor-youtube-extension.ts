@@ -1,7 +1,11 @@
 import { mergeAttributes, Node } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
-import { EditorMediaNode } from "@/components/common/html-editor/editor-media-extension";
+import {
+  EditorMediaNode,
+  getMediaNodeViewLayoutAttributes,
+  mediaLayoutAttributes,
+} from "@/components/common/html-editor/editor-media-extension";
 import { EditorMediaNodeView } from "@/components/common/html-editor/editor-media-node-view";
 
 import { YOUTUBE_EMBED_BASE_URL, YOUTUBE_IFRAME_ALLOW } from "@/lib/constants";
@@ -17,6 +21,7 @@ export const EditorYoutube = Node.create({
     return {
       src: { default: null },
       title: { default: "YouTube video" },
+      ...mediaLayoutAttributes,
     };
   },
 
@@ -39,6 +44,8 @@ export const EditorYoutube = Node.create({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(EditorMediaNodeView);
+    return ReactNodeViewRenderer(EditorMediaNodeView, {
+      attrs: getMediaNodeViewLayoutAttributes,
+    });
   },
 });

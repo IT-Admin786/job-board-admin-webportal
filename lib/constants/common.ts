@@ -55,6 +55,7 @@ export const PATH_LABELS = {
   BLOG_UPDATE: "Blog Update",
   BLOG_COMMENTS: "Comments",
   BLOG_COMMENT_DETAIL: "Comment Detail",
+  TAGS: "Tags",
   JOB_PROFILES: "Job Profiles",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
@@ -111,6 +112,7 @@ export const PATHS = {
     BLOG_UPDATE: "/blogs/:id/update",
     BLOG_COMMENTS: "/blogs/:id/comments",
     BLOG_COMMENT_DETAIL: "/blogs/:id/comments/:commentId",
+    TAGS: "/tags",
   },
   TEMPLATE_MANAGEMENT: {
     JOB_PROFILE_TEMPLATES: "/template-management/job-profile-templates",

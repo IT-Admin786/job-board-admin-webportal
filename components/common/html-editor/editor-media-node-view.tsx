@@ -4,7 +4,10 @@ import { NodeViewProps, NodeViewWrapper, useEditorState } from "@tiptap/react";
 import { ImageIcon, Video, X } from "lucide-react";
 import Image from "next/image";
 
-import { EditorMediaNode } from "@/components/common/html-editor/editor-media-extension";
+import {
+  EditorMediaAlign,
+  EditorMediaNode,
+} from "@/components/common/html-editor/editor-media-extension";
 import { YoutubeIcon } from "@/components/icons";
 import { ToolbarTooltip } from "@/components/toolbar-tooltip";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +39,8 @@ export function EditorMediaNodeView({
   editor,
   getPos,
 }: NodeViewProps) {
-  const { src, alt, title } = node.attrs;
+  const { src, alt, title, align, width } = node.attrs;
+  const hasLayout = Boolean(align || width);
   const mediaNode =
     Object.values(EditorMediaNode).find((name) => name === node.type.name) ??
     EditorMediaNode.IMAGE;
@@ -47,6 +51,13 @@ export function EditorMediaNodeView({
     selector: ({ editor }) => editor.storage.editorMedia.showPreview,
   });
   const isPreviewVisible = showPreview && Boolean(src);
+
+  const onSelect = () => {
+    const position = getPos();
+    if (position !== undefined) {
+      editor.chain().focus().setNodeSelection(position).run();
+    }
+  };
 
   const onRemove = () => {
     const position = getPos();
@@ -66,7 +77,7 @@ export function EditorMediaNodeView({
           className={cn(
             "rounded-full",
             isPreviewVisible
-              ? "absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary focus-visible:opacity-100"
+              ? "absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-primary focus-visible:opacity-100"
               : "size-5",
             isPreviewVisible && selected && "opacity-100",
           )}
@@ -97,6 +108,9 @@ export function EditorMediaNodeView({
   }
 
   const selectedClassName = selected && "outline-2 outline-ring";
+  const mediaSizeClassName = width
+    ? "h-auto w-full"
+    : "h-auto w-auto max-w-full";
 
   const previews: Record<EditorMediaNode, React.ReactNode> = {
     [EditorMediaNode.IMAGE]: (
@@ -108,7 +122,7 @@ export function EditorMediaNodeView({
         height={0}
         unoptimized
         draggable={false}
-        className={cn("h-auto w-auto max-w-full", selectedClassName)}
+        className={cn(mediaSizeClassName, selectedClassName)}
       />
     ),
     [EditorMediaNode.VIDEO]: (
@@ -117,7 +131,7 @@ export function EditorMediaNodeView({
         title={title ?? undefined}
         controls
         preload="metadata"
-        className={cn("h-auto w-auto max-w-full rounded-md", selectedClassName)}
+        className={cn(mediaSizeClassName, "rounded-md", selectedClassName)}
       />
     ),
     [EditorMediaNode.YOUTUBE]: (
@@ -132,15 +146,37 @@ export function EditorMediaNodeView({
     ),
   };
 
+  const selectOverlay = editor.isEditable && !selected && (
+    <div
+      role="button"
+      tabIndex={-1}
+      aria-label={`Select ${mediaName}`}
+      className="absolute inset-0 cursor-pointer rounded-md transition-colors hover:bg-primary/10 hover:outline-2 hover:outline-ring/60"
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onSelect}
+    />
+  );
+
+  const selectedHint = editor.isEditable && selected && (
+    <Badge className="pointer-events-none absolute bottom-2 left-2 z-10 shadow-sm">
+      Align & size from the toolbar above
+    </Badge>
+  );
+
   return (
     <NodeViewWrapper
       data-drag-handle
       className={cn(
         "group relative m-2 max-w-full",
         mediaNode === EditorMediaNode.YOUTUBE ? "w-full max-w-xl" : "w-fit",
+        hasLayout && "m-0",
+        align === EditorMediaAlign.CENTER && "mx-auto",
+        width && "w-full max-w-full",
       )}
     >
       {previews[mediaNode]}
+      {selectOverlay}
+      {selectedHint}
       {removeButton}
     </NodeViewWrapper>
   );
