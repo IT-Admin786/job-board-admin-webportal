@@ -15,7 +15,6 @@ import { JobCompensationStep } from "@/app/(home)/jobs/job-compensation-step";
 import { JobDescriptionStep } from "@/app/(home)/jobs/job-description-step";
 import { JobDetailsStep } from "@/app/(home)/jobs/job-details-step";
 import { JobReviewStep } from "@/app/(home)/jobs/job-review-step";
-import { JobScreeningQuestionsStep } from "@/app/(home)/jobs/job-screening-questions-step";
 import { useJobForm } from "@/app/(home)/jobs/use-job-form";
 
 import { ApiJob } from "@/lib/schemas/jobs-and-applications";
@@ -31,7 +30,6 @@ export function JobPostForm({ job }: JobPostFormProps) {
     detailForm,
     descriptionForm,
     compensationForm,
-    screeningForm,
     stepLength,
     isSubmitting,
     address,
@@ -64,13 +62,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
             disabled={isSubmitting}
-            stepLabels={[
-              "Details",
-              "Compensation",
-              "Description",
-              "Screening",
-              "Review",
-            ]}
+            stepLabels={["Details", "Compensation", "Description", "Review"]}
             maxStep={stepLength}
           />
         </div>
@@ -129,12 +121,6 @@ export function JobPostForm({ job }: JobPostFormProps) {
                         setSelectedJobPreferredQualificationsTemplate
                       }
                     />
-                  </FormProvider>,
-                  <FormProvider
-                    {...screeningForm}
-                    key={"job-screening-questions-form"}
-                  >
-                    <JobScreeningQuestionsStep />
                   </FormProvider>,
                   <JobReviewStep
                     key={"job-review-step"}

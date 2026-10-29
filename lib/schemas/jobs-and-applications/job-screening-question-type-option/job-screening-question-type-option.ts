@@ -1,12 +1,10 @@
 import z from "zod";
 
 import { JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH } from "@/lib/constants/jobs-and-applications";
-import { idSchema } from "@/lib/schemas/common";
+import { dateStringSchema, idSchema, stringSchema } from "@/lib/schemas/common";
 
 function optionTextSchema(fieldName: string) {
-  return z
-    .string()
-    .trim()
+  return stringSchema()
     .min(1, `${fieldName} is required.`)
     .max(
       JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH,
@@ -34,15 +32,15 @@ export const jobScreeningQuestionTypeOptionDefaultValue: JobScreeningQuestionTyp
   };
 
 export const jobScreeningQuestionTypeOptionApiSchema = z.object({
-  jobScreeningQuestionTypeOptionId: z.string(),
-  jobScreeningQuestionTypeId: z.string(),
-  value: z.string(),
-  label: z.string(),
-  deactivatedAt: z.coerce.date().nullable(),
-  createdAt: z.coerce.date().optional(),
-  updatedAt: z.coerce.date().nullable().optional(),
+  jobScreeningQuestionTypeOptionId: idSchema(),
+  jobScreeningQuestionTypeId: idSchema(),
+  value: stringSchema(),
+  label: stringSchema(),
+  deactivatedAt: dateStringSchema().nullable(),
+  createdAt: dateStringSchema().optional(),
+  updatedAt: dateStringSchema().nullable().optional(),
   jobScreeningQuestionType: z.object({
-    name: z.string(),
+    name: stringSchema(),
   }),
 });
 

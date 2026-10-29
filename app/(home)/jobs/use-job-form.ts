@@ -31,7 +31,7 @@ import {
 import { debugLog, handleApiError } from "@/lib/utils";
 
 export function useJobForm(job?: ApiJob) {
-  const stepLength = 5;
+  const stepLength = 4;
   const router = useRouter();
   const [currentJob, setCurrentJob] = useState<ApiJob | undefined>(job);
   const isEdit = currentJob !== undefined;
@@ -150,8 +150,6 @@ export function useJobForm(job?: ApiJob) {
           await triggerDescriptionSubmit();
           return isDescriptionFormValid;
         case 4:
-          return await screeningForm.trigger();
-        case 5:
           if (!currentJob?.jobId) {
             debugLog.error(
               "No Job ID during review, Please check the currentJob list",

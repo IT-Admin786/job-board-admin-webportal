@@ -9,6 +9,7 @@ import {
   JOB_SCREENING_OPTION_MAX_LENGTH,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
 } from "@/lib/constants/jobs-and-applications";
+import { stringSchema } from "@/lib/schemas/common";
 import {
   JobScreeningQuestionTypeEnum,
   JobScreeningResponseTypeEnum,
@@ -18,32 +19,27 @@ import {
 export const jobScreeningQuestionSchema = z
   .object({
     type: z.enum(JobScreeningQuestionTypeEnum),
-    question: z
-      .string()
-      .trim()
+    question: stringSchema()
       .min(1, "Question is required.")
       .max(
         JOB_SCREENING_QUESTION_MAX_LENGTH,
         `Question must be at most ${JOB_SCREENING_QUESTION_MAX_LENGTH} characters.`,
       ),
     responseType: z.enum(JobScreeningResponseTypeEnum),
-    country: z.string().trim().nullish(),
+    country: stringSchema().nullish(),
     options: z
       .array(
-        z
-          .string()
-          .trim()
-          .max(
-            JOB_SCREENING_OPTION_MAX_LENGTH,
-            `Option must be at most ${JOB_SCREENING_OPTION_MAX_LENGTH} characters.`,
-          ),
+        stringSchema().max(
+          JOB_SCREENING_OPTION_MAX_LENGTH,
+          `Option must be at most ${JOB_SCREENING_OPTION_MAX_LENGTH} characters.`,
+        ),
       )
       .max(
         JOB_SCREENING_MAX_OPTIONS,
         `You can add at most ${JOB_SCREENING_MAX_OPTIONS} options.`,
       )
       .nullish(),
-    idealAnswer: z.string().nullish(),
+    idealAnswer: stringSchema().nullish(),
     isEssential: z.boolean(),
   })
   .superRefine((val, ctx) => {

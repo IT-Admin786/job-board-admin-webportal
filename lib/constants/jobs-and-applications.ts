@@ -113,28 +113,18 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
 
 export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
 
-export const JOB_SCREENING_QUESTION_LABELS: Record<
-  JobScreeningQuestionTypeEnum,
-  string
-> = {
-  [JobScreeningQuestionTypeEnum.WORK_AUTHORIZATION]: "Work Authorization",
-  [JobScreeningQuestionTypeEnum.YEARS_OF_EXPERIENCE]: "Years of Experience",
-  [JobScreeningQuestionTypeEnum.EDUCATION_LEVEL]: "Education Level",
-  [JobScreeningQuestionTypeEnum.BACKGROUND_CHECK]: "Background Check",
-  [JobScreeningQuestionTypeEnum.DRIVERS_LICENSE]: "Driver's License",
-  [JobScreeningQuestionTypeEnum.LANGUAGE_PROFICIENCY]: "Language Proficiency",
-  [JobScreeningQuestionTypeEnum.CERTIFICATION]: "Certification / License",
-  [JobScreeningQuestionTypeEnum.CUSTOM]: "Custom Question",
-};
+export const JOB_SCREENING_QUESTION_LABELS = Object.fromEntries(
+  Object.values(JobScreeningQuestionTypeEnum).map((questionType) => {
+    return [questionType, capitalize(questionType)];
+  }),
+);
 
-export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
-  JobScreeningResponseTypeEnum,
-  string
-> = {
-  [JobScreeningResponseTypeEnum.YES_NO]: "Yes / No",
-  [JobScreeningResponseTypeEnum.NUMERIC]: "Numeric",
-  [JobScreeningResponseTypeEnum.RADIO]: "Radio",
-};
+export const JOB_SCREENING_RESPONSE_TYPE_LABELS = Object.fromEntries(
+  Object.values(JobScreeningResponseTypeEnum).map((responseType) => [
+    responseType,
+    capitalize(responseType),
+  ]),
+);
 
 type JobScreeningResponseTypeOption = {
   value: JobScreeningResponseTypeEnum;
@@ -192,16 +182,12 @@ export const JOB_SCREENING_CERTIFICATION_OPTIONS = [
 export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
 export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;
 
-export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS: Record<
-  JobScreeningQuestionInputTypeEnum,
-  string
-> = {
-  [JobScreeningQuestionInputTypeEnum.BOOLEAN]: "Yes / No",
-  [JobScreeningQuestionInputTypeEnum.DATE]: "Date",
-  [JobScreeningQuestionInputTypeEnum.NUMERIC]: "Numeric",
-  [JobScreeningQuestionInputTypeEnum.RADIO]: "Radio",
-  [JobScreeningQuestionInputTypeEnum.CHECKBOX]: "Checkbox",
-};
+export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS = Object.fromEntries(
+  Object.values(JobScreeningQuestionInputTypeEnum).map((ipType) => [
+    ipType,
+    capitalize(ipType),
+  ]),
+);
 
 type JobScreeningQuestionInputTypeOption = {
   value: JobScreeningQuestionInputTypeEnum;

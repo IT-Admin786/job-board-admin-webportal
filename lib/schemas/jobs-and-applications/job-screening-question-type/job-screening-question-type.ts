@@ -1,14 +1,17 @@
 import z from "zod";
 
 import { JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH } from "@/lib/constants/jobs-and-applications";
-import { nameSchema } from "@/lib/schemas/common";
+import {
+  dateStringSchema,
+  idSchema,
+  nameSchema,
+  stringSchema,
+} from "@/lib/schemas/common";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 
 const jobScreeningQuestionTypeBaseSchema = z.object({
   name: nameSchema({ name: "Name", regex: /.*/ }),
-  questionTemplate: z
-    .string()
-    .trim()
+  questionTemplate: stringSchema()
     .min(1, "Question template is required.")
     .max(
       JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH,
@@ -38,10 +41,10 @@ export const jobScreeningQuestionTypeDefaultValue: JobScreeningQuestionTypeFormV
 
 export const jobScreeningQuestionTypeApiSchema =
   jobScreeningQuestionTypeBaseSchema.extend({
-    jobScreeningQuestionTypeId: z.string(),
-    deactivatedAt: z.coerce.date().nullable(),
-    createdAt: z.coerce.date().optional(),
-    updatedAt: z.coerce.date().nullable().optional(),
+    jobScreeningQuestionTypeId: idSchema(),
+    deactivatedAt: dateStringSchema().nullable(),
+    createdAt: dateStringSchema().optional(),
+    updatedAt: dateStringSchema().nullable().optional(),
   });
 
 export const jobScreeningQuestionTypeApiDataSchema = z.array(
