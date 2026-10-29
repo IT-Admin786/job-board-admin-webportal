@@ -16,10 +16,8 @@ export const blogSchema = z.object({
   metaDescription: z.string().trim().min(1, "Meta Description is required."),
   metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
   tags: z.array(blogTagSchema).min(1, "At least one tag is required."),
-  jobCategoryId: z
-    .string({ error: "Job Category is required." })
-    .min(1, "Job Category is required."),
-  featuredMediaId: z.string().nullish(),
+  jobCategoryId: idSchema({ name: "Job Category", required: true }),
+  featuredMediaId: idSchema({ name: "Featured Media", required: false }),
 });
 
 export type BlogFormValues = z.infer<typeof blogSchema>;
@@ -40,9 +38,9 @@ export const blogsDefaultValues: BlogFormValues = {
 };
 
 export const blogMediaApiSchema = z.object({
-  blogMediaId: z.string(),
+  blogMediaId: idSchema({ name: "Blog Media", required: true }),
   media: z.object({
-    mediaId: z.string(),
+    mediaId: idSchema({ name: "Media", required: true }),
     fileUrl: z.string(),
   }),
 });
@@ -51,12 +49,12 @@ export type BlogMedia = z.infer<typeof blogMediaApiSchema>;
 
 // Admin blog detail: each tag comes wrapped in its blog-tag link.
 export const blogTagRelationApiSchema = z.object({
-  tagId: z.string(),
+  tagId: idSchema({ name: "Tag", required: true }),
   tag: blogTagSchema.nullable(),
 });
 
 export const blogJobCategoryApiSchema = z.object({
-  jobCategoryId: z.string(),
+  jobCategoryId: idSchema({ name: "Job Category", required: true }),
   name: z.string(),
 });
 
@@ -67,7 +65,7 @@ export const blogApiSchema = blogSchema
   .extend({
     blogId: idSchema({ name: "Blog", required: true }),
     featuredImage: z.string().nullish(),
-    jobCategoryId: z.string().nullish(),
+    jobCategoryId: idSchema({ name: "Job Category", required: false }),
     blogTags: z
       .array(blogTagRelationApiSchema)
       .default([])

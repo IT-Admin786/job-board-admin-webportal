@@ -6,7 +6,7 @@ import { idSchema } from "@/lib/schemas/common";
 export const blogCommentReplyApiSchema = z.object({
   blogCommentId: idSchema({ name: "Blog Comment", required: true }),
   blogId: idSchema({ name: "Blog", required: true }),
-  parentCommentId: z.string().nullable(),
+  parentCommentId: idSchema({ name: "Parent Comment", required: false }),
   email: z.string(),
   phone: z.string().nullable(),
   comment: z.string(),
