@@ -4,6 +4,7 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
+  JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionTypeEnum,
   JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
@@ -187,3 +188,27 @@ export const JOB_SCREENING_CERTIFICATION_OPTIONS = [
   "Standard / Professional",
   "Advanced / Master",
 ];
+
+export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
+export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;
+
+export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS: Record<
+  JobScreeningQuestionInputTypeEnum,
+  string
+> = {
+  [JobScreeningQuestionInputTypeEnum.BOOLEAN]: "Yes / No",
+  [JobScreeningQuestionInputTypeEnum.DATE]: "Date",
+  [JobScreeningQuestionInputTypeEnum.NUMERIC]: "Numeric",
+  [JobScreeningQuestionInputTypeEnum.RADIO]: "Radio",
+  [JobScreeningQuestionInputTypeEnum.CHECKBOX]: "Checkbox",
+};
+
+type JobScreeningQuestionInputTypeOption = {
+  value: JobScreeningQuestionInputTypeEnum;
+  label: string;
+};
+export const JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS: JobScreeningQuestionInputTypeOption[] =
+  Object.values(JobScreeningQuestionInputTypeEnum).map((value) => ({
+    value,
+    label: JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS[value],
+  }));

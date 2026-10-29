@@ -80,3 +80,11 @@ export enum JobScreeningYesNoAnswerEnum {
   YES = "yes",
   NO = "no",
 }
+
+export enum JobScreeningQuestionInputTypeEnum {
+  BOOLEAN = "boolean",
+  DATE = "date",
+  NUMERIC = "numeric",
+  RADIO = "radio",
+  CHECKBOX = "checkbox",
+}
