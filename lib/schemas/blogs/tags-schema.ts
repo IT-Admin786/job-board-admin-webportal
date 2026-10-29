@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { idSchema, nameSchema } from "@/lib/schemas/common";
+import { dateSchema, idSchema, nameSchema } from "@/lib/schemas/common";
 
 export const tagSchema = z.object({
   name: nameSchema({ name: "Name", regex: /.*/ }),
@@ -14,9 +14,9 @@ export const tagDefaultValues: TagFormValues = {
 
 export const tagApiSchema = tagSchema.extend({
   tagId: idSchema({ name: "Tag", required: true }),
-  deactivatedAt: z.coerce.date().nullable(),
-  createdAt: z.coerce.date().optional(),
-  updatedAt: z.coerce.date().nullish(),
+  deactivatedAt: dateSchema({ name: "Date", required: false }),
+  createdAt: dateSchema({ name: "Date", required: false }),
+  updatedAt: dateSchema({ name: "Date", required: false }),
 });
 
 export const tagApiDataSchema = z.array(tagApiSchema);

@@ -2,19 +2,29 @@ import z from "zod";
 
 import { SLUG_REGEX } from "@/lib/constants";
 import { blogTagSchema } from "@/lib/schemas/blogs/tags-schema";
-import { htmlSchema, idSchema, nameSchema } from "@/lib/schemas/common";
+import {
+  dateSchema,
+  descriptionSchema,
+  htmlSchema,
+  idSchema,
+  nameSchema,
+  urlSchema,
+} from "@/lib/schemas/common";
 import { BlogStatus } from "@/lib/types/blog-management";
 
 export const blogSchema = z.object({
   title: nameSchema({ name: "Title", regex: /.*/ }),
   slug: nameSchema({ name: "Slug", regex: SLUG_REGEX }),
   content: htmlSchema({ name: "Content", required: true }),
-  excerpt: z.string().trim().min(1, "Excerpt is required."),
+  excerpt: descriptionSchema({ name: "Excerpt", required: true }),
   featuredImage: z.instanceof(File).optional().nullable(),
   status: z.enum(BlogStatus),
-  metaTitle: z.string().trim().min(1, "Meta Title is required."),
-  metaDescription: z.string().trim().min(1, "Meta Description is required."),
-  metaKeywords: z.string().trim().min(1, "Meta Keywords is required."),
+  metaTitle: nameSchema({ name: "Meta Title", regex: /.*/ }),
+  metaDescription: descriptionSchema({
+    name: "Meta Description",
+    required: true,
+  }),
+  metaKeywords: nameSchema({ name: "Meta Keywords", regex: /.*/ }),
   tags: z.array(blogTagSchema).min(1, "At least one tag is required."),
   jobCategoryId: idSchema({ name: "Job Category", required: true }),
   featuredMediaId: idSchema({ name: "Featured Media", required: false }),
@@ -41,7 +51,7 @@ export const blogMediaApiSchema = z.object({
   blogMediaId: idSchema({ name: "Blog Media", required: true }),
   media: z.object({
     mediaId: idSchema({ name: "Media", required: true }),
-    fileUrl: z.string(),
+    fileUrl: urlSchema({ name: "File URL", required: true }),
   }),
 });
 
@@ -55,7 +65,7 @@ export const blogTagRelationApiSchema = z.object({
 
 export const blogJobCategoryApiSchema = z.object({
   jobCategoryId: idSchema({ name: "Job Category", required: true }),
-  name: z.string(),
+  name: nameSchema({ name: "Name", regex: /.*/ }),
 });
 
 export type BlogJobCategory = z.infer<typeof blogJobCategoryApiSchema>;
@@ -73,11 +83,11 @@ export const blogApiSchema = blogSchema
     jobCategory: blogJobCategoryApiSchema.nullish(),
     blogMedia: z.array(blogMediaApiSchema).default([]),
 
-    publishedAt: z.coerce.date().nullish(),
+    publishedAt: dateSchema({ name: "Published Date", required: false }),
     likeCount: z.number().optional(),
     commentCount: z.number().optional(),
-    createdAt: z.coerce.date().optional(),
-    updatedAt: z.coerce.date().nullish(),
+    createdAt: dateSchema({ name: "Created Date", required: false }),
+    updatedAt: dateSchema({ name: "Updated Date", required: false }),
   });
 
 export const blogApiDataSchema = z.array(blogApiSchema);

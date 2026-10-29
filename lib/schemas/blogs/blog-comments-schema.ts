@@ -1,18 +1,23 @@
 import z from "zod";
 
 import { BlogCommentStatus } from "@/lib/constants/blogs";
-import { idSchema } from "@/lib/schemas/common";
+import {
+  dateSchema,
+  descriptionSchema,
+  emailSchema,
+  idSchema,
+} from "@/lib/schemas/common";
 
 export const blogCommentReplyApiSchema = z.object({
   blogCommentId: idSchema({ name: "Blog Comment", required: true }),
   blogId: idSchema({ name: "Blog", required: true }),
   parentCommentId: idSchema({ name: "Parent Comment", required: false }),
-  email: z.string(),
+  email: emailSchema,
   phone: z.string().nullable(),
-  comment: z.string(),
+  comment: descriptionSchema({ name: "Comment", required: true }),
   likeCount: z.number(),
   status: z.enum(BlogCommentStatus),
-  createdAt: z.coerce.date(),
+  createdAt: dateSchema({ name: "Date" }),
 });
 
 export const blogCommentApiSchema = blogCommentReplyApiSchema.extend({
