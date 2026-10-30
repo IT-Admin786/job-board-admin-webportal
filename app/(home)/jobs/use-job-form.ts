@@ -24,6 +24,9 @@ import {
   JobDetailsOutput,
   jobDetailsSchema,
   jobDetailsUpdateSchema,
+  JobScreeningQuestions,
+  jobScreeningQuestionsDefaultValues,
+  jobScreeningQuestionsSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
 
@@ -73,6 +76,11 @@ export function useJobForm(job?: ApiJob) {
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
     defaultValues: isEdit ? jobCompensationSchema.parse(currentJob) : undefined,
+  });
+
+  const screeningForm = useForm<JobScreeningQuestions>({
+    resolver: zodResolver(jobScreeningQuestionsSchema),
+    defaultValues: jobScreeningQuestionsDefaultValues,
   });
 
   const onDetailSubmit = async (data: JobDetailsOutput) => {
@@ -200,6 +208,7 @@ export function useJobForm(job?: ApiJob) {
     detailForm,
     descriptionForm,
     compensationForm,
+    screeningForm,
     stepLength,
     isSubmitting,
     stepValidations,

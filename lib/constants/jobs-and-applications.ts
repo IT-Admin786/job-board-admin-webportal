@@ -4,6 +4,10 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
+  JobScreeningQuestionInputTypeEnum,
+  JobScreeningQuestionTypeEnum,
+  JobScreeningResponseTypeEnum,
+  JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
 } from "@/lib/types/jobs-and-applications";
 import { capitalize } from "@/lib/utils";
@@ -106,3 +110,91 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
     label: capitalize(JobShowPayByEnum.ANNUALLY),
   },
 ];
+
+export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
+
+export const JOB_SCREENING_QUESTION_LABELS = Object.fromEntries(
+  Object.values(JobScreeningQuestionTypeEnum).map((questionType) => {
+    return [questionType, capitalize(questionType)];
+  }),
+);
+
+export const JOB_SCREENING_RESPONSE_TYPE_LABELS = Object.fromEntries(
+  Object.values(JobScreeningResponseTypeEnum).map((responseType) => [
+    responseType,
+    capitalize(responseType),
+  ]),
+);
+
+type JobScreeningResponseTypeOption = {
+  value: JobScreeningResponseTypeEnum;
+  label: string;
+};
+export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
+  Object.values(JobScreeningResponseTypeEnum).map((value) => ({
+    value,
+    label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
+  }));
+
+export const JOB_SCREENING_MIN_OPTIONS = 2;
+export const JOB_SCREENING_MAX_OPTIONS = 10;
+export const JOB_SCREENING_OPTION_MAX_LENGTH = 100;
+
+type JobScreeningYesNoAnswerOption = {
+  value: JobScreeningYesNoAnswerEnum;
+  label: string;
+};
+export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: JobScreeningYesNoAnswerOption[] =
+  [
+    {
+      value: JobScreeningYesNoAnswerEnum.YES,
+      label: capitalize(JobScreeningYesNoAnswerEnum.YES),
+    },
+    {
+      value: JobScreeningYesNoAnswerEnum.NO,
+      label: capitalize(JobScreeningYesNoAnswerEnum.NO),
+    },
+  ];
+
+export const JOB_SCREENING_EDUCATION_LEVEL_OPTIONS = [
+  "High School Diploma",
+  "Associate's Degree",
+  "Bachelor's Degree",
+  "Master's Degree",
+  "Doctorate",
+];
+
+export const JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS = [
+  "Basic",
+  "Conversational",
+  "Professional",
+  "Fluent",
+  "Native",
+];
+
+export const JOB_SCREENING_CERTIFICATION_OPTIONS = [
+  "None",
+  "Provisional / Initial",
+  "Standard / Professional",
+  "Advanced / Master",
+];
+
+export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
+export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;
+
+export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS = Object.fromEntries(
+  Object.values(JobScreeningQuestionInputTypeEnum).map((ipType) => [
+    ipType,
+    capitalize(ipType),
+  ]),
+);
+
+type JobScreeningQuestionInputTypeOption = {
+  value: JobScreeningQuestionInputTypeEnum;
+  label: string;
+};
+export const JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS: JobScreeningQuestionInputTypeOption[] =
+  Object.values(JobScreeningQuestionInputTypeEnum).map((value) => ({
+    value,
+    label: JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS[value],
+  }));

@@ -2,7 +2,12 @@ import { VariantProps } from "class-variance-authority";
 import { Route } from "next";
 
 import { BADGE_VARIANTS, PATHS } from "@/lib/constants";
-import { JobStatusEnum } from "@/lib/types/jobs-and-applications";
+import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
+import { SelectOption } from "@/lib/types";
+import {
+  JobScreeningResponseTypeEnum,
+  JobStatusEnum,
+} from "@/lib/types/jobs-and-applications";
 import { formatMoney } from "@/lib/utils";
 
 export function getJobStatusBadgeVariant(
@@ -41,4 +46,17 @@ export function getJobPayRange(
   }
 
   return formatMoney(minPay || maxPay || 0);
+}
+
+export function getJobScreeningAnswerOptions(
+  responseType: JobScreeningResponseTypeEnum,
+  options?: string[] | null,
+): SelectOption[] {
+  if (responseType === JobScreeningResponseTypeEnum.RADIO) {
+    return (options ?? []).map((option) => ({
+      value: option,
+      label: option,
+    }));
+  }
+  return JOB_SCREENING_YES_NO_ANSWER_OPTIONS;
 }

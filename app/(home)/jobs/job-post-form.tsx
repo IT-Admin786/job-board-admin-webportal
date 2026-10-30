@@ -15,9 +15,9 @@ import { JobCompensationStep } from "@/app/(home)/jobs/job-compensation-step";
 import { JobDescriptionStep } from "@/app/(home)/jobs/job-description-step";
 import { JobDetailsStep } from "@/app/(home)/jobs/job-details-step";
 import { JobReviewStep } from "@/app/(home)/jobs/job-review-step";
+import { useJobForm } from "@/app/(home)/jobs/use-job-form";
 
 import { ApiJob } from "@/lib/schemas/jobs-and-applications";
-import { useJobForm } from "./use-job-form";
 
 interface JobPostFormProps {
   job?: ApiJob;
