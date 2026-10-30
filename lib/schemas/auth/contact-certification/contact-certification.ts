@@ -36,7 +36,7 @@ export const contactCertificationDefaultValues: ContactCertification = {
   issueDate: null,
   expirationDate: null,
   doesNotExpire: false,
-  address: null,
+  address: "",
 };
 
 // Certifications imported from resumes can have a free-text area without an id.

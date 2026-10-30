@@ -153,7 +153,7 @@ export const emailSchema = z
 
 export function urlSchema(
   options?: CommonSchemaOptionsOptional,
-): z.ZodUnion<[z.ZodOptional<z.ZodURL>, z.ZodLiteral<"">]>;
+): z.ZodUnion<[z.ZodOptional<z.ZodNullable<z.ZodURL>>, z.ZodLiteral<"">]>;
 export function urlSchema(options: CommonSchemaOptionsRequired): z.ZodURL;
 export function urlSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? false;
@@ -162,7 +162,7 @@ export function urlSchema(options?: CommonSchemaOptions) {
 
   const base = z.url(message).trim();
 
-  return isRequired ? base : base.optional().nullable().or(z.literal(""));
+  return isRequired ? base : base.nullish().or(z.literal(""));
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {

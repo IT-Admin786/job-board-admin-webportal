@@ -182,7 +182,7 @@ export function ContactForm({
     let message = DEFAULT_API_ERROR_MESSAGE;
 
     const { profileFile, ...values } = contactDetailsForm.getValues();
-    let profileUrl = values.profileUrl || null;
+    let profileUrl = values.profileUrl || undefined;
 
     if (profileFile) {
       const uploadResponse = await uploadMediaMutation({

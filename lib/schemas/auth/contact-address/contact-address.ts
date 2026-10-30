@@ -57,8 +57,8 @@ export type ContactAddress = z.input<typeof contactAddressSchema>;
 export const contactAddressDefaultValues: ContactAddress = {
   contactId: "",
   label: "",
-  addressLine1: null,
-  addressLine2: null,
+  addressLine1: "",
+  addressLine2: "",
   city: "",
   state: "",
   stateCode: null,

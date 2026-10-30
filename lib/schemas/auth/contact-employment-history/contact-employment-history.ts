@@ -80,16 +80,16 @@ export const contactEmploymentHistoryDefaultValues: ContactEmploymentHistory = {
   employerName: null,
   employerEmail: null,
   employerMobile: null,
-  employerAddressLine1: null,
-  employerAddressLine2: null,
+  employerAddressLine1: "",
+  employerAddressLine2: "",
   employerCity: null,
   employerState: null,
   employerZipcode: null,
   supervisorName: null,
   supervisorEmail: null,
   supervisorMobile: null,
-  reasonForLeaving: null,
-  description: null,
+  reasonForLeaving: "",
+  description: "",
 };
 
 export const contactEmploymentHistoryApiSchema =

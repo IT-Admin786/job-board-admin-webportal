@@ -48,7 +48,7 @@ export const contactEducationDefaultValues: ContactEducation = {
   typeOfSchool: null,
   degree: null,
   gpa: null,
-  address: null,
+  address: "",
   state: null,
   graduationDate: null,
   isCurrentlyPersuing: false,

@@ -48,7 +48,7 @@ export const contactReferenceDefaultValues: ContactReference = {
   mobile: "",
   fromDate: "",
   toDate: "",
-  referenceLetter: null,
+  referenceLetter: "",
 };
 
 export const contactReferenceApiSchema = contactReferenceSchema.extend({
