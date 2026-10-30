@@ -253,6 +253,11 @@ export function toFormData(values: Record<string, unknown>): FormData {
       return;
     }
 
+    if (Array.isArray(value)) {
+      value.forEach((item) => formData.append(key, String(item)));
+      return;
+    }
+
     formData.append(key, String(value));
   });
 
@@ -352,4 +357,15 @@ export function isShallowEqual(first: object, second: object) {
       ([key, value]) => (second as Record<string, unknown>)[key] === value,
     )
   );
+}
+
+export function splitKeywords(value: string): string[] {
+  return value
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+}
+
+export function joinKeywords(keywords: string[]): string {
+  return keywords.join(", ");
 }

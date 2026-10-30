@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { nameSchema } from "@/lib/schemas/common";
+import { idSchema, nameSchema } from "@/lib/schemas/common";
 
 export const languageSchema = z.object({
   name: nameSchema({ name: "Language Name" }),
@@ -13,7 +13,7 @@ export const languageDefaultValues: LanguageFormValues = {
 };
 
 export const languageApiSchema = languageSchema.extend({
-  languageId: z.string(),
+  languageId: idSchema({ name: "Language" }),
 });
 
 export const languageApiDataSchema = z.array(languageApiSchema);
