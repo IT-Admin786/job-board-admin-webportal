@@ -24,13 +24,16 @@ import {
   JobDetailsOutput,
   jobDetailsSchema,
   jobDetailsUpdateSchema,
+  JobScreeningQuestion,
   JobScreeningQuestions,
-  jobScreeningQuestionsDefaultValues,
   jobScreeningQuestionsSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
 
-export function useJobForm(job?: ApiJob) {
+export function useJobForm(
+  job?: ApiJob,
+  screeningQuestions: JobScreeningQuestion[] = [],
+) {
   const stepLength = 5;
   const router = useRouter();
   const [currentJob, setCurrentJob] = useState<ApiJob | undefined>(job);
@@ -80,7 +83,7 @@ export function useJobForm(job?: ApiJob) {
 
   const screeningForm = useForm<JobScreeningQuestions>({
     resolver: zodResolver(jobScreeningQuestionsSchema),
-    defaultValues: jobScreeningQuestionsDefaultValues,
+    defaultValues: { screeningQuestions },
   });
 
   const onDetailSubmit = async (data: JobDetailsOutput) => {

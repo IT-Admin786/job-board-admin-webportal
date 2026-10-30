@@ -5,8 +5,6 @@ import {
   JobLocationTypeEnum,
   JobPayCycleEnum,
   JobScreeningQuestionInputTypeEnum,
-  JobScreeningQuestionTemplateEnum,
-  JobScreeningResponseTypeEnum,
   JobScreeningYesNoAnswerEnum,
   JobShowPayByEnum,
 } from "@/lib/types/jobs-and-applications";
@@ -113,37 +111,23 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
 
 export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
 
-export const JOB_SCREENING_QUESTION_TEMPLATE_LABELS: Record<
-  JobScreeningQuestionTemplateEnum,
-  string
-> = {
-  [JobScreeningQuestionTemplateEnum.WORK_AUTHORIZATION]: "Work Authorization",
-  [JobScreeningQuestionTemplateEnum.YEARS_OF_EXPERIENCE]: "Years of Experience",
-  [JobScreeningQuestionTemplateEnum.EDUCATION_LEVEL]: "Education Level",
-  [JobScreeningQuestionTemplateEnum.BACKGROUND_CHECK]: "Background Check",
-  [JobScreeningQuestionTemplateEnum.DRIVERS_LICENSE]: "Driver's License",
-  [JobScreeningQuestionTemplateEnum.LANGUAGE_PROFICIENCY]:
-    "Language Proficiency",
-  [JobScreeningQuestionTemplateEnum.CERTIFICATION]: "Certification / License",
-  [JobScreeningQuestionTemplateEnum.CUSTOM]: "Custom Question",
-};
-
 export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
-  JobScreeningResponseTypeEnum,
+  JobScreeningQuestionInputTypeEnum,
   string
 > = {
-  [JobScreeningResponseTypeEnum.YES_NO]: "Yes / No",
-  [JobScreeningResponseTypeEnum.NUMERIC]: "Numeric",
-  [JobScreeningResponseTypeEnum.RADIO]: "Radio",
-  [JobScreeningResponseTypeEnum.CHECKBOX]: "Checkbox",
+  [JobScreeningQuestionInputTypeEnum.BOOLEAN]: "Yes / No",
+  [JobScreeningQuestionInputTypeEnum.NUMERIC]: "Numeric",
+  [JobScreeningQuestionInputTypeEnum.RADIO]: "Radio",
+  [JobScreeningQuestionInputTypeEnum.CHECKBOX]: "Checkbox",
+  [JobScreeningQuestionInputTypeEnum.DATE]: "Date",
 };
 
 type JobScreeningResponseTypeOption = {
-  value: JobScreeningResponseTypeEnum;
+  value: JobScreeningQuestionInputTypeEnum;
   label: string;
 };
 export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
-  Object.values(JobScreeningResponseTypeEnum).map((value) => ({
+  Object.values(JobScreeningQuestionInputTypeEnum).map((value) => ({
     value,
     label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
   }));
@@ -168,33 +152,14 @@ export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: JobScreeningYesNoAnswerOption[
     },
   ];
 
-export const JOB_SCREENING_EDUCATION_LEVEL_OPTIONS = [
-  "High School Diploma",
-  "Associate's Degree",
-  "Bachelor's Degree",
-  "Master's Degree",
-  "Doctorate",
-];
-
-export const JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS = [
-  "Basic",
-  "Conversational",
-  "Professional",
-  "Fluent",
-  "Native",
-];
-
-export const JOB_SCREENING_CERTIFICATION_OPTIONS = [
-  "None",
-  "Provisional / Initial",
-  "Standard / Professional",
-  "Advanced / Master",
-];
-
 export const JOB_SCREENING_OPTION_RESPONSE_TYPES = [
-  JobScreeningResponseTypeEnum.RADIO,
-  JobScreeningResponseTypeEnum.CHECKBOX,
+  JobScreeningQuestionInputTypeEnum.RADIO,
+  JobScreeningQuestionInputTypeEnum.CHECKBOX,
 ];
+
+export const JOB_SCREENING_QUESTIONS_FETCH_LIMIT = "100";
+export const JOB_SCREENING_NUMERIC_RANGE_SEPARATOR = "-";
+export const JOB_SCREENING_QUESTION_PLACEHOLDER_REGEX = /\{[^}]*\}/;
 
 export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
 export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;

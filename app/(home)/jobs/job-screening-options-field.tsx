@@ -24,6 +24,7 @@ interface JobScreeningOptionsFieldProps {
   onIdealAnswersChange: (idealAnswers: string[]) => void;
   error?: string;
   optionErrors?: (string | undefined)[];
+  isReadOnly?: boolean;
   className?: string;
 }
 
@@ -34,6 +35,7 @@ export function JobScreeningOptionsField({
   onIdealAnswersChange,
   error,
   optionErrors,
+  isReadOnly,
   className,
 }: JobScreeningOptionsFieldProps) {
   const optionListRef = useRef<HTMLOListElement>(null);
@@ -99,6 +101,7 @@ export function JobScreeningOptionsField({
             option={option}
             isChecked={idealAnswers.includes(option)}
             canRemove={canRemoveOption && !idealAnswers.includes(option)}
+            isReadOnly={isReadOnly}
             error={optionErrors?.[index]}
             onOptionChange={(value) => updateOption(index, value)}
             onCheckedChange={(isChecked) =>
@@ -109,17 +112,19 @@ export function JobScreeningOptionsField({
         ))}
       </ol>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="w-fit gap-1 rounded-full"
-        onClick={addOption}
-        disabled={!canAddOption}
-      >
-        <Plus size={14} />
-        Add Option
-      </Button>
+      {!isReadOnly && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit gap-1 rounded-full"
+          onClick={addOption}
+          disabled={!canAddOption}
+        >
+          <Plus size={14} />
+          Add Option
+        </Button>
+      )}
 
       {error && <FieldError>{error}</FieldError>}
     </Field>

@@ -14,6 +14,7 @@ interface JobScreeningOptionRowProps {
   option: string;
   isChecked: boolean;
   canRemove: boolean;
+  isReadOnly?: boolean;
   error?: string;
   onOptionChange: (value: string) => void;
   onCheckedChange: (isChecked: boolean) => void;
@@ -25,6 +26,7 @@ export function JobScreeningOptionRow({
   option,
   isChecked,
   canRemove,
+  isReadOnly,
   error,
   onOptionChange,
   onCheckedChange,
@@ -48,19 +50,22 @@ export function JobScreeningOptionRow({
           placeholder={`Option ${optionNumber}`}
           maxLength={JOB_SCREENING_OPTION_MAX_LENGTH}
           autoComplete="off"
+          readOnly={isReadOnly}
           aria-invalid={Boolean(error)}
         />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="text-muted-foreground hover:text-destructive"
-          onClick={onRemove}
-          disabled={!canRemove}
-          aria-label={`Remove option ${optionNumber}`}
-        >
-          <Trash2 size={14} />
-        </Button>
+        {!isReadOnly && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={onRemove}
+            disabled={!canRemove}
+            aria-label={`Remove option ${optionNumber}`}
+          >
+            <Trash2 size={14} />
+          </Button>
+        )}
       </div>
 
       {error && <FieldError className="ml-6">{error}</FieldError>}

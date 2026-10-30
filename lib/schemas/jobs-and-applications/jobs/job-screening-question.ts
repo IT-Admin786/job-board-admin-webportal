@@ -1,31 +1,34 @@
 import z from "zod";
 
 import {
-  JOB_SCREENING_CERTIFICATION_OPTIONS,
-  JOB_SCREENING_EDUCATION_LEVEL_OPTIONS,
-  JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS,
   JOB_SCREENING_MAX_OPTIONS,
   JOB_SCREENING_MIN_OPTIONS,
   JOB_SCREENING_OPTION_MAX_LENGTH,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
+  JOB_SCREENING_QUESTION_PLACEHOLDER_REGEX,
 } from "@/lib/constants/jobs-and-applications";
-import { stringSchema } from "@/lib/schemas/common";
+import { idSchema, stringSchema } from "@/lib/schemas/common";
 import {
-  JobScreeningQuestionTemplateEnum,
-  JobScreeningResponseTypeEnum,
+  JobScreeningQuestionInputTypeEnum,
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types/jobs-and-applications";
 
 export const jobScreeningQuestionSchema = z
   .object({
+    jobScreeningQuestionId: idSchema().nullish(),
+    jobScreeningQuestionTypeId: idSchema().nullish(),
     question: stringSchema()
       .min(1, "Question is required.")
       .max(
         JOB_SCREENING_QUESTION_MAX_LENGTH,
         `Question must be at most ${JOB_SCREENING_QUESTION_MAX_LENGTH} characters.`,
+      )
+      .refine(
+        (question) => !JOB_SCREENING_QUESTION_PLACEHOLDER_REGEX.test(question),
+        "Replace the text in curly braces, such as {skill}, with your own words.",
       ),
-    responseType: z.enum(JobScreeningResponseTypeEnum),
+    responseType: z.enum(JobScreeningQuestionInputTypeEnum),
     options: z
       .array(
         stringSchema().max(
@@ -44,10 +47,21 @@ export const jobScreeningQuestionSchema = z
     maxValue: z.number().min(0, "Maximum value cannot be negative.").nullish(),
     idealAnswers: z.array(z.string()).nullish(),
     isEssential: z.boolean(),
+    isRequired: z.boolean(),
   })
   .superRefine((val, ctx) => {
     if (
-      val.responseType === JobScreeningResponseTypeEnum.NUMERIC &&
+      val.responseType === JobScreeningQuestionInputTypeEnum.DATE &&
+      !val.idealAnswer
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Ideal date is required.",
+        path: ["idealAnswer"],
+      });
+    }
+    if (
+      val.responseType === JobScreeningQuestionInputTypeEnum.NUMERIC &&
       val.isRange
     ) {
       if (typeof val.minValue !== "number") {
@@ -124,64 +138,11 @@ export const jobScreeningQuestionsSchema = z.object({
 
 export type JobScreeningQuestions = z.input<typeof jobScreeningQuestionsSchema>;
 
-export const jobScreeningQuestionsDefaultValues: JobScreeningQuestions = {
-  screeningQuestions: [],
-};
-
-export const jobScreeningQuestionTemplates: Record<
-  JobScreeningQuestionTemplateEnum,
-  JobScreeningQuestion
-> = {
-  [JobScreeningQuestionTemplateEnum.WORK_AUTHORIZATION]: {
-    question: "Are you legally authorized to work in the United States?",
-    responseType: JobScreeningResponseTypeEnum.YES_NO,
-    idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: true,
-  },
-  [JobScreeningQuestionTemplateEnum.YEARS_OF_EXPERIENCE]: {
-    question: "How many years of relevant experience do you have?",
-    responseType: JobScreeningResponseTypeEnum.NUMERIC,
-    isRange: false,
-    minValue: null,
-    isEssential: false,
-  },
-  [JobScreeningQuestionTemplateEnum.EDUCATION_LEVEL]: {
-    question: "What is your highest level of education?",
-    responseType: JobScreeningResponseTypeEnum.RADIO,
-    options: JOB_SCREENING_EDUCATION_LEVEL_OPTIONS,
-    idealAnswers: ["Bachelor's Degree", "Master's Degree", "Doctorate"],
-    isEssential: false,
-  },
-  [JobScreeningQuestionTemplateEnum.BACKGROUND_CHECK]: {
-    question: "Are you willing to undergo a background check?",
-    responseType: JobScreeningResponseTypeEnum.YES_NO,
-    idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: true,
-  },
-  [JobScreeningQuestionTemplateEnum.DRIVERS_LICENSE]: {
-    question: "Do you have a valid driver's license?",
-    responseType: JobScreeningResponseTypeEnum.YES_NO,
-    idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: false,
-  },
-  [JobScreeningQuestionTemplateEnum.LANGUAGE_PROFICIENCY]: {
-    question: "What is your proficiency level in English?",
-    responseType: JobScreeningResponseTypeEnum.RADIO,
-    options: JOB_SCREENING_LANGUAGE_PROFICIENCY_OPTIONS,
-    idealAnswers: ["Professional", "Fluent", "Native"],
-    isEssential: false,
-  },
-  [JobScreeningQuestionTemplateEnum.CERTIFICATION]: {
-    question: "Which teaching certification do you currently hold?",
-    responseType: JobScreeningResponseTypeEnum.RADIO,
-    options: JOB_SCREENING_CERTIFICATION_OPTIONS,
-    idealAnswers: ["Standard / Professional", "Advanced / Master"],
-    isEssential: true,
-  },
-  [JobScreeningQuestionTemplateEnum.CUSTOM]: {
-    question: "",
-    responseType: JobScreeningResponseTypeEnum.YES_NO,
-    idealAnswer: JobScreeningYesNoAnswerEnum.YES,
-    isEssential: false,
-  },
+export const jobScreeningCustomQuestionDefaultValues: JobScreeningQuestion = {
+  jobScreeningQuestionTypeId: null,
+  question: "",
+  responseType: JobScreeningQuestionInputTypeEnum.BOOLEAN,
+  idealAnswer: JobScreeningYesNoAnswerEnum.YES,
+  isEssential: false,
+  isRequired: true,
 };
