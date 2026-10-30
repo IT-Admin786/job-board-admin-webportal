@@ -53,6 +53,9 @@ export const PATH_LABELS = {
   BLOGS: "Blogs",
   BLOG_CREATE: "Blog Create",
   BLOG_UPDATE: "Blog Update",
+  BLOG_COMMENTS: "Comments",
+  BLOG_COMMENT_DETAIL: "Comment Detail",
+  TAGS: "Tags",
   JOB_PROFILES: "Job Profiles",
   JOB_SCREENING_QUESTION_TYPES: "Question Types",
   JOB_SCREENING_QUESTION_TYPE_OPTIONS: "Question Type Options",
@@ -111,6 +114,9 @@ export const PATHS = {
     BLOGS: "/blogs",
     BLOG_CREATE: "/blogs/create",
     BLOG_UPDATE: "/blogs/:id/update",
+    BLOG_COMMENTS: "/blogs/:id/comments",
+    BLOG_COMMENT_DETAIL: "/blogs/:id/comments/:commentId",
+    TAGS: "/tags",
   },
   TEMPLATE_MANAGEMENT: {
     JOB_PROFILE_TEMPLATES: "/template-management/job-profile-templates",
@@ -152,6 +158,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_BENEFIT_TEMPLATE_UPDATE",
   "BLOG_CREATE",
   "BLOG_UPDATE",
+  "BLOG_COMMENTS",
+  "BLOG_COMMENT_DETAIL",
 ];
 
 export enum DateFormat {
@@ -174,9 +182,30 @@ export const BLOG_EXCERPT_MAX_LENGTH = 240;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];
 
-export const FILE_SIZE_UNITS = ["B", "KB", "MB", "GB"];
+export enum FileSizeUnit {
+  BYTE = "B",
+  KILOBYTE = "KB",
+  MEGABYTE = "MB",
+  GIGABYTE = "GB",
+}
 
 export const BYTES_PER_KILOBYTE = 1024;
+
+export const YOUTUBE_EMBED_BASE_URL = "https://www.youtube-nocookie.com/embed/";
+
+export const YOUTUBE_SHORT_LINK_HOST = "youtu.be";
+
+export const YOUTUBE_HOSTS = ["youtube.com", "youtube-nocookie.com"];
+
+export const YOUTUBE_VIDEO_PATH_PREFIXES = ["embed", "shorts", "live", "v"];
+
+export const YOUTUBE_BRAND_COLORS = {
+  RED: "#FF0000",
+  WHITE: "#FFFFFF",
+} as const;
+
+export const YOUTUBE_IFRAME_ALLOW =
+  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 
 export const STATUS_OPTIONS: SelectOption[] = [
   { value: StatusEnum.ACTIVE, label: "Active" },

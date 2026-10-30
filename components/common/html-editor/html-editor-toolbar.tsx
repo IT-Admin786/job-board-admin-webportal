@@ -4,9 +4,12 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { VariantProps } from "class-variance-authority";
 import {
   Bold,
+  Eye,
+  EyeOff,
   Heading1,
   Heading2,
   Heading3,
+  ImagePlus,
   Italic,
   Link2,
   List,
@@ -14,16 +17,45 @@ import {
   Pilcrow,
   Quote,
   Redo2,
+  Scaling,
   Strikethrough,
+  TextAlignCenter,
+  TextAlignEnd,
+  TextAlignStart,
   Underline,
   Undo2,
   Variable,
+  Video,
 } from "lucide-react";
 import * as React from "react";
 
 import { ActionMenu } from "@/components/common/action-menu";
-import { htmlEditorVariants } from "@/components/common/html-editor";
+import {
+  EditorMediaAlign,
+  EditorMediaLayout,
+  EditorMediaNode,
+  EditorMediaWidth,
+  getEditorMediaSources,
+  getSelectedMediaNode,
+  hasEditorMedia,
+  htmlEditorVariants,
+  isMediaWidthAllowed,
+} from "@/components/common/html-editor";
+import {
+  MediaPickerModal,
+  MediaPickerSelection,
+  MediaPickerType,
+} from "@/components/common/media-picker-modal";
+import { YoutubeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -40,13 +72,19 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import { SvgIcon } from "@/lib/types";
 import { InsertableFieldLabels } from "@/lib/types/common-components";
+import { MediaType } from "@/lib/types/master-management";
+import { getYoutubeEmbedUrl } from "@/lib/utils";
 
 interface HtmlEditorToolbarProps extends VariantProps<
   typeof htmlEditorVariants
 > {
   editor: Editor | null;
   insertableFields?: InsertableFieldLabels;
+  allowImageUpload?: boolean;
+  allowVideoUpload?: boolean;
+  allowYoutubeEmbed?: boolean;
 }
 
 interface ToolbarTooltipProps {
@@ -63,10 +101,117 @@ function ToolbarTooltip({ label, children }: ToolbarTooltipProps) {
   );
 }
 
+const MEDIA_LAYOUT_NONE = "none";
+const MEDIA_LAYOUT_EMPTY_MESSAGE =
+  "Select a photo or video in the editor first, then choose an option here.";
+
+interface ToolbarMenuOption {
+  value: string;
+  label: string;
+  icon?: SvgIcon;
+  disabled?: boolean;
+}
+
+interface ToolbarMenuProps {
+  label: string;
+  icon: SvgIcon;
+  value: string;
+  options: ToolbarMenuOption[];
+  emptyMessage?: string;
+  onValueChange: (value: string) => void;
+}
+
+function ToolbarMenu({
+  label,
+  icon: Icon,
+  value,
+  options,
+  emptyMessage,
+  onValueChange,
+}: ToolbarMenuProps) {
+  return (
+    <DropdownMenu modal={false}>
+      <ToolbarTooltip label={label}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+          >
+            <Icon />
+          </Button>
+        </DropdownMenuTrigger>
+      </ToolbarTooltip>
+      <DropdownMenuContent
+        align="start"
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        {emptyMessage ? (
+          <DropdownMenuLabel className="max-w-56 font-normal text-muted-foreground">
+            {emptyMessage}
+          </DropdownMenuLabel>
+        ) : (
+          <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
+            {options.map(({ value, label, icon: OptionIcon, disabled }) => (
+              <DropdownMenuRadioItem
+                key={value}
+                value={value}
+                disabled={disabled}
+              >
+                {OptionIcon && <OptionIcon />}
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const MEDIA_ALIGN_ICONS: Record<EditorMediaAlign, SvgIcon> = {
+  [EditorMediaAlign.LEFT]: TextAlignStart,
+  [EditorMediaAlign.CENTER]: TextAlignCenter,
+  [EditorMediaAlign.RIGHT]: TextAlignEnd,
+};
+
+const MEDIA_ALIGN_OPTIONS: ToolbarMenuOption[] = [
+  { value: MEDIA_LAYOUT_NONE, label: "None" },
+  {
+    value: EditorMediaAlign.LEFT,
+    label: "Left",
+    icon: TextAlignStart,
+  },
+  { value: EditorMediaAlign.CENTER, label: "Center", icon: TextAlignCenter },
+  {
+    value: EditorMediaAlign.RIGHT,
+    label: "Right",
+    icon: TextAlignEnd,
+  },
+];
+
+function getMediaWidthOptions(nodeName: string): ToolbarMenuOption[] {
+  return [
+    { value: MEDIA_LAYOUT_NONE, label: "Original" },
+    { value: EditorMediaWidth.SMALL, label: "Small" },
+    { value: EditorMediaWidth.MEDIUM, label: "Medium" },
+    { value: EditorMediaWidth.FULL, label: "Full" },
+  ].map((option) => ({
+    ...option,
+    disabled:
+      option.value !== MEDIA_LAYOUT_NONE &&
+      !isMediaWidthAllowed(nodeName, option.value as EditorMediaWidth),
+  }));
+}
+
 function HtmlEditorToolbar({
   editor,
   variant = "simple",
   insertableFields,
+  allowImageUpload = false,
+  allowVideoUpload = false,
+  allowYoutubeEmbed = false,
 }: HtmlEditorToolbarProps) {
   const state = useEditorState({
     editor,
@@ -111,12 +256,21 @@ function HtmlEditorToolbar({
         activeBlocks.push("blockquote");
       }
 
+      const selectedMedia = getSelectedMediaNode(editor.state.selection);
+
       return {
         heading,
         activeMarks,
         activeBlocks,
         isLink: editor.isActive("link"),
         linkHref: editor.getAttributes("link").href,
+        showMediaPreview: editor.storage.editorMedia.showPreview,
+        hasMedia: hasEditorMedia(editor),
+        selectedMediaName: selectedMedia?.type.name ?? null,
+        mediaAlign:
+          (selectedMedia?.attrs.align as EditorMediaAlign | null) ?? null,
+        mediaWidth:
+          (selectedMedia?.attrs.width as EditorMediaWidth | null) ?? null,
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
       };
@@ -125,12 +279,19 @@ function HtmlEditorToolbar({
 
   const [linkUrl, setLinkUrl] = React.useState("");
   const [isLinkPopoverOpen, setIsLinkPopoverOpen] = React.useState(false);
+  const [pickerMediaType, setPickerMediaType] =
+    React.useState<MediaPickerType | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = React.useState("");
+  const [youtubeError, setYoutubeError] = React.useState<string>();
+  const [isYoutubePopoverOpen, setIsYoutubePopoverOpen] = React.useState(false);
 
   if (!editor || !state) {
     return <></>;
   }
 
   const isFull = variant === "full";
+  const hasMediaTools =
+    allowImageUpload || allowVideoUpload || allowYoutubeEmbed;
 
   const onToggleGroupValueChange = (value: string) => {
     if (!value) {
@@ -160,6 +321,57 @@ function HtmlEditorToolbar({
     setIsLinkPopoverOpen(false);
   };
 
+  const pickerNodeName =
+    pickerMediaType === MediaType.VIDEO
+      ? EditorMediaNode.VIDEO
+      : EditorMediaNode.IMAGE;
+
+  const onYoutubePopoverOpenChange = (open: boolean) => {
+    setIsYoutubePopoverOpen(open);
+    setYoutubeUrl("");
+    setYoutubeError(undefined);
+  };
+
+  const onEmbedYoutube = () => {
+    const embedUrl = getYoutubeEmbedUrl(youtubeUrl);
+
+    if (!embedUrl) {
+      setYoutubeError("Enter a valid YouTube video link.");
+      return;
+    }
+
+    editor
+      .chain()
+      .focus()
+      .insertMedia(EditorMediaNode.YOUTUBE, [{ src: embedUrl }])
+      .run();
+    onYoutubePopoverOpenChange(false);
+  };
+
+  const onMediaLayoutChange = (key: keyof EditorMediaLayout, value: string) =>
+    editor
+      .chain()
+      .focus()
+      .setMediaLayout({
+        [key]: value === MEDIA_LAYOUT_NONE ? null : value,
+      } as EditorMediaLayout)
+      .run();
+
+  const onMediaSelect = ({ added, removedUrls }: MediaPickerSelection) =>
+    editor
+      .chain()
+      .focus()
+      .removeMediaBySrc(pickerNodeName, removedUrls)
+      .insertMedia(
+        pickerNodeName,
+        added.map(({ mediaId, fileUrl, fileName, altText }) =>
+          pickerNodeName === EditorMediaNode.VIDEO
+            ? { mediaId, src: fileUrl, title: altText || fileName }
+            : { mediaId, src: fileUrl, alt: altText || fileName },
+        ),
+      )
+      .run();
+
   return (
     <TooltipProvider>
       <div className="flex flex-wrap items-center gap-1 p-1.5">
@@ -168,6 +380,7 @@ function HtmlEditorToolbar({
             <ToggleGroup
               type="single"
               size="sm"
+              spacing={1}
               value={state.heading}
               onValueChange={onToggleGroupValueChange}
             >
@@ -196,7 +409,12 @@ function HtmlEditorToolbar({
           </>
         )}
 
-        <ToggleGroup type="multiple" size="sm" value={state.activeMarks}>
+        <ToggleGroup
+          type="multiple"
+          size="sm"
+          spacing={1}
+          value={state.activeMarks}
+        >
           <ToolbarTooltip label="Bold">
             <ToggleGroupItem
               value="bold"
@@ -237,7 +455,12 @@ function HtmlEditorToolbar({
 
         <Separator orientation="vertical" className="h-6" />
 
-        <ToggleGroup type="multiple" size="sm" value={state.activeBlocks}>
+        <ToggleGroup
+          type="multiple"
+          size="sm"
+          spacing={1}
+          value={state.activeBlocks}
+        >
           <ToolbarTooltip label="Bullet List">
             <ToggleGroupItem
               value="bulletList"
@@ -322,6 +545,142 @@ function HtmlEditorToolbar({
           </PopoverContent>
         </Popover>
 
+        {allowImageUpload && (
+          <ToolbarTooltip label="Insert Images">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Insert Images"
+              onClick={() => setPickerMediaType(MediaType.IMAGE)}
+            >
+              <ImagePlus />
+            </Button>
+          </ToolbarTooltip>
+        )}
+
+        {allowVideoUpload && (
+          <ToolbarTooltip label="Insert Videos">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Insert Videos"
+              onClick={() => setPickerMediaType(MediaType.VIDEO)}
+            >
+              <Video />
+            </Button>
+          </ToolbarTooltip>
+        )}
+
+        {allowYoutubeEmbed && (
+          <Popover
+            open={isYoutubePopoverOpen}
+            onOpenChange={onYoutubePopoverOpenChange}
+          >
+            <ToolbarTooltip label="Embed YouTube Video">
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Embed YouTube Video"
+                >
+                  <YoutubeIcon />
+                </Button>
+              </PopoverTrigger>
+            </ToolbarTooltip>
+            <PopoverContent className="w-80">
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={youtubeUrl}
+                  aria-invalid={Boolean(youtubeError)}
+                  onChange={(event) => {
+                    setYoutubeUrl(event.target.value);
+                    setYoutubeError(undefined);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      onEmbedYoutube();
+                    }
+                  }}
+                />
+                {youtubeError && (
+                  <p className="text-sm text-destructive">{youtubeError}</p>
+                )}
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!youtubeUrl.trim()}
+                    onClick={onEmbedYoutube}
+                  >
+                    Embed
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        )}
+
+        {hasMediaTools && state.hasMedia && (
+          <ToolbarTooltip
+            label={state.showMediaPreview ? "Hide Previews" : "Show Previews"}
+          >
+            <Toggle
+              size="sm"
+              pressed={state.showMediaPreview}
+              aria-label="Media Previews"
+              onPressedChange={() => editor.commands.toggleMediaPreview()}
+            >
+              {state.showMediaPreview ? <Eye /> : <EyeOff />}
+            </Toggle>
+          </ToolbarTooltip>
+        )}
+
+        {hasMediaTools && state.hasMedia && (
+          <>
+            <ToolbarMenu
+              label="Media Alignment"
+              icon={
+                state.mediaAlign
+                  ? MEDIA_ALIGN_ICONS[state.mediaAlign]
+                  : TextAlignStart
+              }
+              value={state.mediaAlign ?? MEDIA_LAYOUT_NONE}
+              options={MEDIA_ALIGN_OPTIONS}
+              emptyMessage={
+                state.selectedMediaName ? undefined : MEDIA_LAYOUT_EMPTY_MESSAGE
+              }
+              onValueChange={(align) => onMediaLayoutChange("align", align)}
+            />
+            <ToolbarMenu
+              label="Media Size"
+              icon={Scaling}
+              value={state.mediaWidth ?? MEDIA_LAYOUT_NONE}
+              options={getMediaWidthOptions(state.selectedMediaName ?? "")}
+              emptyMessage={
+                state.selectedMediaName ? undefined : MEDIA_LAYOUT_EMPTY_MESSAGE
+              }
+              onValueChange={(width) => onMediaLayoutChange("width", width)}
+            />
+          </>
+        )}
+
+        {pickerMediaType && (
+          <MediaPickerModal
+            isOpen
+            mediaType={pickerMediaType}
+            onClose={() => setPickerMediaType(null)}
+            onSelect={onMediaSelect}
+            defaultSelectedUrls={getEditorMediaSources(editor, pickerNodeName)}
+            multiple
+          />
+        )}
+
         {insertableFields && Object.keys(insertableFields).length > 0 && (
           <>
             <Separator orientation="vertical" className="h-6" />
@@ -348,30 +707,32 @@ function HtmlEditorToolbar({
 
         <Separator orientation="vertical" className="h-6" />
 
-        <ToolbarTooltip label="Undo">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Undo"
-            disabled={!state.canUndo}
-            onClick={() => editor.chain().focus().undo().run()}
-          >
-            <Undo2 />
-          </Button>
-        </ToolbarTooltip>
-        <ToolbarTooltip label="Redo">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Redo"
-            disabled={!state.canRedo}
-            onClick={() => editor.chain().focus().redo().run()}
-          >
-            <Redo2 />
-          </Button>
-        </ToolbarTooltip>
+        <div className="flex items-center gap-1">
+          <ToolbarTooltip label="Undo">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Undo"
+              disabled={!state.canUndo}
+              onClick={() => editor.chain().focus().undo().run()}
+            >
+              <Undo2 />
+            </Button>
+          </ToolbarTooltip>
+          <ToolbarTooltip label="Redo">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Redo"
+              disabled={!state.canRedo}
+              onClick={() => editor.chain().focus().redo().run()}
+            >
+              <Redo2 />
+            </Button>
+          </ToolbarTooltip>
+        </div>
       </div>
     </TooltipProvider>
   );

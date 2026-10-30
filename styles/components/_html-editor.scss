@@ -48,6 +48,16 @@
     text-underline-offset: 4px;
   }
 
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+
+    &.ProseMirror-selectednode {
+      outline: 2px solid var(--ring);
+    }
+  }
+
   blockquote {
     border-left: 2px solid var(--border);
     padding-left: calc(var(--spacing) * 4);
@@ -65,4 +75,44 @@
 
 .tiptap--template {
   min-height: calc(var(--spacing) * 100);
+}
+
+[data-media-preview="true"] .tiptap {
+  [data-width="25%"] {
+    width: 25%;
+  }
+
+  [data-width="50%"] {
+    width: 50%;
+  }
+
+  [data-width="100%"] {
+    width: 100%;
+  }
+
+  :is(.node-video, .node-youtube)[data-width]:not([data-width=""]) {
+    min-width: min(320px, 100%);
+  }
+
+  [data-align="left"] {
+    float: left;
+    margin: calc(var(--spacing) * 1) calc(var(--spacing) * 4)
+      calc(var(--spacing) * 2) 0;
+  }
+
+  [data-align="right"] {
+    float: right;
+    margin: calc(var(--spacing) * 1) 0 calc(var(--spacing) * 2)
+      calc(var(--spacing) * 4);
+  }
+
+  [data-align="center"] {
+    margin-inline: auto;
+  }
+
+  ul,
+  ol,
+  blockquote {
+    display: flow-root;
+  }
 }

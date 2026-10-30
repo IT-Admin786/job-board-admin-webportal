@@ -34,7 +34,9 @@ export interface ConfirmModalProps
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
+  onCancel?: () => void;
   isLoading?: boolean;
+  children?: React.ReactNode;
 }
 
 export const ConfirmModal = ({
@@ -48,6 +50,8 @@ export const ConfirmModal = ({
   cancelLabel = "Cancel",
   isLoading,
   onConfirm,
+  onCancel = onClose,
+  children,
 }: ConfirmModalProps) => {
   return (
     <Dialog
@@ -67,8 +71,10 @@ export const ConfirmModal = ({
           subtitle={subtitle}
         />
 
+        {children}
+
         <DialogFooter>
-          <Button loading={isLoading} variant="outline" onClick={onClose}>
+          <Button loading={isLoading} variant="outline" onClick={onCancel}>
             {cancelLabel}
           </Button>
           <Button variant={variant} loading={isLoading} onClick={onConfirm}>

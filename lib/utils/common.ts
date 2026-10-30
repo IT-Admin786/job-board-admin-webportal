@@ -1,5 +1,5 @@
-import { clsx } from "clsx";
 import type { ClassValue } from "clsx";
+import { clsx } from "clsx";
 import { format, isValid, parse } from "date-fns";
 import { unstable_rethrow } from "next/navigation";
 import { twMerge } from "tailwind-merge";
@@ -9,11 +9,18 @@ import {
   BYTES_PER_KILOBYTE,
   DateFormat,
   DEFAULT_API_ERROR_MESSAGE,
-  FILE_SIZE_UNITS,
+  FileSizeUnit,
   PATHS,
   SIDEBAR_EXCLUDED_PATHS,
   SLUG_MAX_LENGTH,
   SLUG_STOP_WORDS,
+  YOUTUBE_EMBED_BASE_URL,
+  YOUTUBE_HOST_PREFIX_REGEX,
+  YOUTUBE_HOSTS,
+  YOUTUBE_SHORT_LINK_HOST,
+  YOUTUBE_START_SECONDS_REGEX,
+  YOUTUBE_VIDEO_ID_REGEX,
+  YOUTUBE_VIDEO_PATH_PREFIXES,
 } from "@/lib/constants";
 import { Address } from "@/lib/schemas/district-and-school";
 import {
@@ -246,6 +253,11 @@ export function toFormData(values: Record<string, unknown>): FormData {
       return;
     }
 
+    if (Array.isArray(value)) {
+      value.forEach((item) => formData.append(key, String(item)));
+      return;
+    }
+
     formData.append(key, String(value));
   });
 
@@ -260,15 +272,63 @@ export function formatFileSize(
     return fallback;
   }
 
+  const fileSizeUnits = Object.values(FileSizeUnit);
   let size = bytes;
   let unitIndex = 0;
 
-  while (size >= BYTES_PER_KILOBYTE && unitIndex < FILE_SIZE_UNITS.length - 1) {
+  while (size >= BYTES_PER_KILOBYTE && unitIndex < fileSizeUnits.length - 1) {
     size /= BYTES_PER_KILOBYTE;
     unitIndex++;
   }
 
   const fractionDigits = unitIndex === 0 || Number.isInteger(size) ? 0 : 1;
 
-  return `${size.toFixed(fractionDigits)} ${FILE_SIZE_UNITS[unitIndex]}`;
+  return `${size.toFixed(fractionDigits)} ${fileSizeUnits[unitIndex]}`;
+}
+
+function getYoutubeVideoId(url: URL): string | undefined {
+  const host = url.hostname.replace(YOUTUBE_HOST_PREFIX_REGEX, "");
+  const [firstSegment, secondSegment] = url.pathname.split("/").filter(Boolean);
+
+  if (host === YOUTUBE_SHORT_LINK_HOST) {
+    return firstSegment;
+  }
+  if (!YOUTUBE_HOSTS.includes(host)) {
+    return undefined;
+  }
+  if (firstSegment === "watch") {
+    return url.searchParams.get("v") ?? undefined;
+  }
+  return YOUTUBE_VIDEO_PATH_PREFIXES.includes(firstSegment)
+    ? secondSegment
+    : undefined;
+}
+
+export function getYoutubeEmbedUrl(link: string): string | null {
+  if (!URL.canParse(link.trim())) {
+    return null;
+  }
+
+  const url = new URL(link.trim());
+  const videoId = getYoutubeVideoId(url);
+
+  if (!videoId || !YOUTUBE_VIDEO_ID_REGEX.test(videoId)) {
+    return null;
+  }
+
+  const startTime = url.searchParams.get("t") ?? url.searchParams.get("start");
+  const startSeconds = startTime?.match(YOUTUBE_START_SECONDS_REGEX)?.[1];
+
+  return `${YOUTUBE_EMBED_BASE_URL}${videoId}${startSeconds ? `?start=${startSeconds}` : ""}`;
+}
+
+export function splitKeywords(value: string): string[] {
+  return value
+    .split(",")
+    .map((keyword) => keyword.trim())
+    .filter(Boolean);
+}
+
+export function joinKeywords(keywords: string[]): string {
+  return keywords.join(", ");
 }

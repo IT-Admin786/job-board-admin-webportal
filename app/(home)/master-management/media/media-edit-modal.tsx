@@ -2,18 +2,23 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Modal, ModalHeader } from "@/components/common";
+import { FileUpload, Modal, ModalHeader } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { MediaPreview } from "@/app/(home)/master-management/media/media-preview";
 
 import { updateMedia } from "@/lib/api/master-management/media";
+import {
+  MEDIA_FILE_DESCRIPTION,
+  MediaMimeType,
+} from "@/lib/constants/master-management";
 import {
   Media,
   mediaUpdateDefaultValues,
@@ -29,6 +34,7 @@ type MediaEditModalProps = ModalPropsWithoutChildren & {
 
 export function MediaEditModal({ media, ...props }: MediaEditModalProps) {
   const router = useRouter();
+  const [isReplacing, setIsReplacing] = useState(false);
 
   const {
     reset,
@@ -46,6 +52,7 @@ export function MediaEditModal({ media, ...props }: MediaEditModalProps) {
 
   const handleClose = () => {
     reset(mediaUpdateDefaultValues);
+    setIsReplacing(false);
     props.onClose();
   };
 
@@ -70,19 +77,50 @@ export function MediaEditModal({ media, ...props }: MediaEditModalProps) {
 
   useEffect(() => {
     if (media) {
-      reset({ altText: media.altText ?? "" });
+      reset({ file: null, altText: media.altText ?? "" });
     }
   }, [media, reset]);
 
   return (
     <Modal {...props} onClose={handleClose} isDissmissable={!isSubmitting}>
       <ModalHeader title="Update Media" subtitle={media?.fileName} />
-      <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-        {media && (
-          <MediaPreview
-            media={media}
-            className="h-auto max-h-64 w-full object-contain"
+      <form className="min-w-0 space-y-6" onSubmit={handleSubmit(onSubmit)}>
+        {isReplacing ? (
+          <Controller
+            name="file"
+            control={control}
+            render={({ field, fieldState }) => (
+              <FileUpload
+                label="New File"
+                description={MEDIA_FILE_DESCRIPTION}
+                accept={Object.values(MediaMimeType).join(",")}
+                file={field.value ?? undefined}
+                onFileChange={field.onChange}
+                loading={isSubmitting}
+                error={fieldState.error?.message}
+              />
+            )}
           />
+        ) : (
+          media && (
+            <div className="relative">
+              <MediaPreview
+                media={media}
+                className="h-auto max-h-64 w-full object-contain"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="icon-sm"
+                aria-label="Replace media"
+                title="Replace media"
+                className="absolute top-2 right-2"
+                onClick={() => setIsReplacing(true)}
+              >
+                <RefreshCw />
+              </Button>
+            </div>
+          )
         )}
         <Controller
           name="altText"

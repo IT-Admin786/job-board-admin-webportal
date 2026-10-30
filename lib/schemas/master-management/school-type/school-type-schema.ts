@@ -1,6 +1,6 @@
 import z from "zod";
 
-import { nameSchema } from "@/lib/schemas/common";
+import { dateSchema, idSchema, nameSchema } from "@/lib/schemas/common";
 
 export const schoolTypeSchema = z.object({
   name: nameSchema({ name: "name" }),
@@ -13,9 +13,9 @@ export const schoolTypeDefaultValue: SchoolTypeFormValues = {
 };
 
 export const schoolTypeApiSchema = schoolTypeSchema.extend({
-  schoolTypeId: z.string(),
-  createdAt: z.coerce.date().optional(),
-  updatedAt: z.coerce.date().optional(),
+  schoolTypeId: idSchema({ name: "School Type" }),
+  createdAt: dateSchema({ name: "Date", required: false }),
+  updatedAt: dateSchema({ name: "Date", required: false }),
 });
 
 export const schoolTypeApiDataSchema = z.array(schoolTypeApiSchema);

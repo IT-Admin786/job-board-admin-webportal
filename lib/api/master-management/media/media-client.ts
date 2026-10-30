@@ -30,7 +30,7 @@ export async function updateMedia({
     return await api({
       path: `/media/${mediaId}`,
       method: RequestMethod.PUT,
-      body: media,
+      body: media.file ? toFormData(media) : { altText: media.altText },
     });
   } catch (e) {
     return handleApiError(e);

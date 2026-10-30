@@ -1,3 +1,4 @@
+import { FileText } from "lucide-react";
 import Image from "next/image";
 
 import { Media } from "@/lib/schemas/master-management/media";
@@ -17,6 +18,19 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
     className,
   );
 
+  if (media.mediaType === MediaType.IMAGE) {
+    return (
+      <Image
+        src={media.fileUrl}
+        alt={media.altText || media.fileName}
+        width={THUMBNAIL_SIZE_PX}
+        height={THUMBNAIL_SIZE_PX}
+        unoptimized
+        className={previewClassName}
+      />
+    );
+  }
+
   if (media.mediaType === MediaType.VIDEO) {
     return (
       <video
@@ -29,13 +43,13 @@ export function MediaPreview({ media, className }: MediaPreviewProps) {
   }
 
   return (
-    <Image
-      src={media.fileUrl}
-      alt={media.altText || media.fileName}
-      width={THUMBNAIL_SIZE_PX}
-      height={THUMBNAIL_SIZE_PX}
-      unoptimized
-      className={previewClassName}
-    />
+    <div
+      className={cn(
+        previewClassName,
+        "flex min-h-12 items-center justify-center text-muted-foreground",
+      )}
+    >
+      <FileText className="size-6" />
+    </div>
   );
 }
