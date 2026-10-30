@@ -59,7 +59,7 @@ export interface SetSlugOptions {
   jobProfileName?: string;
 }
 
-export enum JobScreeningQuestionTypeEnum {
+export enum JobScreeningQuestionTemplateEnum {
   WORK_AUTHORIZATION = "work_authorization",
   YEARS_OF_EXPERIENCE = "years_of_experience",
   EDUCATION_LEVEL = "education_level",
@@ -74,6 +74,7 @@ export enum JobScreeningResponseTypeEnum {
   YES_NO = "yes_no",
   NUMERIC = "numeric",
   RADIO = "radio",
+  CHECKBOX = "checkbox",
 }
 
 export enum JobScreeningYesNoAnswerEnum {

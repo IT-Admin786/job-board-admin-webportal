@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { FlaskConical, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
@@ -15,46 +15,36 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldLegend } from "@/components/ui/field";
 import { JobScreeningQuestionModal } from "@/app/(home)/jobs/job-screening-question-modal";
+import { JobScreeningTest } from "@/app/(home)/jobs/job-screening-test";
 
 import {
-  JOB_SCREENING_QUESTION_LABELS,
+  JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
   JOB_SCREENING_RESPONSE_TYPE_LABELS,
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobScreeningQuestion,
-  jobScreeningQuestionDefaultValues,
   JobScreeningQuestions,
+  jobScreeningQuestionTemplates,
 } from "@/lib/schemas/jobs-and-applications";
-import {
-  JobScreeningQuestionTypeEnum,
-  JobScreeningResponseTypeEnum,
-} from "@/lib/types/jobs-and-applications";
-import { getJobScreeningAnswerOptions } from "@/lib/utils/jobs-and-applications";
+import { JobScreeningQuestionTemplateEnum } from "@/lib/types/jobs-and-applications";
+import { getJobScreeningIdealAnswerLabel } from "@/lib/utils/jobs-and-applications";
 
 interface ScreeningQuestionModalState {
   defaultValues: JobScreeningQuestion;
   index?: number;
 }
 
-function getIdealAnswerLabel(question: JobScreeningQuestion) {
-  if (question.responseType === JobScreeningResponseTypeEnum.NUMERIC) {
-    return question.idealAnswer || "-";
-  }
-  return (
-    getJobScreeningAnswerOptions(question.responseType, question.options).find(
-      (option) => option.value === question.idealAnswer,
-    )?.label ?? "-"
-  );
-}
-
 export function JobScreeningQuestionsStep() {
-  const { control } = useFormContext<JobScreeningQuestions>();
+  const { control, getValues } = useFormContext<JobScreeningQuestions>();
   const { fields, append, update, remove } = useFieldArray({
     control,
     name: "screeningQuestions",
   });
   const [modalState, setModalState] =
     useState<ScreeningQuestionModalState | null>(null);
+  const [testQuestions, setTestQuestions] = useState<
+    JobScreeningQuestion[] | null
+  >(null);
 
   const openModal = (state: ScreeningQuestionModalState) => {
     setModalState(state);
@@ -78,101 +68,125 @@ export function JobScreeningQuestionsStep() {
         </p>
       </FieldLegend>
 
-      <div className="col-span-12 flex flex-wrap gap-2">
-        {Object.values(JobScreeningQuestionTypeEnum).map((type) => (
-          <Button
-            key={type}
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1 rounded-full"
-            onClick={() =>
-              openModal({
-                defaultValues: jobScreeningQuestionDefaultValues[type],
-              })
-            }
-          >
-            <Plus size={14} />
-            {JOB_SCREENING_QUESTION_LABELS[type]}
-          </Button>
-        ))}
-      </div>
+      {testQuestions ? (
+        <JobScreeningTest
+          questions={testQuestions}
+          onExit={() => setTestQuestions(null)}
+        />
+      ) : (
+        <>
+          <div className="col-span-12 flex flex-wrap gap-2">
+            {Object.values(JobScreeningQuestionTemplateEnum).map((template) => (
+              <Button
+                key={template}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1 rounded-full"
+                onClick={() =>
+                  openModal({
+                    defaultValues: jobScreeningQuestionTemplates[template],
+                  })
+                }
+              >
+                <Plus size={14} />
+                {JOB_SCREENING_QUESTION_TEMPLATE_LABELS[template]}
+              </Button>
+            ))}
+          </div>
 
-      {fields.length > 0 && (
-        <Accordion
-          type="multiple"
-          className="col-span-12 rounded-lg border px-4"
-        >
-          {fields.map((question, index) => (
-            <AccordionItem key={question.id} value={question.id}>
-              <div className="relative">
-                <AccordionTrigger className="items-center hover:no-underline">
-                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pr-20">
-                    <Badge variant="secondary" className="text-xs">
-                      {JOB_SCREENING_QUESTION_LABELS[question.type]}
-                    </Badge>
-                    <span className="truncate">{question.question}</span>
+          {fields.length > 0 && (
+            <div className="col-span-12 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">
+                Added Questions ({fields.length})
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1"
+                onClick={() =>
+                  setTestQuestions(getValues("screeningQuestions"))
+                }
+              >
+                <FlaskConical size={14} />
+                Test Questions
+              </Button>
+            </div>
+          )}
+
+          {fields.length > 0 && (
+            <Accordion
+              type="multiple"
+              className="col-span-12 rounded-lg border px-4"
+            >
+              {fields.map((question, index) => (
+                <AccordionItem key={question.id} value={question.id}>
+                  <div className="relative">
+                    <AccordionTrigger className="items-center hover:no-underline">
+                      <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pr-20">
+                        <Badge variant="secondary" className="text-xs">
+                          {
+                            JOB_SCREENING_RESPONSE_TYPE_LABELS[
+                              question.responseType
+                            ]
+                          }
+                        </Badge>
+                        <span className="truncate">{question.question}</span>
+                      </div>
+                    </AccordionTrigger>
+                    <div className="absolute top-1/2 right-6 flex -translate-y-1/2 gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground"
+                        onClick={() =>
+                          openModal({ defaultValues: question, index })
+                        }
+                        aria-label="Edit question"
+                      >
+                        <Pencil size={14} />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-destructive"
+                        onClick={() => remove(index)}
+                        aria-label="Remove question"
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
                   </div>
-                </AccordionTrigger>
-                <div className="absolute top-1/2 right-6 flex -translate-y-1/2 gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground"
-                    onClick={() =>
-                      openModal({ defaultValues: question, index })
-                    }
-                    aria-label="Edit question"
-                  >
-                    <Pencil size={14} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground hover:text-destructive"
-                    onClick={() => remove(index)}
-                    aria-label="Remove question"
-                  >
-                    <Trash2 size={14} />
-                  </Button>
-                </div>
-              </div>
-              <AccordionContent className="grid grid-cols-2 gap-3">
-                <DetailField
-                  label="Question"
-                  value={question.question}
-                  className="col-span-2"
-                />
-                <DetailField
-                  label="Response Type"
-                  value={
-                    JOB_SCREENING_RESPONSE_TYPE_LABELS[question.responseType]
-                  }
-                />
-                {question.options && (
-                  <DetailField
-                    label="Options"
-                    value={question.options.join(", ")}
-                    className="col-span-2"
-                  />
-                )}
-                {question.country && (
-                  <DetailField label="Country" value={question.country} />
-                )}
-                <DetailField
-                  label="Ideal Answer"
-                  value={getIdealAnswerLabel(question)}
-                />
-                <DetailField
-                  label="Deal Breaker"
-                  value={question.isEssential ? "Yes" : "No"}
-                />
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+                  <AccordionContent className="grid grid-cols-2 gap-3">
+                    <DetailField
+                      label="Question"
+                      value={question.question}
+                      className="col-span-2"
+                    />
+                    {question.options && (
+                      <DetailField
+                        label="Options"
+                        value={question.options.join(", ")}
+                        className="col-span-2"
+                      />
+                    )}
+                    <DetailField
+                      label="Ideal Answer"
+                      value={getJobScreeningIdealAnswerLabel(question)}
+                    />
+                    <DetailField
+                      label="Deal Breaker"
+                      value={question.isEssential ? "Yes" : "No"}
+                    />
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          )}
+        </>
       )}
 
       {modalState && (

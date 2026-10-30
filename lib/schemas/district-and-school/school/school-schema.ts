@@ -36,8 +36,12 @@ export const schoolApiSchema = schoolSchema.extend({
   schoolId: idSchema(),
   address: addressApiSchema.nullish(),
   district: districtSchema.extend({ districtId: idSchema() }).nullish(),
-  website: stringSchema({ name: "Website" }).optional(),
-  logoUrl: stringSchema({ name: "Logo Url" }).optional(),
+  website: stringSchema({ name: "Website" })
+    .nullish()
+    .transform((value) => value ?? ""),
+  logoUrl: stringSchema({ name: "Logo Url" })
+    .nullish()
+    .transform((value) => value ?? ""),
 });
 
 export const schoolApiDataSchema = z.array(schoolApiSchema);
