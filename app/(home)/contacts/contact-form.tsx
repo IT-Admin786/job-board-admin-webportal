@@ -163,7 +163,7 @@ export function ContactForm({
     successMessage: "Addresses and languages saved successfully",
   });
 
-  const isSubmitting =
+  const isLoading =
     isUploading ||
     isCreating ||
     isUpdating ||
@@ -250,7 +250,7 @@ export function ContactForm({
       save: handleSaveContactDetails,
       content: (
         <FormProvider {...contactDetailsForm}>
-          <ContactDetailsStep contact={contact} disabled={isSubmitting} />
+          <ContactDetailsStep contact={contact} disabled={isLoading} />
         </FormProvider>
       ),
     },
@@ -259,10 +259,7 @@ export function ContactForm({
       save: contactInfoStep.save,
       content: (
         <FormProvider {...contactInfoStep.form}>
-          <ContactInfoStep
-            contactId={contactId ?? ""}
-            disabled={isSubmitting}
-          />
+          <ContactInfoStep contactId={contactId ?? ""} disabled={isLoading} />
         </FormProvider>
       ),
     },
@@ -273,7 +270,7 @@ export function ContactForm({
         <FormProvider {...contactEducationStep.form}>
           <ContactEducationStep
             contactId={contactId ?? ""}
-            disabled={isSubmitting}
+            disabled={isLoading}
           />
         </FormProvider>
       ),
@@ -285,7 +282,7 @@ export function ContactForm({
         <FormProvider {...contactExperienceStep.form}>
           <ContactExperienceStep
             contactId={contactId ?? ""}
-            disabled={isSubmitting}
+            disabled={isLoading}
           />
         </FormProvider>
       ),
@@ -297,7 +294,7 @@ export function ContactForm({
         <FormProvider {...contactAddressLanguageStep.form}>
           <ContactAddressLanguageStep
             contactId={contactId ?? ""}
-            disabled={isSubmitting}
+            disabled={isLoading}
           />
         </FormProvider>
       ),
@@ -341,7 +338,7 @@ export function ContactForm({
           <StepperLine
             validateStep={isEdit ? undefined : stepValidations}
             enableClick
-            disabled={isSubmitting}
+            disabled={isLoading}
             stepLabels={steps.map((step) => step.label)}
             maxStep={stepLength}
           />
@@ -361,7 +358,7 @@ export function ContactForm({
               nextLabel={isEdit ? "Update" : undefined}
               saveLabel="Done"
               maxStep={stepLength}
-              isLoading={isSubmitting}
+              isLoading={isLoading}
               className="py-0"
             />
           </CardContent>

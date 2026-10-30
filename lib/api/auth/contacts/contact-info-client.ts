@@ -1,45 +1,23 @@
 import {
-  combineSyncResults,
-  SyncGroupResult,
-  syncList,
-} from "@/lib/api/common";
-import {
   ContactEmail,
+  contactEmailSchema,
   ContactInfo,
   ContactMobile,
+  contactMobileSchema,
   toContactEmail,
   toContactMobile,
 } from "@/lib/schemas/auth/contact";
 import { emailsApiDataSchema } from "@/lib/schemas/auth/emails";
 import { mobilesApiDataSchema } from "@/lib/schemas/auth/mobile-numbers";
-import { AllFields } from "@/lib/types";
-import { RequestMethod } from "@/lib/types/api";
+import { RequestMethod, SyncGroupResult } from "@/lib/types/api";
 import { SyncContactStepPayload } from "@/lib/types/api/contact";
 import { handleApiError } from "@/lib/utils";
+import { combineSyncResults, syncList } from "@/lib/utils/api";
 import { api } from "@/lib/utils/api/requests";
 
-export const toContactEmailPayload = ({
-  emailId,
-  email,
-  emailType,
-  verified,
-}: ContactEmail): AllFields<ContactEmail, "contactId"> => ({
-  emailId,
-  email,
-  emailType,
-  verified,
-});
-
-export const toContactMobilePayload = ({
-  mobileId,
-  mobile,
-  mobileType,
-  verified,
-}: ContactMobile): AllFields<ContactMobile, "contactId"> => ({
-  mobileId,
-  mobile,
-  mobileType,
-  verified,
+const contactEmailPayloadSchema = contactEmailSchema.omit({ contactId: true });
+const contactMobilePayloadSchema = contactMobileSchema.omit({
+  contactId: true,
 });
 
 export async function upsertEmails(
@@ -52,7 +30,7 @@ export async function upsertEmails(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        emails: emails.map(toContactEmailPayload),
+        emails: emails.map((email) => contactEmailPayloadSchema.parse(email)),
       },
     });
 
@@ -94,7 +72,9 @@ export async function upsertMobiles(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        mobiles: mobiles.map(toContactMobilePayload),
+        mobiles: mobiles.map((mobile) =>
+          contactMobilePayloadSchema.parse(mobile),
+        ),
       },
     });
 
@@ -136,7 +116,7 @@ export async function syncContactInfo({
       saved: saved.emails,
       current: current.emails,
       getId: (item) => item.emailId,
-      toPayload: toContactEmailPayload,
+      toPayload: (item) => contactEmailPayloadSchema.parse(item),
       upsertMany: (items) => upsertEmails(contactId, items),
       deleteMany: (ids) => deleteEmails(contactId, ids),
     }),
@@ -144,7 +124,7 @@ export async function syncContactInfo({
       saved: saved.mobiles,
       current: current.mobiles,
       getId: (item) => item.mobileId,
-      toPayload: toContactMobilePayload,
+      toPayload: (item) => contactMobilePayloadSchema.parse(item),
       upsertMany: (items) => upsertMobiles(contactId, items),
       deleteMany: (ids) => deleteMobiles(contactId, ids),
     }),

@@ -1,50 +1,30 @@
 import {
-  combineSyncResults,
-  SyncGroupResult,
-  syncList,
-} from "@/lib/api/common";
-import {
   ContactAddressLanguageInfo,
   ContactAddressRow,
   ContactLanguageRow,
   toContactAddressRow,
   toContactLanguageRow,
 } from "@/lib/schemas/auth/contact";
-import { contactAddressApiDataSchema } from "@/lib/schemas/auth/contact-address";
-import { contactLanguageApiDataSchema } from "@/lib/schemas/auth/contact-language";
-import { AllFields } from "@/lib/types";
-import { RequestMethod } from "@/lib/types/api";
+import {
+  contactAddressApiDataSchema,
+  contactAddressSchema,
+} from "@/lib/schemas/auth/contact-address";
+import {
+  contactLanguageApiDataSchema,
+  contactLanguageSchema,
+} from "@/lib/schemas/auth/contact-language";
+import { RequestMethod, SyncGroupResult } from "@/lib/types/api";
 import { SyncContactStepPayload } from "@/lib/types/api/contact";
 import { handleApiError } from "@/lib/utils";
+import { combineSyncResults, syncList } from "@/lib/utils/api";
 import { api } from "@/lib/utils/api/requests";
 
-export const toContactAddressPayload = (
-  address: ContactAddressRow,
-): AllFields<ContactAddressRow, "contactId"> => ({
-  contactAddressId: address.contactAddressId,
-  label: address.label,
-  addressLine1: address.addressLine1,
-  addressLine2: address.addressLine2,
-  city: address.city,
-  state: address.state,
-  stateCode: address.stateCode,
-  country: address.country,
-  // country_code is NOT NULL, so an empty one is left out
-  // and the backend keeps its value or default.
-  countryCode: address.countryCode || undefined,
-  zipCode: address.zipCode,
-  latitude: address.latitude ?? undefined,
-  longitude: address.longitude ?? undefined,
+const contactAddressPayloadSchema = contactAddressSchema.omit({
+  contactId: true,
 });
-
-export const toContactLanguagePayload = (
-  language: ContactLanguageRow,
-): AllFields<ContactLanguageRow, "contactId" | "languageName"> => ({
-  contactLanguageId: language.contactLanguageId,
-  languageId: language.languageId,
-  speakingAbility: language.speakingAbility,
-  readingAbility: language.readingAbility,
-  writingAbility: language.writingAbility,
+const contactLanguagePayloadSchema = contactLanguageSchema.omit({
+  contactId: true,
+  languageName: true,
 });
 
 export async function upsertAddresses(
@@ -57,7 +37,9 @@ export async function upsertAddresses(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        addresses: addresses.map(toContactAddressPayload),
+        addresses: addresses.map((address) =>
+          contactAddressPayloadSchema.parse(address),
+        ),
       },
     });
 
@@ -99,7 +81,9 @@ export async function upsertLanguages(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        languages: languages.map(toContactLanguagePayload),
+        languages: languages.map((language) =>
+          contactLanguagePayloadSchema.parse(language),
+        ),
       },
     });
 
@@ -143,7 +127,7 @@ export async function syncContactAddressLanguageInfo({
       saved: saved.addresses,
       current: current.addresses,
       getId: (item) => item.contactAddressId ?? undefined,
-      toPayload: toContactAddressPayload,
+      toPayload: (item) => contactAddressPayloadSchema.parse(item),
       upsertMany: (items) => upsertAddresses(contactId, items),
       deleteMany: (ids) => deleteAddresses(contactId, ids),
     }),
@@ -151,7 +135,7 @@ export async function syncContactAddressLanguageInfo({
       saved: saved.languages,
       current: current.languages,
       getId: (item) => item.contactLanguageId ?? undefined,
-      toPayload: toContactLanguagePayload,
+      toPayload: (item) => contactLanguagePayloadSchema.parse(item),
       upsertMany: (items) => upsertLanguages(contactId, items),
       deleteMany: (ids) => deleteLanguages(contactId, ids),
     }),

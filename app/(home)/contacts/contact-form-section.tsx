@@ -12,8 +12,6 @@ import {
 import { FieldError, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 
-import { cn } from "@/lib/utils";
-
 interface ContactFormSectionProps {
   legend: string;
   addLabel: string;
@@ -182,12 +180,9 @@ export function RemoveRowButton({
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="destructive-ghost"
       size="icon"
-      className={cn(
-        "border border-destructive text-destructive hover:text-destructive",
-        className,
-      )}
+      className={className}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}

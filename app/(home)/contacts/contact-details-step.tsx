@@ -7,24 +7,17 @@ import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
-import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FieldSet } from "@/components/ui/field";
 import { RoleModal } from "@/app/(home)/auth/role/role-modal";
 
 import { DateFormat, PATHS } from "@/lib/constants";
 import { GENDER_OPTIONS } from "@/lib/constants/contact";
 import { ApiContact, CreateUpdateContact } from "@/lib/schemas/auth/contact";
-import { Gender } from "@/lib/types";
 import { safeDateFormat } from "@/lib/utils";
 import { useObjectUrl } from "@/hooks/use-object-url";
 import { useRoles } from "@/hooks/use-roles";
 import { useSchools } from "@/hooks/use-schools";
+import { FormOptionSelect } from "./contact-form-fields";
 
 interface ContactDetailsStepProps {
   contact?: ApiContact;
@@ -229,40 +222,14 @@ export default function ContactDetailsStep({
           )}
         />
 
-        <Controller
-          name="gender"
+        <FormOptionSelect
           control={control}
-          render={({ field, fieldState }) => (
-            <Field className="sm:col-span-6 md:col-span-4 lg:col-span-4">
-              <FieldLabel>Gender</FieldLabel>
-              <div className="w-full space-y-1">
-                <Select
-                  value={field.value ?? ""}
-                  onValueChange={(gender) => {
-                    field.onChange(gender as Gender);
-                  }}
-                  disabled={disabled}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select gender" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {GENDER_OPTIONS.map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={String(option.value)}
-                      >
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldState.error && (
-                  <FieldError>{fieldState.error.message}</FieldError>
-                )}
-              </div>
-            </Field>
-          )}
+          name="gender"
+          label="Gender"
+          options={GENDER_OPTIONS}
+          placeholder="Select gender"
+          containerClassName="sm:col-span-6 md:col-span-4 lg:col-span-4"
+          disabled={disabled}
         />
 
         <Controller

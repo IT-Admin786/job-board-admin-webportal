@@ -1,16 +1,14 @@
 import { useMemo } from "react";
 
 import { getRoles } from "@/lib/api/auth/roles";
+import { ALL_ROLES_OPTION } from "@/lib/constants";
 import { ApiRole } from "@/lib/schemas/auth/role";
-import { SelectOption } from "@/lib/types";
 import { useApiSelect } from "./use-api-select";
 
 interface UseRoleProps {
   defaultRole?: ApiRole;
   includeAllOption?: boolean;
 }
-
-export const ALL_ROLES_OPTION: SelectOption = { value: "", label: "All" };
 
 const toRoleOption = (role: ApiRole) => ({
   label: role.name,

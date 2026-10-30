@@ -1,22 +1,5 @@
+import { ListSnapshot, SyncGroupResult, SyncListResult } from "@/lib/types/api";
 import { getApiMessage, isShallowEqual } from "@/lib/utils";
-
-export interface ListSnapshot<T> {
-  saved: T[];
-  current: T[];
-}
-
-export interface SyncListResult<T> extends ListSnapshot<T> {
-  errors: string[];
-}
-
-export interface GroupSnapshot<T> {
-  saved: T;
-  current: T;
-}
-
-export interface SyncGroupResult<T> extends GroupSnapshot<T> {
-  errors: string[];
-}
 
 export interface SyncListOptions<T> extends ListSnapshot<T> {
   getId: (item: T) => string | undefined;
@@ -39,10 +22,11 @@ export async function syncList<T>({
   const savedById = new Map(saved.map((item) => [getId(item), item]));
   const currentIds = new Set(current.map(getId));
 
-  const deletedIds = saved.flatMap((item) => {
+  const deletedIds: string[] = [];
+  for (const item of saved) {
     const id = getId(item);
-    return id && !currentIds.has(id) ? [id] : [];
-  });
+    if (id && !currentIds.has(id)) deletedIds.push(id);
+  }
 
   let nextSaved = saved;
 

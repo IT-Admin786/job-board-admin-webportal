@@ -5,7 +5,7 @@ import { DefaultValues, FieldValues, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
 
-import { SyncGroupResult } from "@/lib/api/common";
+import { SyncGroupResult } from "@/lib/types/api";
 import { SyncContactStepPayload } from "@/lib/types/api/contact";
 
 interface UseContactStepFormOptions<T extends FieldValues> {

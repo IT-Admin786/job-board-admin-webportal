@@ -2,9 +2,9 @@
 
 import { SelectWithLabel } from "@/components/common/select-with-label";
 
-import { STATUS_OPTIONS } from "@/lib/constants";
+import { ALL_ROLES_OPTION, STATUS_OPTIONS } from "@/lib/constants";
 import { SelectOption } from "@/lib/types";
-import { ALL_ROLES_OPTION, useRoles } from "@/hooks/use-roles";
+import { useRoles } from "@/hooks/use-roles";
 import { useQueryParams } from "@/hooks/use-search-params";
 
 interface DropdownFilterProps {

@@ -1,50 +1,32 @@
 import {
-  combineSyncResults,
-  SyncGroupResult,
-  syncList,
-} from "@/lib/api/common";
-import {
   ContactCertificationRow,
   ContactEducationInfo,
   ContactEducationRow,
   toContactCertificationRow,
   toContactEducationRow,
 } from "@/lib/schemas/auth/contact";
-import { contactCertificationApiDataSchema } from "@/lib/schemas/auth/contact-certification";
-import { contactEducationApiDataSchema } from "@/lib/schemas/auth/contact-education";
-import { AllFields } from "@/lib/types";
-import { RequestMethod } from "@/lib/types/api";
+import {
+  contactCertificationApiDataSchema,
+  contactCertificationSchema,
+} from "@/lib/schemas/auth/contact-certification";
+import {
+  contactEducationApiDataSchema,
+  contactEducationSchema,
+} from "@/lib/schemas/auth/contact-education";
+import { RequestMethod, SyncGroupResult } from "@/lib/types/api";
 import { SyncContactStepPayload } from "@/lib/types/api/contact";
 import { handleApiError } from "@/lib/utils";
+import { combineSyncResults, syncList } from "@/lib/utils/api";
 import { api } from "@/lib/utils/api/requests";
 
-export const toContactEducationPayload = (
-  education: ContactEducationRow,
-): AllFields<ContactEducationRow, "contactId" | "typeOfSchool"> => ({
-  contactEducationId: education.contactEducationId,
-  educationLevel: education.educationLevel,
-  nameOfSchool: education.nameOfSchool,
-  typeOfSchoolId: education.typeOfSchoolId,
-  degree: education.degree,
-  gpa: education.gpa,
-  address: education.address,
-  state: education.state,
-  graduationDate: education.graduationDate,
-  isCurrentlyPersuing: education.isCurrentlyPersuing,
+const contactEducationPayloadSchema = contactEducationSchema.omit({
+  contactId: true,
+  typeOfSchool: true,
 });
 
-export const toContactCertificationPayload = (
-  certification: ContactCertificationRow,
-): AllFields<ContactCertificationRow, "contactId" | "certificationArea"> => ({
-  contactCertificationId: certification.contactCertificationId,
-  certificationAreaId: certification.certificationAreaId,
-  certificateId: certification.certificateId,
-  issueDate: certification.issueDate,
-  expirationDate: certification.doesNotExpire
-    ? null
-    : certification.expirationDate,
-  doesNotExpire: certification.doesNotExpire,
-  address: certification.address,
+const contactCertificationPayloadSchema = contactCertificationSchema.omit({
+  contactId: true,
+  certificationArea: true,
 });
 
 export async function upsertEducations(
@@ -57,7 +39,9 @@ export async function upsertEducations(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        educations: educations.map(toContactEducationPayload),
+        educations: educations.map((education) =>
+          contactEducationPayloadSchema.parse(education),
+        ),
       },
     });
 
@@ -99,7 +83,9 @@ export async function upsertCertifications(
       method: RequestMethod.PUT,
       body: {
         contactId,
-        certifications: certifications.map(toContactCertificationPayload),
+        certifications: certifications.map((certification) =>
+          contactCertificationPayloadSchema.parse(certification),
+        ),
       },
     });
 
@@ -143,7 +129,7 @@ export async function syncContactEducationInfo({
       saved: saved.educations,
       current: current.educations,
       getId: (item) => item.contactEducationId ?? undefined,
-      toPayload: toContactEducationPayload,
+      toPayload: (item) => contactEducationPayloadSchema.parse(item),
       upsertMany: (items) => upsertEducations(contactId, items),
       deleteMany: (ids) => deleteEducations(contactId, ids),
     }),
@@ -151,7 +137,7 @@ export async function syncContactEducationInfo({
       saved: saved.certifications,
       current: current.certifications,
       getId: (item) => item.contactCertificationId ?? undefined,
-      toPayload: toContactCertificationPayload,
+      toPayload: (item) => contactCertificationPayloadSchema.parse(item),
       upsertMany: (items) => upsertCertifications(contactId, items),
       deleteMany: (ids) => deleteCertifications(contactId, ids),
     }),

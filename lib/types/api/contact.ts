@@ -1,5 +1,5 @@
-import { GroupSnapshot } from "@/lib/api/common";
 import { CreateUpdateContact } from "@/lib/schemas/auth/contact";
+import { GroupSnapshot } from "@/lib/types/api";
 
 export type ContactPutPayload = {
   contactId: string;

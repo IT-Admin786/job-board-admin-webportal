@@ -26,9 +26,6 @@ import {
   safeDateFormat,
 } from "@/lib/utils";
 
-const DETAIL_GRID_CLASS_NAME =
-  "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
-
 interface DetailSectionProps {
   title: string;
   count?: number;
@@ -106,7 +103,7 @@ function DetailItem({ title, subtitle, meta, children }: DetailItemProps) {
           <div className="flex flex-wrap items-center gap-2">{meta}</div>
         )}
       </header>
-      {children && <div className={DETAIL_GRID_CLASS_NAME}>{children}</div>}
+      {children && <DetailGrid>{children}</DetailGrid>}
     </article>
   );
 }
@@ -146,7 +143,7 @@ export function ContactOverviewTab({ contact }: ContactTabProps) {
   return (
     <>
       <DetailSection title="Personal Information">
-        <div className={DETAIL_GRID_CLASS_NAME}>
+        <DetailGrid>
           <DetailField label="First Name" value={contact.firstName} />
           <DetailField
             label="Last Name"
@@ -182,11 +179,11 @@ export function ContactOverviewTab({ contact }: ContactTabProps) {
             value={valueOrDash(contact.bio)}
             className="sm:col-span-2 lg:col-span-3"
           />
-        </div>
+        </DetailGrid>
       </DetailSection>
 
       <DetailSection title="Account">
-        <div className={DETAIL_GRID_CLASS_NAME}>
+        <DetailGrid>
           <DetailField
             label="Status"
             value={
@@ -226,7 +223,7 @@ export function ContactOverviewTab({ contact }: ContactTabProps) {
               )}
             />
           )}
-        </div>
+        </DetailGrid>
       </DetailSection>
     </>
   );
@@ -615,5 +612,17 @@ export function ContactAddressLanguageTab({
         ))}
       </DetailSection>
     </>
+  );
+}
+
+interface DetailGridProps {
+  children: React.ReactNode;
+}
+
+function DetailGrid({ children }: DetailGridProps) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {children}
+    </div>
   );
 }

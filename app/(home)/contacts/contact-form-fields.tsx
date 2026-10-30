@@ -1,18 +1,11 @@
 import { HTMLInputTypeAttribute } from "react";
 import { Control, Controller, FieldPath, FieldValues } from "react-hook-form";
 
+import { SelectWithLabel } from "@/components/common";
 import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { DateFormat } from "@/lib/constants";
 import { SelectOption } from "@/lib/types";
@@ -86,6 +79,7 @@ interface FormOptionSelectProps<
 > extends FormTextFieldProps<T> {
   options: SelectOption[];
   containerClassName?: string;
+  hideLabel?: boolean;
 }
 
 export function FormOptionSelect<T extends FieldValues>({
@@ -97,39 +91,29 @@ export function FormOptionSelect<T extends FieldValues>({
   disabled,
   placeholder = "Select an option",
   containerClassName,
+  hideLabel,
 }: FormOptionSelectProps<T>) {
   return (
     <Controller
       name={name}
       control={control}
       render={({ field, fieldState }) => (
-        <Field className={containerClassName}>
-          <FieldLabel required={required}>{label}</FieldLabel>
-          <div className="w-full space-y-1">
-            <Select
-              value={field.value ?? ""}
-              onValueChange={field.onChange}
-              disabled={disabled}
-            >
-              <SelectTrigger
-                className="w-full"
-                aria-invalid={Boolean(fieldState.error)}
-              >
-                <SelectValue placeholder={placeholder} />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((option) => (
-                  <SelectItem key={option.value} value={String(option.value)}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {fieldState.error && (
-              <FieldError>{fieldState.error.message}</FieldError>
-            )}
-          </div>
-        </Field>
+        <SelectWithLabel
+          containerClassName={containerClassName}
+          labelProps={hideLabel ? { className: "sr-only" } : undefined}
+          label={label}
+          placeholder={placeholder}
+          required={required}
+          comboboxProps={{
+            items: options,
+            value:
+              options.find((option) => option.value === field.value) ?? null,
+            onValueChange: (option) => field.onChange(option?.value ?? null),
+            disabled,
+          }}
+          comboInputProps={{ showClear: !required }}
+          error={fieldState.error?.message}
+        />
       )}
     />
   );

@@ -2,13 +2,6 @@ import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
 import {
@@ -20,8 +13,7 @@ import {
   getContactEmailDefaultValues,
   getContactMobileDefaultValues,
 } from "@/lib/schemas/auth/contact";
-import { SelectOption } from "@/lib/types";
-import { FormSwitch } from "./contact-form-fields";
+import { FormOptionSelect, FormSwitch } from "./contact-form-fields";
 import { ContactFormSection, RemoveRowButton } from "./contact-form-section";
 
 interface ContactInfoStepProps {
@@ -91,18 +83,16 @@ export default function ContactInfoStep({
               )}
             />
 
-            <Controller
-              name={`emails.${index}.emailType`}
+            <FormOptionSelect
               control={control}
-              render={({ field }) => (
-                <TypeSelect
-                  label={`Email ${index + 1} type`}
-                  value={field.value}
-                  options={EMAIL_TYPE_OPTIONS}
-                  disabled={disabled}
-                  onChange={field.onChange}
-                />
-              )}
+              name={`emails.${index}.emailType`}
+              label={`Email ${index + 1} type`}
+              options={EMAIL_TYPE_OPTIONS}
+              placeholder="Select type"
+              containerClassName="col-span-6 sm:col-span-4 md:col-span-4 lg:col-span-4"
+              required
+              hideLabel
+              disabled={disabled}
             />
 
             <FormSwitch
@@ -165,18 +155,16 @@ export default function ContactInfoStep({
               )}
             />
 
-            <Controller
-              name={`mobiles.${index}.mobileType`}
+            <FormOptionSelect
               control={control}
-              render={({ field }) => (
-                <TypeSelect
-                  label={`Phone number ${index + 1} type`}
-                  value={field.value}
-                  options={MOBILE_TYPE_OPTIONS}
-                  disabled={disabled}
-                  onChange={field.onChange}
-                />
-              )}
+              name={`mobiles.${index}.mobileType`}
+              label={`Phone number ${index + 1} type`}
+              options={MOBILE_TYPE_OPTIONS}
+              placeholder="Select type"
+              containerClassName="col-span-6 sm:col-span-4 md:col-span-4 lg:col-span-4"
+              required
+              hideLabel
+              disabled={disabled}
             />
 
             <FormSwitch
@@ -198,38 +186,5 @@ export default function ContactInfoStep({
         ))}
       </ContactFormSection>
     </div>
-  );
-}
-
-interface TypeSelectProps {
-  label: string;
-  value?: string;
-  options: SelectOption[];
-  disabled?: boolean;
-  onChange: (value: string) => void;
-}
-
-function TypeSelect({
-  label,
-  value,
-  options,
-  disabled,
-  onChange,
-}: TypeSelectProps) {
-  return (
-    <Field className="col-span-6 sm:col-span-4 md:col-span-4 lg:col-span-4">
-      <Select value={value ?? ""} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger className="w-full" aria-label={label}>
-          <SelectValue placeholder="Select type" />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={String(option.value)}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
   );
 }
