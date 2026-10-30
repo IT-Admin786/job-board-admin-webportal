@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical, Pencil, Plus, Trash2 } from "lucide-react";
+import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FieldLegend } from "@/components/ui/field";
 import { JobScreeningQuestionModal } from "@/app/(home)/jobs/job-screening-question-modal";
-import { JobScreeningTest } from "@/app/(home)/jobs/job-screening-test";
+import { JobScreeningSimulation } from "@/app/(home)/jobs/job-screening-simulation";
 
 import {
   JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
@@ -42,7 +42,7 @@ export function JobScreeningQuestionsStep() {
   });
   const [modalState, setModalState] =
     useState<ScreeningQuestionModalState | null>(null);
-  const [testQuestions, setTestQuestions] = useState<
+  const [simulationQuestions, setSimulationQuestions] = useState<
     JobScreeningQuestion[] | null
   >(null);
 
@@ -68,10 +68,10 @@ export function JobScreeningQuestionsStep() {
         </p>
       </FieldLegend>
 
-      {testQuestions ? (
-        <JobScreeningTest
-          questions={testQuestions}
-          onExit={() => setTestQuestions(null)}
+      {simulationQuestions ? (
+        <JobScreeningSimulation
+          questions={simulationQuestions}
+          onExit={() => setSimulationQuestions(null)}
         />
       ) : (
         <>
@@ -85,7 +85,10 @@ export function JobScreeningQuestionsStep() {
                 className="gap-1 rounded-full"
                 onClick={() =>
                   openModal({
-                    defaultValues: jobScreeningQuestionTemplates[template],
+                    defaultValues: {
+                      ...jobScreeningQuestionTemplates[template],
+                      template,
+                    },
                   })
                 }
               >
@@ -106,11 +109,11 @@ export function JobScreeningQuestionsStep() {
                 size="sm"
                 className="gap-1"
                 onClick={() =>
-                  setTestQuestions(getValues("screeningQuestions"))
+                  setSimulationQuestions(getValues("screeningQuestions"))
                 }
               >
-                <FlaskConical size={14} />
-                Test Questions
+                <CirclePlay size={14} />
+                Simulate Questions
               </Button>
             </div>
           )}

@@ -5,7 +5,7 @@ import {
 import type {
   JobScreeningAnswer,
   JobScreeningQuestion,
-  JobScreeningTestResult,
+  JobScreeningSimulationResult,
 } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningResponseTypeEnum } from "@/lib/types/jobs-and-applications";
 
@@ -49,7 +49,7 @@ export function getJobScreeningAnswerLabel(
   return answer || "-";
 }
 
-export function isJobScreeningAnswerPassed(
+export function isJobScreeningAnswerMatch(
   question: JobScreeningQuestion,
   answer: JobScreeningAnswer,
 ) {
@@ -92,25 +92,25 @@ export function isJobScreeningAnswerPassed(
   }
 }
 
-export function getJobScreeningTestResult(
+export function getJobScreeningSimulationResult(
   questions: JobScreeningQuestion[],
   answers: JobScreeningAnswer[],
-): JobScreeningTestResult {
+): JobScreeningSimulationResult {
   const results = questions.map((question, index) => ({
     question,
     answer: answers[index],
-    isPassed: isJobScreeningAnswerPassed(question, answers[index]),
+    isMatch: isJobScreeningAnswerMatch(question, answers[index]),
   }));
-  const passedCount = results.filter(({ isPassed }) => isPassed).length;
+  const matchedCount = results.filter(({ isMatch }) => isMatch).length;
   const totalCount = results.length;
 
   return {
     results,
-    passedCount,
+    matchedCount,
     totalCount,
-    score: totalCount ? Math.round((passedCount / totalCount) * 100) : 0,
+    score: totalCount ? Math.round((matchedCount / totalCount) * 100) : 0,
     isShortlisted: results.every(
-      ({ question, isPassed }) => !question.isEssential || isPassed,
+      ({ question, isMatch }) => !question.isEssential || isMatch,
     ),
   };
 }

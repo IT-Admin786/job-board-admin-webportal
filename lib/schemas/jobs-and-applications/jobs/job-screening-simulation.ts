@@ -3,7 +3,7 @@ import z from "zod";
 import { JobScreeningQuestion } from "@/lib/schemas/jobs-and-applications/jobs/job-screening-question";
 import { JobScreeningResponseTypeEnum } from "@/lib/types/jobs-and-applications";
 
-export const jobScreeningTestSchema = z.object({
+export const jobScreeningSimulationSchema = z.object({
   answers: z
     .array(z.union([z.string(), z.array(z.string())]))
     .superRefine((answers, ctx) => {
@@ -14,7 +14,7 @@ export const jobScreeningTestSchema = z.object({
         if (!isAnswered) {
           ctx.addIssue({
             code: "custom",
-            message: "This question requires an answer.",
+            message: "Please enter or choose an answer for this question.",
             path: [index],
           });
         }
@@ -22,27 +22,29 @@ export const jobScreeningTestSchema = z.object({
     }),
 });
 
-export type JobScreeningTest = z.input<typeof jobScreeningTestSchema>;
+export type JobScreeningSimulation = z.input<
+  typeof jobScreeningSimulationSchema
+>;
 
-export type JobScreeningAnswer = JobScreeningTest["answers"][number];
+export type JobScreeningAnswer = JobScreeningSimulation["answers"][number];
 
 export interface JobScreeningQuestionResult {
   question: JobScreeningQuestion;
   answer: JobScreeningAnswer;
-  isPassed: boolean;
+  isMatch: boolean;
 }
 
-export interface JobScreeningTestResult {
+export interface JobScreeningSimulationResult {
   results: JobScreeningQuestionResult[];
-  passedCount: number;
+  matchedCount: number;
   totalCount: number;
   score: number;
   isShortlisted: boolean;
 }
 
-export function getJobScreeningTestDefaultValues(
+export function getJobScreeningSimulationDefaultValues(
   questions: JobScreeningQuestion[],
-): JobScreeningTest {
+): JobScreeningSimulation {
   return {
     answers: questions.map((question) =>
       question.responseType === JobScreeningResponseTypeEnum.CHECKBOX ? [] : "",

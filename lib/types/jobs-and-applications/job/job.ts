@@ -82,6 +82,11 @@ export enum JobScreeningYesNoAnswerEnum {
   NO = "no",
 }
 
+export enum JobScreeningNumericMatchEnum {
+  MINIMUM = "minimum",
+  RANGE = "range",
+}
+
 export enum JobScreeningQuestionInputTypeEnum {
   BOOLEAN = "boolean",
   DATE = "date",

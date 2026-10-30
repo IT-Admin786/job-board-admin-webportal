@@ -19,6 +19,7 @@ import {
 
 export const jobScreeningQuestionSchema = z
   .object({
+    template: z.enum(JobScreeningQuestionTemplateEnum).nullish(),
     question: stringSchema()
       .min(1, "Question is required.")
       .max(

@@ -12,15 +12,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import {
   JobScreeningQuestion,
-  JobScreeningTest,
+  JobScreeningSimulation,
 } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningResponseTypeEnum } from "@/lib/types/jobs-and-applications";
 import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
 
-interface JobScreeningTestQuestionProps {
+interface JobScreeningSimulationQuestionProps {
   index: number;
   question: JobScreeningQuestion;
-  control: Control<JobScreeningTest>;
+  control: Control<JobScreeningSimulation>;
 }
 
 function getChoiceOptions(question: JobScreeningQuestion) {
@@ -33,12 +33,12 @@ function getChoiceOptions(question: JobScreeningQuestion) {
   }));
 }
 
-export function JobScreeningTestQuestion({
+export function JobScreeningSimulationQuestion({
   index,
   question,
   control,
-}: JobScreeningTestQuestionProps) {
-  const questionId = `screening-test-question-${index}`;
+}: JobScreeningSimulationQuestionProps) {
+  const questionId = `screening-simulation-question-${index}`;
   const choiceOptions = getChoiceOptions(question);
 
   return (
@@ -66,7 +66,7 @@ export function JobScreeningTestQuestion({
                 onChange={(e) => field.onChange(e.target.value)}
                 onBlur={field.onBlur}
                 onKeyDown={onlyPositiveInteger}
-                placeholder="Enter a number"
+                placeholder="Type a number"
                 autoComplete="off"
                 aria-labelledby={questionId}
                 aria-invalid={Boolean(fieldState.error)}

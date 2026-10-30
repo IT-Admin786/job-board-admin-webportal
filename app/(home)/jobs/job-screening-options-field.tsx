@@ -85,12 +85,13 @@ export function JobScreeningOptionsField({
     <Field className={className}>
       <FieldLabel required>Options</FieldLabel>
       <FieldDescription>
-        Check every option that counts as an ideal answer.
+        Write each choice applicants can pick. Then tick the box beside every
+        choice that counts as an ideal answer.
       </FieldDescription>
 
       <ol
         ref={optionListRef}
-        className="scrollbar-thin grid max-h-32 gap-3 overflow-auto p-1 pr-2"
+        className="scrollbar-thin grid max-h-72 gap-3 overflow-auto p-1 pr-2"
       >
         {options.map((option, index) => (
           <JobScreeningOptionRow

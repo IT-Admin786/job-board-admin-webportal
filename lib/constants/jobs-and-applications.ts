@@ -4,6 +4,7 @@ import {
   JobContractTypeEnum,
   JobLocationTypeEnum,
   JobPayCycleEnum,
+  JobScreeningNumericMatchEnum,
   JobScreeningQuestionInputTypeEnum,
   JobScreeningQuestionTemplateEnum,
   JobScreeningResponseTypeEnum,
@@ -134,19 +135,88 @@ export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
 > = {
   [JobScreeningResponseTypeEnum.YES_NO]: "Yes / No",
   [JobScreeningResponseTypeEnum.NUMERIC]: "Numeric",
-  [JobScreeningResponseTypeEnum.RADIO]: "Radio",
-  [JobScreeningResponseTypeEnum.CHECKBOX]: "Checkbox",
+  [JobScreeningResponseTypeEnum.RADIO]: "Choices (Single Select)",
+  [JobScreeningResponseTypeEnum.CHECKBOX]: "Choices (Multi Select)",
+};
+
+export const JOB_SCREENING_RESPONSE_TYPE_DESCRIPTIONS: Record<
+  JobScreeningResponseTypeEnum,
+  string
+> = {
+  [JobScreeningResponseTypeEnum.YES_NO]:
+    "Applicants answer Yes or No. Best for requirements such as a valid license or a background check.",
+  [JobScreeningResponseTypeEnum.NUMERIC]:
+    "Applicants type in a number. Best for things you can count, such as years of classroom experience.",
+  [JobScreeningResponseTypeEnum.RADIO]:
+    "Applicants pick one answer from a list you write. Best for things like the highest degree earned.",
+  [JobScreeningResponseTypeEnum.CHECKBOX]:
+    "Applicants pick every answer that applies from a list you write. Best for things like subjects they can teach.",
 };
 
 type JobScreeningResponseTypeOption = {
   value: JobScreeningResponseTypeEnum;
   label: string;
+  description: string;
 };
 export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
   Object.values(JobScreeningResponseTypeEnum).map((value) => ({
     value,
     label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
+    description: JOB_SCREENING_RESPONSE_TYPE_DESCRIPTIONS[value],
   }));
+
+export const JOB_SCREENING_NUMERIC_MATCH_OPTIONS = [
+  {
+    value: JobScreeningNumericMatchEnum.MINIMUM,
+    label: "At least a minimum",
+    description:
+      "Applicants match when their number is the same as or higher than the minimum you set.",
+  },
+  {
+    value: JobScreeningNumericMatchEnum.RANGE,
+    label: "Within a range",
+    description:
+      "Applicants match when their number falls between the lowest and highest values you set.",
+  },
+];
+
+export const JOB_SCREENING_DEAL_BREAKER_OPTIONS = [
+  {
+    value: JobScreeningYesNoAnswerEnum.YES,
+    label: "Yes, it is a deal breaker",
+    description:
+      "Applicants must give the ideal answer to stay on the shortlist, no matter how they answer the other questions.",
+  },
+  {
+    value: JobScreeningYesNoAnswerEnum.NO,
+    label: "No, it is a preference",
+    description:
+      "A different answer lowers the applicant's score, but they can still be shortlisted.",
+  },
+];
+
+export const JOB_SCREENING_QUESTION_MODAL_STEPS = [
+  {
+    label: "Question",
+    title: "Confirm the question",
+    description:
+      "This is the question applicants will read when they apply. Write it the way you would ask it in an interview: one clear question in plain words. If you started from a ready-made question, read it over and change the wording if you need to.",
+  },
+  {
+    label: "Ideal Answer",
+    title: "Set the ideal answer",
+    description:
+      "Tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
+    customDescription:
+      "First choose how applicants will answer, then tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
+  },
+  {
+    label: "Deal Breaker",
+    title: "Decide if it is a deal breaker",
+    description:
+      "Decide how much this question counts. Review the summary below before you save. You can come back and edit the question at any time.",
+  },
+];
 
 export const JOB_SCREENING_MIN_OPTIONS = 2;
 export const JOB_SCREENING_MAX_OPTIONS = 10;

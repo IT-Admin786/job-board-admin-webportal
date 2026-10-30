@@ -1,35 +1,30 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 
-import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
-import InputWithLabel from "@/components/common/input-with-label";
-import { SwitchInput } from "@/components/common/switch-input";
+import { Modal, ModalHeader } from "@/components/common";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-options-field";
+import { JobScreeningQuestionAnswerStep } from "@/app/(home)/jobs/job-screening-question-answer-step";
+import { JobScreeningQuestionDealBreakerStep } from "@/app/(home)/jobs/job-screening-question-deal-breaker-step";
+import { JobScreeningQuestionStepIndicator } from "@/app/(home)/jobs/job-screening-question-step-indicator";
 
 import {
-  JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
-  JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
-  JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
+  JOB_SCREENING_QUESTION_MODAL_STEPS,
+  JOB_SCREENING_QUESTION_TEMPLATE_LABELS,
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobScreeningQuestion,
   jobScreeningQuestionSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import {
-  JobScreeningResponseTypeEnum,
-  JobScreeningYesNoAnswerEnum,
-} from "@/lib/types/jobs-and-applications";
+import { JobScreeningQuestionTemplateEnum } from "@/lib/types/jobs-and-applications";
 import { cn } from "@/lib/utils";
-import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
 
 type JobScreeningQuestionModalProps = ModalPropsWithoutChildren & {
   defaultValues: JobScreeningQuestion;
@@ -37,32 +32,75 @@ type JobScreeningQuestionModalProps = ModalPropsWithoutChildren & {
   onSave: (question: JobScreeningQuestion) => void;
 };
 
+const STEP_FIELDS: (keyof JobScreeningQuestion)[][] = [
+  ["question"],
+  [
+    "responseType",
+    "idealAnswer",
+    "isRange",
+    "minValue",
+    "maxValue",
+    "options",
+    "idealAnswers",
+  ],
+  ["isEssential"],
+];
+const TOTAL_STEPS = JOB_SCREENING_QUESTION_MODAL_STEPS.length;
+
 export function JobScreeningQuestionModal({
   defaultValues,
   isEdit,
   onSave,
   ...props
 }: JobScreeningQuestionModalProps) {
-  const {
-    handleSubmit,
-    control,
-    reset,
-    setValue,
-    formState: { errors },
-  } = useForm<JobScreeningQuestion>({
+  const form = useForm<JobScreeningQuestion>({
     resolver: zodResolver(jobScreeningQuestionSchema),
     defaultValues,
   });
-  const [responseType, idealAnswers, isRange] = useWatch({
-    control,
-    name: ["responseType", "idealAnswers", "isRange"],
-  });
+  const { control, handleSubmit, reset, trigger } = form;
+  const [step, setStep] = useState(1);
+  const [isGoingBack, setIsGoingBack] = useState(false);
+  const stepTopRef = useRef<HTMLDivElement>(null);
+
   const operation = isEdit ? "Update" : "Add";
-  const hasOptions = JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(responseType);
+  const template = defaultValues.template;
+  const isCustom =
+    !template || template === JobScreeningQuestionTemplateEnum.CUSTOM;
+  const isLastStep = step === TOTAL_STEPS;
+  const currentStep = JOB_SCREENING_QUESTION_MODAL_STEPS[step - 1];
+  const stepDescription =
+    isCustom && currentStep.customDescription
+      ? currentStep.customDescription
+      : currentStep.description;
+
+  const goToStep = (nextStep: number) => {
+    setIsGoingBack(nextStep < step);
+    setStep(nextStep);
+    requestAnimationFrame(() => {
+      stepTopRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  };
+
+  const goNext = async () => {
+    const isStepValid = await trigger(STEP_FIELDS[step - 1]);
+    if (isStepValid) goToStep(step + 1);
+  };
 
   const onSubmit = (payload: JobScreeningQuestion) => {
     onSave(payload);
     props.onClose();
+  };
+
+  const onFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    if (isLastStep) {
+      handleSubmit(onSubmit)(e);
+      return;
+    }
+    e.preventDefault();
+    goNext();
   };
 
   useEffect(() => {
@@ -71,242 +109,89 @@ export function JobScreeningQuestionModal({
     }
   }, [defaultValues, props.isOpen, reset]);
 
-  const optionsField = hasOptions && (
-    <Controller
-      name="options"
-      control={control}
-      render={({ field }) => (
-        <JobScreeningOptionsField
-          options={field.value ?? []}
-          idealAnswers={idealAnswers ?? []}
-          onOptionsChange={field.onChange}
-          onIdealAnswersChange={(answers) =>
-            setValue("idealAnswers", answers, { shouldDirty: true })
-          }
-          error={errors.options?.message ?? errors.idealAnswers?.message}
-          optionErrors={(field.value ?? []).map(
-            (_, index) => errors.options?.[index]?.message,
-          )}
-        />
-      )}
-    />
-  );
-
   return (
-    <Modal {...props} className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}>
-      <ModalHeader
-        title={`${operation} Screening Question`}
-        subtitle="Write a question for applicants to answer"
-      />
+    <Modal {...props} className="sm:max-w-2xl">
+      <div ref={stepTopRef} className="scroll-mt-6">
+        <ModalHeader
+          title={`${operation} Screening Question`}
+          subtitle="Three short steps: the question, the answer you are looking for, and how much it counts."
+        />
+      </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-        <div className={cn("grid gap-6", hasOptions && "md:grid-cols-2")}>
-          <div className="flex flex-col gap-4">
-            <Controller
-              name="question"
-              control={control}
-              render={({ field, fieldState }) => (
-                <TextareaWithLabel
-                  label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
-                  textareaProps={{
-                    ...field,
-                    placeholder: "Enter your question here...",
-                    maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
-                    autoComplete: "off",
-                  }}
-                  required
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
+      <JobScreeningQuestionStepIndicator step={step} />
 
-            <Controller
-              name="responseType"
-              control={control}
-              render={({ field, fieldState }) => {
-                const option = JOB_SCREENING_RESPONSE_TYPE_OPTIONS.find(
-                  (option) => option.value === field.value,
-                );
-                return (
-                  <SelectWithLabel
-                    label="Response Type"
-                    placeholder="Select response type"
-                    emptyText="No Response Types Found"
-                    comboboxProps={{
-                      autoComplete: "off",
-                      items: JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
-                      onValueChange: (option) => {
-                        if (!option) return;
-                        const wasOptionType =
-                          JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
-                            field.value,
-                          );
-                        const isOptionType =
-                          JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
-                            option.value,
-                          );
-                        field.onChange(option.value);
-                        setValue(
-                          "idealAnswer",
-                          option.value === JobScreeningResponseTypeEnum.YES_NO
-                            ? JobScreeningYesNoAnswerEnum.YES
-                            : null,
-                        );
-                        const isNumeric =
-                          option.value === JobScreeningResponseTypeEnum.NUMERIC;
-                        setValue("isRange", isNumeric ? false : null);
-                        setValue("minValue", null);
-                        setValue("maxValue", null);
-                        if (!isOptionType) {
-                          setValue("options", null);
-                          setValue("idealAnswers", null);
-                        } else if (!wasOptionType) {
-                          setValue(
-                            "options",
-                            Array(JOB_SCREENING_MIN_OPTIONS).fill(""),
-                          );
-                        }
-                      },
-                      value: option || null,
-                    }}
-                    error={fieldState.error?.message}
-                  />
-                );
-              }}
-            />
+      <FormProvider {...form}>
+        <form className="flex flex-col gap-6" onSubmit={onFormSubmit}>
+          <div
+            key={step}
+            className={cn(
+              "flex flex-col gap-6 duration-500 animate-in fade-in motion-reduce:animate-none",
+              isGoingBack ? "slide-in-from-left-12" : "slide-in-from-right-12",
+            )}
+          >
+            <header className="flex flex-col gap-2">
+              <h3 className="text-lg font-semibold">{currentStep.title}</h3>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                {stepDescription}
+              </p>
+            </header>
 
-            {responseType === JobScreeningResponseTypeEnum.NUMERIC && (
-              <>
+            {step === 1 && (
+              <div className="flex flex-col gap-3">
+                {template && !isCustom && (
+                  <Badge variant="secondary" className="w-fit">
+                    Starting from:{" "}
+                    {JOB_SCREENING_QUESTION_TEMPLATE_LABELS[template]}
+                  </Badge>
+                )}
                 <Controller
-                  name="isRange"
+                  name="question"
                   control={control}
                   render={({ field, fieldState }) => (
-                    <SwitchInput
-                      orientation="horizontal"
-                      label="Is Range"
-                      checked={field.value ?? false}
-                      onCheckedChange={(isChecked) => {
-                        field.onChange(isChecked);
-                        if (!isChecked) {
-                          setValue("maxValue", null);
-                        }
-                      }}
-                      error={fieldState.error?.message}
-                    />
-                  )}
-                />
-
-                <div className={cn("grid gap-4", isRange && "grid-cols-2")}>
-                  <Controller
-                    name="minValue"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <InputWithLabel
-                        label="Minimum Value"
-                        containerClassName="col-span-1 md:col-span-1 lg:col-span-1"
-                        inputProps={{
-                          ...field,
-                          value: field.value ?? "",
-                          onChange: (e) =>
-                            field.onChange(
-                              e.target.value === ""
-                                ? null
-                                : Number(e.target.value),
-                            ),
-                          type: "number",
-                          placeholder: "e.g. 2",
-                          autoComplete: "off",
-                          onKeyDown: onlyPositiveInteger,
-                        }}
-                        required={Boolean(isRange)}
-                        error={fieldState.error?.message}
-                      />
-                    )}
-                  />
-
-                  {isRange && (
-                    <Controller
-                      name="maxValue"
-                      control={control}
-                      render={({ field, fieldState }) => (
-                        <InputWithLabel
-                          label="Maximum Value"
-                          containerClassName="col-span-1 md:col-span-1 lg:col-span-1"
-                          inputProps={{
-                            ...field,
-                            value: field.value ?? "",
-                            onChange: (e) =>
-                              field.onChange(
-                                e.target.value === ""
-                                  ? null
-                                  : Number(e.target.value),
-                              ),
-                            type: "number",
-                            placeholder: "e.g. 10",
-                            autoComplete: "off",
-                            onKeyDown: onlyPositiveInteger,
-                          }}
-                          required
-                          error={fieldState.error?.message}
-                        />
-                      )}
-                    />
-                  )}
-                </div>
-              </>
-            )}
-
-            {responseType === JobScreeningResponseTypeEnum.YES_NO && (
-              <Controller
-                name="idealAnswer"
-                control={control}
-                render={({ field, fieldState }) => {
-                  const option = JOB_SCREENING_YES_NO_ANSWER_OPTIONS.find(
-                    (option) => option.value === field.value,
-                  );
-                  return (
-                    <SelectWithLabel
-                      label="Ideal Answer"
-                      placeholder="Select ideal answer"
-                      emptyText="No Answers Found"
-                      comboboxProps={{
+                    <TextareaWithLabel
+                      label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
+                      textareaProps={{
+                        ...field,
+                        placeholder:
+                          "e.g. Do you hold a valid state teaching certificate?",
+                        maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
                         autoComplete: "off",
-                        items: JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
-                        onValueChange: (option) => {
-                          field.onChange(option ? String(option.value) : null);
-                        },
-                        value: option || null,
+                        className: "text-base",
                       }}
+                      required
                       error={fieldState.error?.message}
                     />
-                  );
-                }}
-              />
+                  )}
+                />
+              </div>
             )}
 
-            <Controller
-              name="isEssential"
-              control={control}
-              render={({ field, fieldState }) => (
-                <SwitchInput
-                  orientation="horizontal"
-                  className="rounded-lg border p-3"
-                  label="Deal Breaker"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
+            {step === 2 && (
+              <JobScreeningQuestionAnswerStep isCustom={isCustom} />
+            )}
+
+            {step === 3 && <JobScreeningQuestionDealBreakerStep />}
           </div>
 
-          {hasOptions && <div>{optionsField}</div>}
-        </div>
-
-        <DialogFooter>
-          <Button type="submit">{operation}</Button>
-        </DialogFooter>
-      </form>
+          <DialogFooter className={cn(step > 1 && "sm:justify-between")}>
+            {step > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => goToStep(step - 1)}
+              >
+                Back
+              </Button>
+            )}
+            <Button type="submit" size="lg">
+              {isLastStep
+                ? `${operation} Question`
+                : `Continue to ${JOB_SCREENING_QUESTION_MODAL_STEPS[step].label}`}
+            </Button>
+          </DialogFooter>
+        </form>
+      </FormProvider>
     </Modal>
   );
 }
