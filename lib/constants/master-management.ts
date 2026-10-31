@@ -22,8 +22,15 @@ export enum MediaMimeType {
   CSV = "text/csv",
 }
 
+export const MEDIA_IMAGE_MIME_TYPES = [
+  MediaMimeType.JPEG,
+  MediaMimeType.PNG,
+  MediaMimeType.WEBP,
+  MediaMimeType.GIF,
+];
+
 const MB = 1024 * 1024;
-const IMAGE_MAX_SIZE = 10 * MB;
+export const IMAGE_MAX_SIZE = 10 * MB;
 const VIDEO_MAX_SIZE = 250 * MB;
 const DOCUMENT_MAX_SIZE = 25 * MB;
 const TEXT_MAX_SIZE = 5 * MB;

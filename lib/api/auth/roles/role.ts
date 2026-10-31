@@ -12,7 +12,7 @@ type GetRoleParams = {
 };
 
 export async function getRoles(
-  query: GetRoleParams,
+  query?: GetRoleParams,
 ): Promise<ApiPaginationResponse<ApiRole[]>> {
   try {
     const response = await serverApi({ path: "/roles", query });
