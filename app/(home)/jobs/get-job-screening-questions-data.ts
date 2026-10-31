@@ -2,7 +2,6 @@ import { getJobScreeningIdealAnswers } from "@/lib/api/job-and-applications/job-
 import { getJobScreeningQuestionOptions } from "@/lib/api/job-and-applications/job-screening-question-options";
 import { getJobScreeningQuestionTypeOptions } from "@/lib/api/job-and-applications/job-screening-question-type-options";
 import { getJobScreeningQuestionTypes } from "@/lib/api/job-and-applications/job-screening-question-types";
-import { getJobScreeningQuestions } from "@/lib/api/job-and-applications/job-screening-questions";
 import { JOB_SCREENING_QUESTIONS_FETCH_LIMIT } from "@/lib/constants/jobs-and-applications";
 import { ApiJobScreeningQuestion } from "@/lib/schemas/jobs-and-applications";
 import { StatusEnum } from "@/lib/types";
@@ -32,16 +31,11 @@ async function getJobScreeningQuestionRecord(
   return { record, failedResponse };
 }
 
-async function getJobScreeningQuestionRecords(jobId?: string) {
-  if (!jobId) return { records: [] };
-
-  const questionsResponse = await getJobScreeningQuestions(jobId);
-  if (!questionsResponse.success) {
-    return { records: [], failedResponse: questionsResponse };
-  }
-
+async function getJobScreeningQuestionRecords(
+  questions: ApiJobScreeningQuestion[],
+) {
   const results = await Promise.all(
-    (questionsResponse.data ?? []).map(getJobScreeningQuestionRecord),
+    questions.map(getJobScreeningQuestionRecord),
   );
 
   return {
@@ -52,7 +46,7 @@ async function getJobScreeningQuestionRecords(jobId?: string) {
 }
 
 export async function getJobScreeningQuestionsData(
-  jobId?: string,
+  questions: ApiJobScreeningQuestion[] = [],
 ): Promise<JobScreeningQuestionsData> {
   const [typesResponse, typeOptionsResponse, { records, failedResponse }] =
     await Promise.all([
@@ -64,7 +58,7 @@ export async function getJobScreeningQuestionsData(
         status: StatusEnum.ACTIVE,
         limit: JOB_SCREENING_QUESTIONS_FETCH_LIMIT,
       }),
-      getJobScreeningQuestionRecords(jobId),
+      getJobScreeningQuestionRecords(questions),
     ]);
   const types = typesResponse.data ?? [];
   const typeOptions = typeOptionsResponse.data ?? [];

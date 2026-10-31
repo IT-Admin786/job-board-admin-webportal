@@ -19,14 +19,12 @@ import { JobScreeningQuestionsStep } from "@/app/(home)/jobs/job-screening-quest
 import { useJobForm } from "@/app/(home)/jobs/use-job-form";
 
 import { ApiJob } from "@/lib/schemas/jobs-and-applications";
-import { JobScreeningQuestionsData } from "@/lib/types/jobs-and-applications";
 
 interface JobPostFormProps {
   job?: ApiJob;
-  screeningQuestionsData: JobScreeningQuestionsData;
 }
 
-export function JobPostForm({ job, screeningQuestionsData }: JobPostFormProps) {
+export function JobPostForm({ job }: JobPostFormProps) {
   const {
     isEdit,
     currentJob,
@@ -49,7 +47,7 @@ export function JobPostForm({ job, screeningQuestionsData }: JobPostFormProps) {
     selectedJobPreferredQualificationsTemplate,
     setSelectedJobPreferredQualificationsTemplate,
     stepValidations,
-  } = useJobForm(job, screeningQuestionsData.questions);
+  } = useJobForm(job);
 
   return (
     <div className="space-y-4">

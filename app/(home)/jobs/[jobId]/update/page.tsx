@@ -13,14 +13,15 @@ interface PageProps {
 
 export default async function Page({ params }: PageProps) {
   const { jobId } = await params;
-  const [response, screeningQuestionsData] = await Promise.all([
-    getJob(jobId),
-    getJobScreeningQuestionsData(jobId),
-  ]);
+  const response = await getJob(jobId);
 
   if (!response.success || !response.data) {
     notFound();
   }
+
+  const screeningQuestionsData = await getJobScreeningQuestionsData(
+    response.data.screeningQuestions ?? [],
+  );
 
   return (
     <JobPostForm

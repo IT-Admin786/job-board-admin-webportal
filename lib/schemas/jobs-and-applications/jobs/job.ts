@@ -14,6 +14,7 @@ import {
   schoolApiSchema,
 } from "@/lib/schemas/district-and-school";
 import { jobProfileApiSchema } from "@/lib/schemas/jobs-and-applications/job-profile";
+import { jobScreeningQuestionApiDataSchema } from "@/lib/schemas/jobs-and-applications/job-screening-question";
 import { jobCategoryApiSchema } from "@/lib/schemas/master-management";
 import {
   JobPayCycleEnum,
@@ -136,6 +137,7 @@ export const jobApiSchema = jobSchema.extend({
   address: addressApiSchema.nullish(),
   manager: contactApiSchema.nullish(),
   staffManager: staffApiSchema.nullish(),
+  screeningQuestions: jobScreeningQuestionApiDataSchema.nullish(),
 });
 
 export const jobApiDataSchema = z.array(jobApiSchema);
