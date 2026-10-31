@@ -16,12 +16,18 @@ import {
   JOB_SCREENING_MAX_OPTIONS,
   JOB_SCREENING_MIN_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
+import {
+  JobScreeningQuestionFormIdealAnswer,
+  JobScreeningQuestionFormOption,
+} from "@/lib/schemas/jobs-and-applications";
 
 interface JobScreeningOptionsFieldProps {
-  options: string[];
-  idealAnswers: string[];
-  onOptionsChange: (options: string[]) => void;
-  onIdealAnswersChange: (idealAnswers: string[]) => void;
+  options: JobScreeningQuestionFormOption[];
+  idealAnswers: JobScreeningQuestionFormIdealAnswer[];
+  onOptionsChange: (options: JobScreeningQuestionFormOption[]) => void;
+  onIdealAnswersChange: (
+    idealAnswers: JobScreeningQuestionFormIdealAnswer[],
+  ) => void;
   error?: string;
   optionErrors?: (string | undefined)[];
   isReadOnly?: boolean;
@@ -42,20 +48,27 @@ export function JobScreeningOptionsField({
   const canRemoveOption = options.length > JOB_SCREENING_MIN_OPTIONS;
   const canAddOption = options.length < JOB_SCREENING_MAX_OPTIONS;
 
-  const updateOption = (index: number, value: string) => {
-    const previousValue = options[index];
+  const isIdealAnswer = (value: string) =>
+    idealAnswers.some(({ idealAnswer }) => idealAnswer === value);
+
+  const updateOption = (index: number, label: string) => {
+    const previousValue = options[index].value;
     onOptionsChange(
       options.map((option, optionIndex) =>
-        optionIndex === index ? value : option,
+        optionIndex === index ? { value: label, label } : option,
       ),
     );
-    if (idealAnswers.includes(previousValue)) {
+    if (isIdealAnswer(previousValue)) {
       onIdealAnswersChange(
-        value.trim()
+        label.trim()
           ? idealAnswers.map((answer) =>
-              answer === previousValue ? value : answer,
+              answer.idealAnswer === previousValue
+                ? { idealAnswer: label }
+                : answer,
             )
-          : idealAnswers.filter((answer) => answer !== previousValue),
+          : idealAnswers.filter(
+              ({ idealAnswer }) => idealAnswer !== previousValue,
+            ),
       );
     }
   };
@@ -65,7 +78,7 @@ export function JobScreeningOptionsField({
   };
 
   const addOption = () => {
-    onOptionsChange([...options, ""]);
+    onOptionsChange([...options, { value: "", label: "" }]);
     requestAnimationFrame(() => {
       const optionList = optionListRef.current;
       optionList?.scrollTo({
@@ -75,11 +88,11 @@ export function JobScreeningOptionsField({
     });
   };
 
-  const toggleIdealAnswer = (option: string, isChecked: boolean) => {
+  const toggleIdealAnswer = (value: string, isChecked: boolean) => {
     onIdealAnswersChange(
       isChecked
-        ? [...idealAnswers, option]
-        : idealAnswers.filter((answer) => answer !== option),
+        ? [...idealAnswers, { idealAnswer: value }]
+        : idealAnswers.filter(({ idealAnswer }) => idealAnswer !== value),
     );
   };
 
@@ -98,14 +111,14 @@ export function JobScreeningOptionsField({
           <JobScreeningOptionRow
             key={index}
             index={index}
-            option={option}
-            isChecked={idealAnswers.includes(option)}
-            canRemove={canRemoveOption && !idealAnswers.includes(option)}
+            option={option.label}
+            isChecked={isIdealAnswer(option.value)}
+            canRemove={canRemoveOption && !isIdealAnswer(option.value)}
             isReadOnly={isReadOnly}
             error={optionErrors?.[index]}
             onOptionChange={(value) => updateOption(index, value)}
             onCheckedChange={(isChecked) =>
-              toggleIdealAnswer(option, isChecked)
+              toggleIdealAnswer(option.value, isChecked)
             }
             onRemove={() => removeOption(index)}
           />

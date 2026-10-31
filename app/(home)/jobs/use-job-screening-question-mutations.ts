@@ -3,12 +3,10 @@ import { useMutation } from "@tanstack/react-query";
 import {
   createJobScreeningIdealAnswer,
   deleteJobScreeningIdealAnswer,
-  getJobScreeningIdealAnswersClient,
 } from "@/lib/api/job-and-applications/job-screening-ideal-answers";
 import {
   createJobScreeningQuestionOption,
   deleteJobScreeningQuestionOption,
-  getJobScreeningQuestionOptionsClient,
 } from "@/lib/api/job-and-applications/job-screening-question-options";
 import {
   createJobScreeningQuestion,
@@ -16,59 +14,71 @@ import {
   updateJobScreeningQuestion,
 } from "@/lib/api/job-and-applications/job-screening-questions";
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
-import {
-  ApiJobScreeningQuestionTypeOption,
-  JobScreeningQuestion,
-} from "@/lib/schemas/jobs-and-applications";
+import { JobScreeningQuestion } from "@/lib/schemas/jobs-and-applications";
 import { getApiMessage } from "@/lib/utils/common";
-import {
-  getJobScreeningIdealAnswerValues,
-  getJobScreeningQuestionOptionValues,
-  getJobScreeningQuestionPayload,
-} from "@/lib/utils/jobs-and-applications";
+import { getJobScreeningQuestionPayload } from "@/lib/utils/jobs-and-applications";
+
+interface SaveJobScreeningQuestionVariables {
+  question: JobScreeningQuestion;
+  savedQuestion?: JobScreeningQuestion;
+}
 
 interface JobScreeningQuestionSaveResult {
   success: boolean;
   message: string;
-  jobScreeningQuestionId?: string;
+  savedQuestion?: JobScreeningQuestion;
 }
 
-interface SyncValuesOptions<T> {
+interface SyncRecordsOptions<T> {
   existing: T[];
-  desired: string[];
-  getValue: (record: T) => string;
-  getId: (record: T) => string;
-  create: (value: string) => Promise<ApiResponse<unknown>>;
+  desired: T[];
+  getKey: (record: T) => string;
+  getId: (record: T) => string | null | undefined;
+  create: (record: T) => Promise<ApiResponse<T>>;
   remove: (id: string) => Promise<ApiResponse>;
 }
 
-async function syncValues<T>({
+async function syncRecords<T>({
   existing,
   desired,
-  getValue,
+  getKey,
   getId,
   create,
   remove,
-}: SyncValuesOptions<T>) {
-  const existingValues = existing.map(getValue);
-  const responses = await Promise.all([
-    ...existing
-      .filter((record) => !desired.includes(getValue(record)))
-      .map((record) => remove(getId(record))),
-    ...desired
-      .filter((value) => !existingValues.includes(value))
-      .map((value) => create(value)),
+}: SyncRecordsOptions<T>) {
+  const desiredKeys = desired.map(getKey);
+  const existingKeys = existing.map(getKey);
+  const removeIds = existing
+    .filter((record) => !desiredKeys.includes(getKey(record)))
+    .map(getId)
+    .filter((id) => typeof id === "string");
+  const [removeResponses, createResponses] = await Promise.all([
+    Promise.all(removeIds.map(remove)),
+    Promise.all(
+      desired
+        .filter((record) => !existingKeys.includes(getKey(record)))
+        .map(create),
+    ),
   ]);
-  return responses.find((response) => !response.success);
+
+  return {
+    records: [
+      ...existing.filter((record) => desiredKeys.includes(getKey(record))),
+      ...createResponses.flatMap((response) =>
+        response.data ? [response.data] : [],
+      ),
+    ],
+    failedResponse: [...removeResponses, ...createResponses].find(
+      (response) => !response.success,
+    ),
+  };
 }
 
-export function useJobScreeningQuestionMutations(
-  jobId: string | undefined,
-  typeOptions: ApiJobScreeningQuestionTypeOption[],
-) {
-  const saveQuestion = async (
-    question: JobScreeningQuestion,
-  ): Promise<JobScreeningQuestionSaveResult> => {
+export function useJobScreeningQuestionMutations(jobId: string | undefined) {
+  const saveQuestion = async ({
+    question,
+    savedQuestion,
+  }: SaveJobScreeningQuestionVariables): Promise<JobScreeningQuestionSaveResult> => {
     if (!jobId) {
       return {
         success: false,
@@ -93,54 +103,50 @@ export function useJobScreeningQuestionMutations(
       };
     }
 
-    const isNewQuestion = !question.jobScreeningQuestionId;
-    const [existingOptions, existingIdealAnswers] = isNewQuestion
-      ? [[], []]
-      : await Promise.all([
-          getJobScreeningQuestionOptionsClient(jobScreeningQuestionId).then(
-            (response) => response.data ?? [],
-          ),
-          getJobScreeningIdealAnswersClient(jobScreeningQuestionId).then(
-            (response) => response.data ?? [],
-          ),
-        ]);
-
-    const desiredOptions = getJobScreeningQuestionOptionValues(
-      question,
-      typeOptions,
-    );
-    const failedOptionResponse = await syncValues({
-      existing: existingOptions,
-      desired: desiredOptions.map((option) => option.value),
-      getValue: (option) => option.value,
-      getId: (option) => option.jobScreeningQuestionOptionId,
-      create: (value) =>
-        createJobScreeningQuestionOption({
-          jobScreeningQuestionId,
-          value,
-          label:
-            desiredOptions.find((option) => option.value === value)?.label ??
+    const existingQuestion = savedQuestion?.jobScreeningQuestionId
+      ? savedQuestion
+      : undefined;
+    const [optionsResult, idealAnswersResult] = await Promise.all([
+      syncRecords({
+        existing: existingQuestion?.options ?? [],
+        desired: question.options ?? [],
+        getKey: (option) => option.value,
+        getId: (option) => option.jobScreeningQuestionOptionId,
+        create: ({ value, label }) =>
+          createJobScreeningQuestionOption({
+            jobScreeningQuestionId,
             value,
-        }),
-      remove: deleteJobScreeningQuestionOption,
-    });
-    const failedIdealAnswerResponse = await syncValues({
-      existing: existingIdealAnswers,
-      desired: getJobScreeningIdealAnswerValues(question, typeOptions),
-      getValue: (idealAnswer) => idealAnswer.idealAnswer,
-      getId: (idealAnswer) => idealAnswer.jobScreeningIdealAnswerId,
-      create: (idealAnswer) =>
-        createJobScreeningIdealAnswer({ jobScreeningQuestionId, idealAnswer }),
-      remove: deleteJobScreeningIdealAnswer,
-    });
-    const failedResponse = failedOptionResponse ?? failedIdealAnswerResponse;
+            label,
+          }),
+        remove: deleteJobScreeningQuestionOption,
+      }),
+      syncRecords({
+        existing: existingQuestion?.idealAnswers ?? [],
+        desired: question.idealAnswers ?? [],
+        getKey: (idealAnswer) => idealAnswer.idealAnswer,
+        getId: (idealAnswer) => idealAnswer.jobScreeningIdealAnswerId,
+        create: ({ idealAnswer }) =>
+          createJobScreeningIdealAnswer({
+            jobScreeningQuestionId,
+            idealAnswer,
+          }),
+        remove: deleteJobScreeningIdealAnswer,
+      }),
+    ]);
+    const failedResponse =
+      optionsResult.failedResponse ?? idealAnswersResult.failedResponse;
 
     return {
       success: !failedResponse,
       message: failedResponse
         ? `The question was saved, but its answers were not: ${getApiMessage(failedResponse)}`
         : getApiMessage(questionResponse),
-      jobScreeningQuestionId,
+      savedQuestion: {
+        ...question,
+        jobScreeningQuestionId,
+        options: optionsResult.records,
+        idealAnswers: idealAnswersResult.records,
+      },
     };
   };
 

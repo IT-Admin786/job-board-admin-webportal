@@ -134,10 +134,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
                     {...screeningForm}
                     key={"job-screening-questions-form"}
                   >
-                    <JobScreeningQuestionsStep
-                      jobId={currentJob?.jobId}
-                      screeningQuestionsData={screeningQuestionsData}
-                    />
+                    <JobScreeningQuestionsStep jobId={currentJob?.jobId} />
                   </FormProvider>,
                   <JobReviewStep
                     key={"job-review-step"}

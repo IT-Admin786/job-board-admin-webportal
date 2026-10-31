@@ -17,14 +17,17 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FieldLegend } from "@/components/ui/field";
 import { JobScreeningQuestionModal } from "@/app/(home)/jobs/job-screening-question-modal";
 import { useJobScreeningQuestionMutations } from "@/app/(home)/jobs/use-job-screening-question-mutations";
+import { useJobScreeningQuestionTypesData } from "@/app/(home)/jobs/use-job-screening-question-types-data";
 
-import { JOB_SCREENING_RESPONSE_TYPE_LABELS } from "@/lib/constants/jobs-and-applications";
+import {
+  JOB_SCREENING_OPTION_RESPONSE_TYPES,
+  JOB_SCREENING_RESPONSE_TYPE_LABELS,
+} from "@/lib/constants/jobs-and-applications";
 import {
   jobScreeningCustomQuestionDefaultValues,
   JobScreeningQuestion,
   JobScreeningQuestions,
 } from "@/lib/schemas/jobs-and-applications";
-import { JobScreeningQuestionsData } from "@/lib/types/jobs-and-applications";
 import { getApiMessage } from "@/lib/utils/common";
 import {
   getJobScreeningIdealAnswerLabel,
@@ -38,14 +41,12 @@ interface ScreeningQuestionModalState {
 
 interface JobScreeningQuestionsStepProps {
   jobId?: string;
-  screeningQuestionsData: JobScreeningQuestionsData;
 }
 
 export function JobScreeningQuestionsStep({
   jobId,
-  screeningQuestionsData,
 }: JobScreeningQuestionsStepProps) {
-  const { types, typeOptions, error } = screeningQuestionsData;
+  const { types, typeOptions, error } = useJobScreeningQuestionTypesData();
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
   const { fields, append, update, remove } = useFieldArray({
     control,
@@ -55,19 +56,18 @@ export function JobScreeningQuestionsStep({
     useState<ScreeningQuestionModalState | null>(null);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const { saveQuestion, deleteQuestion, isSaving, isDeleting } =
-    useJobScreeningQuestionMutations(jobId, typeOptions);
+    useJobScreeningQuestionMutations(jobId);
 
   const openModal = (state: ScreeningQuestionModalState) => {
     setModalState(state);
   };
 
   const onSave = async (question: JobScreeningQuestion) => {
-    const result = await saveQuestion(question);
-    if (result.jobScreeningQuestionId) {
-      const savedQuestion = {
-        ...question,
-        jobScreeningQuestionId: result.jobScreeningQuestionId,
-      };
+    const { success, message, savedQuestion } = await saveQuestion({
+      question,
+      savedQuestion: modalState?.defaultValues,
+    });
+    if (savedQuestion) {
       const index = modalState?.index ?? fields.length;
       if (modalState?.index !== undefined) {
         update(index, savedQuestion);
@@ -77,11 +77,11 @@ export function JobScreeningQuestionsStep({
       setModalState({ defaultValues: savedQuestion, index });
     }
 
-    if (result.success) {
-      toast.success(result.message);
+    if (success) {
+      toast.success(message);
       setModalState(null);
     } else {
-      toast.error(result.message);
+      toast.error(message);
     }
   };
 
@@ -174,7 +174,7 @@ export function JobScreeningQuestionsStep({
                     <Badge variant="secondary" className="text-xs">
                       {
                         JOB_SCREENING_RESPONSE_TYPE_LABELS[
-                          question.responseType
+                          question.questionInputType
                         ]
                       }
                     </Badge>
@@ -207,10 +207,14 @@ export function JobScreeningQuestionsStep({
                 </div>
               </div>
               <AccordionContent className="grid grid-cols-2 gap-3">
-                {question.options && (
+                {JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
+                  question.questionInputType,
+                ) && (
                   <DetailField
                     label="Options"
-                    value={question.options.join(", ")}
+                    value={question.options
+                      ?.map((option) => option.label)
+                      .join(", ")}
                     className="col-span-2"
                   />
                 )}
@@ -220,7 +224,7 @@ export function JobScreeningQuestionsStep({
                 />
                 <DetailField
                   label="Deal Breaker"
-                  value={question.isEssential ? "Yes" : "No"}
+                  value={question.dealBreaker ? "Yes" : "No"}
                 />
               </AccordionContent>
             </AccordionItem>

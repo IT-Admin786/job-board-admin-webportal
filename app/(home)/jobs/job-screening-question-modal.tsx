@@ -16,6 +16,7 @@ import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-option
 import { DateFormat } from "@/lib/constants";
 import {
   JOB_SCREENING_MIN_OPTIONS,
+  JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
   JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
@@ -57,12 +58,13 @@ export function JobScreeningQuestionModal({
     resolver: zodResolver(jobScreeningQuestionSchema),
     defaultValues,
   });
-  const [responseType, idealAnswers, isRange] = useWatch({
+  const [questionInputType, idealAnswers] = useWatch({
     control,
-    name: ["responseType", "idealAnswers", "isRange"],
+    name: ["questionInputType", "idealAnswers"],
   });
   const operation = isEdit ? "Update" : "Add";
-  const hasOptions = JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(responseType);
+  const hasOptions =
+    JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(questionInputType);
   const isCustom = !defaultValues.jobScreeningQuestionTypeId;
 
   useEffect(() => {
@@ -86,7 +88,7 @@ export function JobScreeningQuestionModal({
           isReadOnly={!isCustom}
           error={errors.options?.message ?? errors.idealAnswers?.message}
           optionErrors={(field.value ?? []).map(
-            (_, index) => errors.options?.[index]?.message,
+            (_, index) => errors.options?.[index]?.label?.message,
           )}
         />
       )}
@@ -123,7 +125,7 @@ export function JobScreeningQuestionModal({
 
             {isCustom && (
               <Controller
-                name="responseType"
+                name="questionInputType"
                 control={control}
                 render={({ field, fieldState }) => {
                   const option = JOB_SCREENING_RESPONSE_TYPE_OPTIONS.find(
@@ -148,26 +150,29 @@ export function JobScreeningQuestionModal({
                               option.value,
                             );
                           field.onChange(option.value);
-                          setValue(
-                            "idealAnswer",
-                            option.value ===
-                              JobScreeningQuestionInputTypeEnum.BOOLEAN
-                              ? JobScreeningYesNoAnswerEnum.YES
-                              : null,
-                          );
-                          const isNumeric =
-                            option.value ===
-                            JobScreeningQuestionInputTypeEnum.NUMERIC;
-                          setValue("isRange", isNumeric ? false : null);
-                          setValue("minValue", null);
-                          setValue("maxValue", null);
+                          if (!(wasOptionType && isOptionType)) {
+                            setValue(
+                              "idealAnswers",
+                              option.value ===
+                                JobScreeningQuestionInputTypeEnum.BOOLEAN
+                                ? [
+                                    {
+                                      idealAnswer:
+                                        JobScreeningYesNoAnswerEnum.YES,
+                                    },
+                                  ]
+                                : [],
+                            );
+                          }
                           if (!isOptionType) {
-                            setValue("options", null);
-                            setValue("idealAnswers", null);
+                            setValue("options", []);
                           } else if (!wasOptionType) {
                             setValue(
                               "options",
-                              Array(JOB_SCREENING_MIN_OPTIONS).fill(""),
+                              Array.from(
+                                { length: JOB_SCREENING_MIN_OPTIONS },
+                                () => ({ value: "", label: "" }),
+                              ),
                             );
                           }
                         },
@@ -180,94 +185,94 @@ export function JobScreeningQuestionModal({
               />
             )}
 
-            {responseType === JobScreeningQuestionInputTypeEnum.NUMERIC && (
-              <>
-                <Controller
-                  name="isRange"
-                  control={control}
-                  render={({ field, fieldState }) => (
-                    <SwitchInput
-                      orientation="horizontal"
-                      label="Is Range"
-                      checked={field.value ?? false}
-                      onCheckedChange={(isChecked) => {
-                        field.onChange(isChecked);
-                        if (!isChecked) {
-                          setValue("maxValue", null);
+            {questionInputType ===
+              JobScreeningQuestionInputTypeEnum.NUMERIC && (
+              <Controller
+                name="idealAnswers"
+                control={control}
+                render={({ field, fieldState }) => {
+                  const idealAnswer = field.value?.[0]?.idealAnswer ?? "";
+                  const isRange = idealAnswer.includes(
+                    JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
+                  );
+                  const [minValue = "", maxValue = ""] = idealAnswer.split(
+                    JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
+                  );
+                  const setIdealAnswer = (
+                    min: string,
+                    max: string,
+                    range: boolean,
+                  ) => {
+                    const value = range
+                      ? `${min}${JOB_SCREENING_NUMERIC_RANGE_SEPARATOR}${max}`
+                      : min;
+                    field.onChange(value ? [{ idealAnswer: value }] : []);
+                  };
+
+                  return (
+                    <>
+                      <SwitchInput
+                        orientation="horizontal"
+                        label="Is Range"
+                        checked={isRange}
+                        onCheckedChange={(isChecked) =>
+                          setIdealAnswer(minValue, "", isChecked)
                         }
-                      }}
-                      error={fieldState.error?.message}
-                    />
-                  )}
-                />
-
-                <div className={cn("grid gap-4", isRange && "grid-cols-2")}>
-                  <Controller
-                    name="minValue"
-                    control={control}
-                    render={({ field, fieldState }) => (
-                      <InputWithLabel
-                        label="Minimum Value"
-                        containerClassName="col-span-1 md:col-span-1 lg:col-span-1"
-                        inputProps={{
-                          ...field,
-                          value: field.value ?? "",
-                          onChange: (e) =>
-                            field.onChange(
-                              e.target.value === ""
-                                ? null
-                                : Number(e.target.value),
-                            ),
-                          type: "number",
-                          placeholder: "e.g. 2",
-                          autoComplete: "off",
-                          onKeyDown: onlyPositiveInteger,
-                        }}
-                        required={Boolean(isRange)}
-                        error={fieldState.error?.message}
                       />
-                    )}
-                  />
 
-                  {isRange && (
-                    <Controller
-                      name="maxValue"
-                      control={control}
-                      render={({ field, fieldState }) => (
+                      <div
+                        className={cn("grid gap-4", isRange && "grid-cols-2")}
+                      >
                         <InputWithLabel
-                          label="Maximum Value"
+                          label="Minimum Value"
                           containerClassName="col-span-1 md:col-span-1 lg:col-span-1"
                           inputProps={{
-                            ...field,
-                            value: field.value ?? "",
+                            value: minValue,
                             onChange: (e) =>
-                              field.onChange(
-                                e.target.value === ""
-                                  ? null
-                                  : Number(e.target.value),
-                              ),
+                              setIdealAnswer(e.target.value, maxValue, isRange),
                             type: "number",
-                            placeholder: "e.g. 10",
+                            placeholder: "e.g. 2",
                             autoComplete: "off",
                             onKeyDown: onlyPositiveInteger,
                           }}
-                          required
-                          error={fieldState.error?.message}
+                          required={isRange}
+                          error={
+                            isRange ? undefined : fieldState.error?.message
+                          }
                         />
-                      )}
-                    />
-                  )}
-                </div>
-              </>
+
+                        {isRange && (
+                          <InputWithLabel
+                            label="Maximum Value"
+                            containerClassName="col-span-1 md:col-span-1 lg:col-span-1"
+                            inputProps={{
+                              value: maxValue,
+                              onChange: (e) =>
+                                setIdealAnswer(minValue, e.target.value, true),
+                              type: "number",
+                              placeholder: "e.g. 10",
+                              autoComplete: "off",
+                              onKeyDown: onlyPositiveInteger,
+                            }}
+                            required
+                            error={fieldState.error?.message}
+                          />
+                        )}
+                      </div>
+                    </>
+                  );
+                }}
+              />
             )}
 
-            {responseType === JobScreeningQuestionInputTypeEnum.BOOLEAN && (
+            {questionInputType ===
+              JobScreeningQuestionInputTypeEnum.BOOLEAN && (
               <Controller
-                name="idealAnswer"
+                name="idealAnswers"
                 control={control}
                 render={({ field, fieldState }) => {
                   const option = JOB_SCREENING_YES_NO_ANSWER_OPTIONS.find(
-                    (option) => option.value === field.value,
+                    (option) => option.value === field.value?.[0]?.idealAnswer,
                   );
                   return (
                     <SelectWithLabel
@@ -278,7 +283,9 @@ export function JobScreeningQuestionModal({
                         autoComplete: "off",
                         items: JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
                         onValueChange: (option) => {
-                          field.onChange(option ? String(option.value) : null);
+                          field.onChange(
+                            option ? [{ idealAnswer: option.value }] : [],
+                          );
                         },
                         value: option || null,
                       }}
@@ -289,33 +296,40 @@ export function JobScreeningQuestionModal({
               />
             )}
 
-            {responseType === JobScreeningQuestionInputTypeEnum.DATE && (
+            {questionInputType === JobScreeningQuestionInputTypeEnum.DATE && (
               <Controller
-                name="idealAnswer"
+                name="idealAnswers"
                 control={control}
-                render={({ field, fieldState }) => (
-                  <DatePicker
-                    fieldClassName="mx-0"
-                    label="Latest Ideal Date"
-                    placeholder="Applicants match on or before this date"
-                    selected={field.value ? new Date(field.value) : undefined}
-                    defaultMonth={
-                      field.value ? new Date(field.value) : undefined
-                    }
-                    onSelect={(date) =>
-                      field.onChange(
-                        safeDateFormat(date, DateFormat.DATE_IN_Y_M_D, null),
-                      )
-                    }
-                    required
-                    error={fieldState.error?.message}
-                  />
-                )}
+                render={({ field, fieldState }) => {
+                  const idealAnswer = field.value?.[0]?.idealAnswer;
+                  const selectedDate = idealAnswer
+                    ? new Date(idealAnswer)
+                    : undefined;
+                  return (
+                    <DatePicker
+                      fieldClassName="mx-0"
+                      label="Latest Ideal Date"
+                      placeholder="Applicants match on or before this date"
+                      selected={selectedDate}
+                      defaultMonth={selectedDate}
+                      onSelect={(date) => {
+                        const value = safeDateFormat(
+                          date,
+                          DateFormat.DATE_IN_Y_M_D,
+                          null,
+                        );
+                        field.onChange(value ? [{ idealAnswer: value }] : []);
+                      }}
+                      required
+                      error={fieldState.error?.message}
+                    />
+                  );
+                }}
               />
             )}
 
             <Controller
-              name="isEssential"
+              name="dealBreaker"
               control={control}
               render={({ field, fieldState }) => (
                 <SwitchInput

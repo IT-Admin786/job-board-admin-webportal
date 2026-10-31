@@ -17,15 +17,11 @@ export type JobScreeningQuestionPutPayload = {
   jobScreeningQuestion: JobScreeningQuestionPayload;
 };
 
-export type JobScreeningQuestionOptionValue = {
+export type JobScreeningQuestionOptionPayload = {
+  jobScreeningQuestionId: string;
   value: string;
   label: string;
 };
-
-export type JobScreeningQuestionOptionPayload =
-  JobScreeningQuestionOptionValue & {
-    jobScreeningQuestionId: string;
-  };
 
 export type JobScreeningIdealAnswerPayload = {
   jobScreeningQuestionId: string;
