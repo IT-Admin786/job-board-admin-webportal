@@ -1,14 +1,10 @@
 import { DateFormat } from "@/lib/constants";
-import {
-  JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
-  JOB_SCREENING_YES_NO_ANSWER_OPTIONS,
-} from "@/lib/constants/jobs-and-applications";
+import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import type {
   ApiJobScreeningQuestionType,
   ApiJobScreeningQuestionTypeOption,
   JobScreeningQuestion,
 } from "@/lib/schemas/jobs-and-applications";
-import type { JobScreeningQuestionPayload } from "@/lib/types/api/job-screening-question";
 import {
   JobScreeningQuestionInputTypeEnum,
   JobScreeningYesNoAnswerEnum,
@@ -19,7 +15,16 @@ export function getJobScreeningIdealAnswerLabel({
   questionInputType,
   options,
   idealAnswers,
+  minValue,
+  maxValue,
 }: JobScreeningQuestion) {
+  if (questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC) {
+    if (typeof minValue !== "number") return "-";
+    return typeof maxValue === "number"
+      ? `${minValue} – ${maxValue}`
+      : `At least ${minValue}`;
+  }
+
   const idealAnswer = idealAnswers?.[0]?.idealAnswer;
   if (!idealAnswer) return "-";
 
@@ -34,12 +39,6 @@ export function getJobScreeningIdealAnswerLabel({
           .map((option) => option.label)
           .join(", ") || "-"
       );
-    case JobScreeningQuestionInputTypeEnum.NUMERIC: {
-      const [minValue, maxValue] = idealAnswer.split(
-        JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
-      );
-      return maxValue ? `${minValue} – ${maxValue}` : `At least ${minValue}`;
-    }
     case JobScreeningQuestionInputTypeEnum.DATE:
       return `On or before ${safeDateFormat(idealAnswer, DateFormat.DATE)}`;
     default:
@@ -67,23 +66,9 @@ export function getJobScreeningQuestionFromType(
       type.inputType === JobScreeningQuestionInputTypeEnum.BOOLEAN
         ? [{ idealAnswer: JobScreeningYesNoAnswerEnum.YES }]
         : [],
+    minValue: null,
+    maxValue: null,
     dealBreaker: false,
     isRequired: true,
-  };
-}
-
-export function getJobScreeningQuestionPayload({
-  jobScreeningQuestionTypeId,
-  question,
-  questionInputType,
-  dealBreaker,
-  isRequired,
-}: JobScreeningQuestion): JobScreeningQuestionPayload {
-  return {
-    jobScreeningQuestionTypeId: jobScreeningQuestionTypeId ?? undefined,
-    question,
-    questionInputType,
-    dealBreaker,
-    isRequired,
   };
 }

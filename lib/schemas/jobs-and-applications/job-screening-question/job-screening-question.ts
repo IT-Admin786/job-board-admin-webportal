@@ -13,6 +13,8 @@ export const jobScreeningQuestionApiSchema = z.object({
   questionInputType: z.enum(JobScreeningQuestionInputTypeEnum),
   dealBreaker: z.boolean(),
   isRequired: z.boolean(),
+  minValue: z.number().nullish(),
+  maxValue: z.number().nullish(),
   options: jobScreeningQuestionOptionApiDataSchema.nullish(),
   idealAnswers: jobScreeningIdealAnswerApiDataSchema.nullish(),
 });

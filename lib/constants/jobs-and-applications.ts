@@ -111,27 +111,6 @@ export const JOB_SHOW_PAY_BY_OPTIONS: JobShowPayByOption[] = [
 
 export const JOB_SCREENING_QUESTION_MAX_LENGTH = 200;
 
-export const JOB_SCREENING_RESPONSE_TYPE_LABELS: Record<
-  JobScreeningQuestionInputTypeEnum,
-  string
-> = {
-  [JobScreeningQuestionInputTypeEnum.BOOLEAN]: "Yes / No",
-  [JobScreeningQuestionInputTypeEnum.NUMERIC]: "Numeric",
-  [JobScreeningQuestionInputTypeEnum.RADIO]: "Radio",
-  [JobScreeningQuestionInputTypeEnum.CHECKBOX]: "Checkbox",
-  [JobScreeningQuestionInputTypeEnum.DATE]: "Date",
-};
-
-type JobScreeningResponseTypeOption = {
-  value: JobScreeningQuestionInputTypeEnum;
-  label: string;
-};
-export const JOB_SCREENING_RESPONSE_TYPE_OPTIONS: JobScreeningResponseTypeOption[] =
-  Object.values(JobScreeningQuestionInputTypeEnum).map((value) => ({
-    value,
-    label: JOB_SCREENING_RESPONSE_TYPE_LABELS[value],
-  }));
-
 export const JOB_SCREENING_MIN_OPTIONS = 2;
 export const JOB_SCREENING_MAX_OPTIONS = 10;
 export const JOB_SCREENING_OPTION_MAX_LENGTH = 100;
@@ -158,16 +137,15 @@ export const JOB_SCREENING_OPTION_RESPONSE_TYPES = [
 ];
 
 export const JOB_SCREENING_QUESTIONS_FETCH_LIMIT = "100";
-export const JOB_SCREENING_NUMERIC_RANGE_SEPARATOR = "-";
 export const JOB_SCREENING_QUESTION_PLACEHOLDER_REGEX = /\{[^}]*\}/;
 
 export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
 export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;
 
 export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS = Object.fromEntries(
-  Object.values(JobScreeningQuestionInputTypeEnum).map((ipType) => [
-    ipType,
-    capitalize(ipType),
+  Object.entries(JobScreeningQuestionInputTypeEnum).map(([key, value]) => [
+    value,
+    capitalize(key.toLowerCase()),
   ]),
 );
 

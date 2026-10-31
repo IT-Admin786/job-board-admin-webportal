@@ -3,7 +3,6 @@ import z from "zod";
 import {
   JOB_SCREENING_MAX_OPTIONS,
   JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
   JOB_SCREENING_OPTION_MAX_LENGTH,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
@@ -60,15 +59,15 @@ export const jobScreeningQuestionSchema = z
       )
       .nullish(),
     idealAnswers: z.array(jobScreeningQuestionIdealAnswerSchema).nullish(),
+    minValue: z.number().min(0, "Minimum value cannot be negative.").nullish(),
+    maxValue: z.number().min(0, "Maximum value cannot be negative.").nullish(),
     dealBreaker: z.boolean(),
     isRequired: z.boolean(),
   })
   .superRefine((val, ctx) => {
-    const idealAnswer = val.idealAnswers?.[0]?.idealAnswer;
-
     if (
       val.questionInputType === JobScreeningQuestionInputTypeEnum.DATE &&
-      !idealAnswer
+      !val.idealAnswers?.[0]?.idealAnswer
     ) {
       ctx.addIssue({
         code: "custom",
@@ -76,24 +75,26 @@ export const jobScreeningQuestionSchema = z
         path: ["idealAnswers"],
       });
     }
-    if (
-      val.questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC &&
-      idealAnswer?.includes(JOB_SCREENING_NUMERIC_RANGE_SEPARATOR)
-    ) {
-      const [minValue, maxValue] = idealAnswer.split(
-        JOB_SCREENING_NUMERIC_RANGE_SEPARATOR,
-      );
-      if (!minValue || !maxValue) {
+    if (val.questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC) {
+      if (
+        typeof val.maxValue === "number" &&
+        typeof val.minValue !== "number"
+      ) {
         ctx.addIssue({
           code: "custom",
-          message: "Minimum and maximum values are required.",
-          path: ["idealAnswers"],
+          message: "Minimum value is required.",
+          path: ["minValue"],
         });
-      } else if (Number(minValue) > Number(maxValue)) {
+      }
+      if (
+        typeof val.minValue === "number" &&
+        typeof val.maxValue === "number" &&
+        val.minValue > val.maxValue
+      ) {
         ctx.addIssue({
           code: "custom",
           message: "Maximum value must be greater than or equal to minimum.",
-          path: ["idealAnswers"],
+          path: ["maxValue"],
         });
       }
     }
@@ -106,7 +107,7 @@ export const jobScreeningQuestionSchema = z
           path: ["options"],
         });
       }
-      options.forEach(({ label }, index) => {
+      options.forEach(({ label, value }, index) => {
         if (!label) {
           ctx.addIssue({
             code: "custom",
@@ -114,7 +115,7 @@ export const jobScreeningQuestionSchema = z
             path: ["options", index, "label"],
           });
         } else if (
-          options.findIndex((option) => option.label === label) !== index
+          options.findIndex((option) => option.value === value) !== index
         ) {
           ctx.addIssue({
             code: "custom",
@@ -123,10 +124,10 @@ export const jobScreeningQuestionSchema = z
           });
         }
       });
+      const optionValues = new Set(options.map(({ value }) => value));
       if (
         val.idealAnswers?.some(
-          ({ idealAnswer }) =>
-            !options.some((option) => option.value === idealAnswer),
+          ({ idealAnswer }) => !optionValues.has(idealAnswer),
         )
       ) {
         ctx.addIssue({
@@ -152,6 +153,8 @@ export const jobScreeningCustomQuestionDefaultValues: JobScreeningQuestion = {
   questionInputType: JobScreeningQuestionInputTypeEnum.BOOLEAN,
   options: [],
   idealAnswers: [{ idealAnswer: JobScreeningYesNoAnswerEnum.YES }],
+  minValue: null,
+  maxValue: null,
   dealBreaker: false,
   isRequired: true,
 };

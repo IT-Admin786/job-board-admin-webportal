@@ -19,9 +19,10 @@ import { JobScreeningQuestionModal } from "@/app/(home)/jobs/job-screening-quest
 import { useJobScreeningQuestionMutations } from "@/app/(home)/jobs/use-job-screening-question-mutations";
 import { useJobScreeningQuestionTypesData } from "@/app/(home)/jobs/use-job-screening-question-types-data";
 
+import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
-  JOB_SCREENING_RESPONSE_TYPE_LABELS,
+  JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS,
 } from "@/lib/constants/jobs-and-applications";
 import {
   jobScreeningCustomQuestionDefaultValues,
@@ -63,37 +64,33 @@ export function JobScreeningQuestionsStep({
   };
 
   const onSave = async (question: JobScreeningQuestion) => {
-    const { success, message, savedQuestion } = await saveQuestion({
-      question,
-      savedQuestion: modalState?.defaultValues,
-    });
-    if (savedQuestion) {
-      const index = modalState?.index ?? fields.length;
-      if (modalState?.index !== undefined) {
-        update(index, savedQuestion);
-      } else {
-        append(savedQuestion);
-      }
-      setModalState({ defaultValues: savedQuestion, index });
+    const { message, savedQuestion } = await saveQuestion(question);
+    if (!savedQuestion) {
+      toast.error(message);
+      return;
     }
 
-    if (success) {
-      toast.success(message);
-      setModalState(null);
+    if (modalState?.index !== undefined) {
+      update(modalState.index, savedQuestion);
     } else {
-      toast.error(message);
+      append(savedQuestion);
     }
+    toast.success(message);
+    setModalState(null);
   };
 
   const onDeleteConfirm = async () => {
-    if (deleteIndex === null) return;
+    if (deleteIndex === null) {
+      toast.error(DEFAULT_API_ERROR_MESSAGE);
+      return;
+    }
     const { jobScreeningQuestionId } = getValues(
       `screeningQuestions.${deleteIndex}`,
     );
     if (jobScreeningQuestionId) {
       const response = await deleteQuestion(jobScreeningQuestionId);
       if (!response.success) {
-        toast.error(getApiMessage(response));
+        toast.error(getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE);
         return;
       }
       toast.success(getApiMessage(response));
@@ -173,7 +170,7 @@ export function JobScreeningQuestionsStep({
                   <div className="flex min-w-0 flex-1 flex-col items-start gap-1 pr-20">
                     <Badge variant="secondary" className="text-xs">
                       {
-                        JOB_SCREENING_RESPONSE_TYPE_LABELS[
+                        JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS[
                           question.questionInputType
                         ]
                       }

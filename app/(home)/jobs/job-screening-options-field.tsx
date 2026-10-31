@@ -20,6 +20,7 @@ import {
   JobScreeningQuestionFormIdealAnswer,
   JobScreeningQuestionFormOption,
 } from "@/lib/schemas/jobs-and-applications";
+import { toSnakeCase } from "@/lib/utils/common";
 
 interface JobScreeningOptionsFieldProps {
   options: JobScreeningQuestionFormOption[];
@@ -53,17 +54,18 @@ export function JobScreeningOptionsField({
 
   const updateOption = (index: number, label: string) => {
     const previousValue = options[index].value;
+    const value = toSnakeCase(label);
     onOptionsChange(
       options.map((option, optionIndex) =>
-        optionIndex === index ? { value: label, label } : option,
+        optionIndex === index ? { value, label } : option,
       ),
     );
     if (isIdealAnswer(previousValue)) {
       onIdealAnswersChange(
-        label.trim()
+        value
           ? idealAnswers.map((answer) =>
               answer.idealAnswer === previousValue
-                ? { idealAnswer: label }
+                ? { idealAnswer: value }
                 : answer,
             )
           : idealAnswers.filter(
