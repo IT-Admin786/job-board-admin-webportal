@@ -23,12 +23,6 @@ export function stringSchema(options?: CommonSchemaOptions) {
   return z.string(`${fieldName} is invalid`).trim();
 }
 
-export const dateStringSchema = (options?: CommonSchemaOptions) => {
-  const fieldName = getSchemaFieldName(options?.name);
-
-  return z.coerce.date<string>(`${fieldName} is invalid`);
-};
-
 /**
  * Validates a Name field
  */
@@ -97,6 +91,28 @@ export function dateSchema(options?: CommonSchemaOptions) {
 }
 
 /**
+ * Validates a date kept as a "yyyy-MM-dd" string, so it never shifts with
+ * the browser's time zone the way a coerced Date does
+ */
+export function dateStringSchema(
+  options?: CommonSchemaOptionsRequired,
+): z.ZodISODate;
+export function dateStringSchema(
+  options?: CommonSchemaOptionsOptional,
+): z.ZodOptional<z.ZodNullable<z.ZodISODate>>;
+export function dateStringSchema(options?: CommonSchemaOptions) {
+  const isRequired = options?.required ?? true;
+  const fieldName = getSchemaFieldName(options?.name);
+  const base = z.iso.date(`${fieldName} is required`);
+
+  if (!isRequired) {
+    return base.nullish();
+  } else {
+    return base;
+  }
+}
+
+/**
  * Validates an ID field
  */
 export function idSchema(options?: CommonSchemaOptionsRequired): z.ZodUUID;
@@ -142,7 +158,7 @@ export const emailSchema = z
 
 export function urlSchema(
   options?: CommonSchemaOptionsOptional,
-): z.ZodUnion<[z.ZodOptional<z.ZodURL>, z.ZodLiteral<"">]>;
+): z.ZodUnion<[z.ZodOptional<z.ZodNullable<z.ZodURL>>, z.ZodLiteral<"">]>;
 export function urlSchema(options: CommonSchemaOptionsRequired): z.ZodURL;
 export function urlSchema(options?: CommonSchemaOptions) {
   const isRequired = options?.required ?? false;
@@ -151,7 +167,7 @@ export function urlSchema(options?: CommonSchemaOptions) {
 
   const base = z.url(message).trim();
 
-  return isRequired ? base : base.optional().or(z.literal(""));
+  return isRequired ? base : base.nullish().or(z.literal(""));
 }
 
 export const mobileNumberSchema = (options?: CommonSchemaOptions) => {
@@ -215,3 +231,25 @@ export const strictPasswordSchema = passwordSchema
   .refine((val) => !PASSWORD_NO_SPACE_REGEX.test(val), {
     message: "Password cannot contain spaces",
   });
+
+export function uniqueValues<T>(
+  getValue: (item: T) => string | null | undefined,
+  key: keyof T & string,
+  message: string,
+) {
+  return (items: T[], ctx: z.RefinementCtx) => {
+    const seen = new Set<string>();
+
+    items.forEach((item, index) => {
+      const value = getValue(item)?.trim().toLowerCase();
+
+      if (!value) return;
+
+      if (seen.has(value)) {
+        ctx.addIssue({ code: "custom", message, path: [index, key] });
+      }
+
+      seen.add(value);
+    });
+  };
+}

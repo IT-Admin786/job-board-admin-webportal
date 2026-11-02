@@ -13,3 +13,5 @@ export const PASSWORD_NO_SPACE_REGEX = /\s/;
 export const YOUTUBE_VIDEO_ID_REGEX = /^[\w-]{11}$/;
 export const YOUTUBE_START_SECONDS_REGEX = /^(\d+)s?$/;
 export const YOUTUBE_HOST_PREFIX_REGEX = /^(www\.|m\.)/;
+export const GPA_REGEX = /^\d{1,2}(\.\d{1,2})?$/;
+export const ZIP_CODE_REGEX = /^[a-zA-Z0-9\s-]+$/;

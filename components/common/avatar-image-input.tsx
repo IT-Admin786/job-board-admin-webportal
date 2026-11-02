@@ -13,6 +13,7 @@ interface AvatarImageInputProps {
   label?: string;
   value?: string;
   onChange: (value?: string) => void;
+  onFileChange?: (file: File) => void;
   error?: string;
   disabled?: boolean;
   containerClassName?: string;
@@ -22,6 +23,7 @@ export function AvatarImageInput({
   label,
   value,
   onChange,
+  onFileChange,
   error,
   disabled,
   containerClassName,
@@ -30,7 +32,13 @@ export function AvatarImageInput({
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
+
+    if (onFileChange) {
+      onFileChange(file);
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => onChange(reader.result as string);

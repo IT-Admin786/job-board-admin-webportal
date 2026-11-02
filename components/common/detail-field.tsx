@@ -8,11 +8,12 @@ interface DetailFieldProps {
 }
 
 export function DetailField({ label, value, className }: DetailFieldProps) {
-  const cleanHtml = typeof value === "string" ? DOMPurify.sanitize(value) : "";
   return (
     <div className={className}>
       <div className="text-sm text-muted-foreground">{label}</div>
-      <div className="font-medium">{parse(cleanHtml)}</div>
+      <div className="font-medium">
+        {typeof value === "string" ? parse(DOMPurify.sanitize(value)) : value}
+      </div>
     </div>
   );
 }

@@ -10,6 +10,7 @@ type UseApiSelectOptions<
   OptionType extends SelectOption,
 > = Omit<UseInfiniteScrollOptions<ItemType>, "fetchFunction"> & {
   defaultItem?: ItemType | null;
+  defaultOption?: OptionType | null;
   fetchFunction?: (
     query: BaseApiQueryParams,
   ) => Promise<ApiResponse<ItemType[]>>;
@@ -25,11 +26,13 @@ export function useApiSelect<
   fetchFunction,
   objectToSelectOption,
   defaultItem,
+  defaultOption,
 }: UseApiSelectOptions<ItemType, OptionType>) {
   const [search, setSearch] = useState<string>("");
   const [selectedItem, setSelectedItem] = useState<ItemType | null | undefined>(
     defaultItem,
   );
+  const [isDefaultOptionReplaced, setIsDefaultOptionReplaced] = useState(false);
   const debouncedSearch = useDebounce({ value: search });
 
   const {
@@ -58,7 +61,7 @@ export function useApiSelect<
 
   const defaultItemOption = defaultItem
     ? objectToSelectOption(defaultItem)
-    : undefined;
+    : (defaultOption ?? undefined);
 
   const selectOptions: OptionType[] = useMemo(() => {
     let doesDefaultItemExist = false;
@@ -84,14 +87,23 @@ export function useApiSelect<
     if (selectedItem) {
       return objectToSelectOption(selectedItem);
     }
+    if (!isDefaultOptionReplaced && defaultOption) {
+      return defaultOption;
+    }
     return null;
-  }, [selectedItem, objectToSelectOption]);
+  }, [
+    selectedItem,
+    objectToSelectOption,
+    isDefaultOptionReplaced,
+    defaultOption,
+  ]);
 
   const handleSelectItem = (value: string | number | undefined) => {
     const newSelectedItem = data?.find(
       (item) => objectToSelectOption(item).value === value,
     );
     setSelectedItem(newSelectedItem ?? null);
+    setIsDefaultOptionReplaced(true);
   };
 
   const onValueChange = (
