@@ -4,7 +4,6 @@ import { idSchema, stringSchema } from "@/lib/schemas/common";
 
 export const jobScreeningQuestionOptionApiSchema = z.object({
   jobScreeningQuestionOptionId: idSchema(),
-  jobScreeningQuestionId: idSchema(),
   value: stringSchema(),
   label: stringSchema(),
 });
