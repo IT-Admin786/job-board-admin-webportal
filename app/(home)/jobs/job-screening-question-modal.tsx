@@ -182,27 +182,29 @@ export function JobScreeningQuestionModal({
             </div>
 
             {hasOptions && (
-              <Controller
-                name="options"
-                control={control}
-                render={({ field }) => (
-                  <JobScreeningOptionsField
-                    options={field.value ?? []}
-                    idealAnswers={idealAnswers ?? []}
-                    onOptionsChange={field.onChange}
-                    onIdealAnswersChange={(answers) =>
-                      setValue("idealAnswers", answers, { shouldDirty: true })
-                    }
-                    isReadOnly={!isCustom}
-                    error={
-                      errors.options?.message ?? errors.idealAnswers?.message
-                    }
-                    optionErrors={(field.value ?? []).map(
-                      (_, index) => errors.options?.[index]?.label?.message,
-                    )}
-                  />
-                )}
-              />
+              <div>
+                <Controller
+                  name="options"
+                  control={control}
+                  render={({ field }) => (
+                    <JobScreeningOptionsField
+                      options={field.value ?? []}
+                      idealAnswers={idealAnswers ?? []}
+                      onOptionsChange={field.onChange}
+                      onIdealAnswersChange={(answers) =>
+                        setValue("idealAnswers", answers, { shouldDirty: true })
+                      }
+                      isReadOnly={!isCustom}
+                      error={
+                        errors.options?.message ?? errors.idealAnswers?.message
+                      }
+                      optionErrors={(field.value ?? []).map(
+                        (_, index) => errors.options?.[index]?.label?.message,
+                      )}
+                    />
+                  )}
+                />
+              </div>
             )}
           </div>
 
