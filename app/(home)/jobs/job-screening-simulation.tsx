@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { InfoTooltip } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { JobScreeningSimulationQuestion } from "@/app/(home)/jobs/job-screening-simulation-question";
@@ -28,6 +29,7 @@ export function JobScreeningSimulation({
   questions,
   onExit,
 }: JobScreeningSimulationProps) {
+  const formId = useId();
   const [result, setResult] = useState<JobScreeningSimulationResult | null>(
     null,
   );
@@ -46,43 +48,56 @@ export function JobScreeningSimulation({
     setResult(null);
   };
 
-  const backButton = (
-    <Button type="button" variant="outline" size="lg" onClick={onExit}>
-      <ArrowLeft size={16} />
-      Back to Questions
-    </Button>
-  );
-
   return (
     <section
-      aria-label="Simulate screening questions"
+      aria-label="Try out screening questions"
       className="col-span-12 space-y-4"
     >
       <Separator />
-      <header>
-        <h3 className="text-base font-medium">
-          {result ? "Simulation Outcome" : "Simulate Questions"}
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          {result
-            ? "Here is how an applicant who gave these answers would be screened for this job."
-            : "Fill in the answers an applicant might give. When you finish, you will see whether that applicant would be shortlisted, and why. Nothing you enter here is saved or sent to anyone."}
-        </p>
-      </header>
-
-      {result ? (
-        <>
-          <JobScreeningSimulationResults result={result} />
-          <footer className="flex flex-wrap justify-end gap-2">
-            {backButton}
-            <Button type="button" size="lg" onClick={onRunAgain}>
+      <header className="sticky top-0 z-10 flex flex-col gap-3 border-b bg-card py-3 sm:flex-row sm:items-center sm:justify-between">
+        {result ? (
+          <div>
+            <h3 className="text-base font-medium">Simulation Outcome</h3>
+            <p className="text-sm text-muted-foreground">
+              Here is how an applicant who gave these answers would be screened
+              for this job.
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-medium">Try Out Questions</h3>
+            <InfoTooltip
+              content="Fill in the answers an applicant might give. When you finish, you will see whether that applicant would be shortlisted, and why. Nothing you enter here is saved or sent to anyone."
+              ariaLabel="About trying out questions"
+            />
+          </div>
+        )}
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={onExit}>
+            <ArrowLeft size={16} />
+            Back to Questions
+          </Button>
+          {result ? (
+            <Button type="button" onClick={onRunAgain}>
               <RotateCcw size={16} />
               Try Different Answers
             </Button>
-          </footer>
-        </>
+          ) : (
+            <Button type="submit" form={formId}>
+              See the Outcome
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {result ? (
+        <JobScreeningSimulationResults result={result} />
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form
+          id={formId}
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-4"
+        >
           <ol className="space-y-3">
             {questions.map((question, index) => (
               <JobScreeningSimulationQuestion
@@ -93,12 +108,6 @@ export function JobScreeningSimulation({
               />
             ))}
           </ol>
-          <footer className="flex flex-wrap justify-end gap-2">
-            {backButton}
-            <Button type="submit" size="lg">
-              See the Outcome
-            </Button>
-          </footer>
         </form>
       )}
     </section>

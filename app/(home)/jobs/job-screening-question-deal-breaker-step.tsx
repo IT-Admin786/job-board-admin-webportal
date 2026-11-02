@@ -23,7 +23,7 @@ export function JobScreeningQuestionDealBreakerStep() {
         control={control}
         render={({ field, fieldState }) => (
           <ChoiceCardGroup
-            label="Is this question a deal breaker?"
+            ariaLabel="Is this question a deal breaker?"
             options={JOB_SCREENING_DEAL_BREAKER_OPTIONS}
             value={
               field.value

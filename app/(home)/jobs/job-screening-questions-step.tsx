@@ -1,7 +1,7 @@
 "use client";
 
 import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 
 import { DetailField } from "@/components/common";
@@ -34,7 +34,13 @@ interface ScreeningQuestionModalState {
   index?: number;
 }
 
-export function JobScreeningQuestionsStep() {
+interface JobScreeningQuestionsStepProps {
+  onSimulationChange?: (isSimulating: boolean) => void;
+}
+
+export function JobScreeningQuestionsStep({
+  onSimulationChange,
+}: JobScreeningQuestionsStepProps) {
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
   const { fields, append, update, remove } = useFieldArray({
     control,
@@ -45,6 +51,15 @@ export function JobScreeningQuestionsStep() {
   const [simulationQuestions, setSimulationQuestions] = useState<
     JobScreeningQuestion[] | null
   >(null);
+
+  const changeSimulationQuestions = (
+    questions: JobScreeningQuestion[] | null,
+  ) => {
+    setSimulationQuestions(questions);
+    onSimulationChange?.(Boolean(questions));
+  };
+
+  useEffect(() => () => onSimulationChange?.(false), [onSimulationChange]);
 
   const openModal = (state: ScreeningQuestionModalState) => {
     setModalState(state);
@@ -71,7 +86,7 @@ export function JobScreeningQuestionsStep() {
       {simulationQuestions ? (
         <JobScreeningSimulation
           questions={simulationQuestions}
-          onExit={() => setSimulationQuestions(null)}
+          onExit={() => changeSimulationQuestions(null)}
         />
       ) : (
         <>
@@ -109,11 +124,11 @@ export function JobScreeningQuestionsStep() {
                 size="sm"
                 className="gap-1"
                 onClick={() =>
-                  setSimulationQuestions(getValues("screeningQuestions"))
+                  changeSimulationQuestions(getValues("screeningQuestions"))
                 }
               >
                 <CirclePlay size={14} />
-                Simulate Questions
+                Try out your questions
               </Button>
             </div>
           )}
@@ -164,11 +179,6 @@ export function JobScreeningQuestionsStep() {
                     </div>
                   </div>
                   <AccordionContent className="grid grid-cols-2 gap-3">
-                    <DetailField
-                      label="Question"
-                      value={question.question}
-                      className="col-span-2"
-                    />
                     {question.options && (
                       <DetailField
                         label="Options"

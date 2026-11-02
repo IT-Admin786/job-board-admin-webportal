@@ -7,6 +7,7 @@ export * from "./confirm-modal";
 export * from "./detail-field";
 export * from "./file-upload";
 export * from "./html-editor";
+export * from "./info-tooltip";
 export * from "./input-with-label";
 export * from "./modal";
 export * from "./modal-header";

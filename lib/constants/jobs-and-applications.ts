@@ -195,6 +195,14 @@ export const JOB_SCREENING_DEAL_BREAKER_OPTIONS = [
   },
 ];
 
+export const JOB_POST_FORM_STEP_LABELS = [
+  "Details",
+  "Compensation",
+  "Description",
+  "Screening",
+  "Review",
+];
+
 export const JOB_SCREENING_QUESTION_MODAL_STEPS = [
   {
     label: "Question",
@@ -207,12 +215,14 @@ export const JOB_SCREENING_QUESTION_MODAL_STEPS = [
     title: "Set the ideal answer",
     description:
       "Tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
+    isCustomDescriptionInTooltip: true,
     customDescription:
       "First choose how applicants will answer, then tell us which answer you hope to see. Applicants who give the ideal answer are marked as a match for this question, and their overall score goes up.",
   },
   {
     label: "Deal Breaker",
     title: "Decide if it is a deal breaker",
+    isDescriptionInTooltip: true,
     description:
       "Decide how much this question counts. Review the summary below before you save. You can come back and edit the question at any time.",
   },

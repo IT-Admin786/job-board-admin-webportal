@@ -23,6 +23,7 @@ interface ChoiceCardGroupProps<T extends string> {
   value?: T | null;
   onValueChange: (value: T) => void;
   label?: string;
+  ariaLabel?: string;
   description?: string;
   required?: boolean;
   error?: string;
@@ -34,6 +35,7 @@ export function ChoiceCardGroup<T extends string>({
   value,
   onValueChange,
   label,
+  ariaLabel,
   description,
   required,
   error,
@@ -55,6 +57,7 @@ export function ChoiceCardGroup<T extends string>({
         value={value ?? ""}
         onValueChange={(selected) => onValueChange(selected as T)}
         aria-labelledby={label ? labelId : undefined}
+        aria-label={label ? undefined : ariaLabel}
         aria-invalid={Boolean(error)}
         className={cn("grid gap-3 sm:grid-cols-2", className)}
       >

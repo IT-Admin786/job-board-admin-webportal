@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { FormProvider } from "react-hook-form";
 
 import { PageHeading } from "@/components/common/page-heading";
@@ -18,6 +19,7 @@ import { JobReviewStep } from "@/app/(home)/jobs/job-review-step";
 import { JobScreeningQuestionsStep } from "@/app/(home)/jobs/job-screening-questions-step";
 import { useJobForm } from "@/app/(home)/jobs/use-job-form";
 
+import { JOB_POST_FORM_STEP_LABELS } from "@/lib/constants/jobs-and-applications";
 import { ApiJob } from "@/lib/schemas/jobs-and-applications";
 
 interface JobPostFormProps {
@@ -48,6 +50,7 @@ export function JobPostForm({ job }: JobPostFormProps) {
     setSelectedJobPreferredQualificationsTemplate,
     stepValidations,
   } = useJobForm(job);
+  const [isSimulating, setIsSimulating] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -59,103 +62,113 @@ export function JobPostForm({ job }: JobPostFormProps) {
       </div>
 
       <StepperProvider>
-        <div className="flex justify-center">
-          <StepperLine
-            validateStep={isEdit ? undefined : stepValidations}
-            enableClick
-            disabled={isSubmitting}
-            stepLabels={[
-              "Details",
-              "Compensation",
-              "Description",
-              "Screening",
-              "Review",
-            ]}
-            maxStep={stepLength}
-          />
-        </div>
-        <Card className="max-w-2xl mx-auto">
-          <CardContent className="space-y-4">
-            <FieldSet>
-              <StepperSteps
-                stepLength={stepLength}
-                steps={[
-                  <FormProvider {...detailForm} key={"job-detail-form"}>
-                    <JobDetailsStep
-                      address={address}
-                      setAddress={setAddress}
-                      job={job}
-                      isEdit={isEdit}
-                    />
-                  </FormProvider>,
-                  <FormProvider
-                    {...compensationForm}
-                    key={"job-compensation-form"}
-                  >
-                    <JobCompensationStep />
-                  </FormProvider>,
-                  <FormProvider
-                    {...descriptionForm}
-                    key={"job-description-form"}
-                  >
-                    <JobDescriptionStep
-                      job={currentJob}
-                      selectedJobBenefitTemplate={selectedJobBenefitTemplate}
-                      setSelectedJobBenefitTemplate={
-                        setSelectedJobBenefitTemplate
-                      }
-                      selectedJobDescriptionTemplate={
-                        selectedJobDescriptionTemplate
-                      }
-                      setSelectedJobDescriptionTemplate={
-                        setSelectedJobDescriptionTemplate
-                      }
-                      selectedJobResponsibilitiesTemplate={
-                        selectedJobResponsibilitiesTemplate
-                      }
-                      setSelectedJobResponsibilitiesTemplate={
-                        setSelectedJobResponsibilitiesTemplate
-                      }
-                      selectedJobRequirementsTemplate={
-                        selectedJobRequirementsTemplate
-                      }
-                      setSelectedJobRequirementsTemplate={
-                        setSelectedJobRequirementsTemplate
-                      }
-                      selectedJobPreferredQualificationsTemplate={
-                        selectedJobPreferredQualificationsTemplate
-                      }
-                      setSelectedJobPreferredQualificationsTemplate={
-                        setSelectedJobPreferredQualificationsTemplate
-                      }
-                    />
-                  </FormProvider>,
-                  <FormProvider
-                    {...screeningForm}
-                    key={"job-screening-questions-form"}
-                  >
-                    <JobScreeningQuestionsStep />
-                  </FormProvider>,
-                  <JobReviewStep
-                    key={"job-review-step"}
-                    detailControl={detailForm.control}
-                    descriptionControl={descriptionForm.control}
-                    compensationControl={compensationForm.control}
-                  />,
-                ]}
-              />
-            </FieldSet>
-
-            <StepperNavigation
-              validateNext={stepValidations}
-              nextLabel={isEdit ? "Update" : undefined}
-              saveLabel="Done"
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-10">
+          <div className="flex justify-center lg:sticky lg:top-4">
+            <StepperLine
+              validateStep={isEdit ? undefined : stepValidations}
+              enableClick
+              disabled={isSubmitting}
+              stepLabels={JOB_POST_FORM_STEP_LABELS}
               maxStep={stepLength}
-              isLoading={isSubmitting}
-              className="py-0"
+              className="lg:hidden"
             />
-          </CardContent>
-        </Card>
+            <StepperLine
+              validateStep={isEdit ? undefined : stepValidations}
+              enableClick
+              disabled={isSubmitting}
+              stepLabels={JOB_POST_FORM_STEP_LABELS}
+              maxStep={stepLength}
+              orientation="vertical"
+              className="hidden lg:flex"
+            />
+          </div>
+          <Card className="mx-auto w-full max-w-2xl overflow-visible lg:mx-0">
+            <CardContent className="space-y-4">
+              <FieldSet>
+                <StepperSteps
+                  stepLength={stepLength}
+                  steps={[
+                    <FormProvider {...detailForm} key={"job-detail-form"}>
+                      <JobDetailsStep
+                        address={address}
+                        setAddress={setAddress}
+                        job={job}
+                        isEdit={isEdit}
+                      />
+                    </FormProvider>,
+                    <FormProvider
+                      {...compensationForm}
+                      key={"job-compensation-form"}
+                    >
+                      <JobCompensationStep />
+                    </FormProvider>,
+                    <FormProvider
+                      {...descriptionForm}
+                      key={"job-description-form"}
+                    >
+                      <JobDescriptionStep
+                        job={currentJob}
+                        selectedJobBenefitTemplate={selectedJobBenefitTemplate}
+                        setSelectedJobBenefitTemplate={
+                          setSelectedJobBenefitTemplate
+                        }
+                        selectedJobDescriptionTemplate={
+                          selectedJobDescriptionTemplate
+                        }
+                        setSelectedJobDescriptionTemplate={
+                          setSelectedJobDescriptionTemplate
+                        }
+                        selectedJobResponsibilitiesTemplate={
+                          selectedJobResponsibilitiesTemplate
+                        }
+                        setSelectedJobResponsibilitiesTemplate={
+                          setSelectedJobResponsibilitiesTemplate
+                        }
+                        selectedJobRequirementsTemplate={
+                          selectedJobRequirementsTemplate
+                        }
+                        setSelectedJobRequirementsTemplate={
+                          setSelectedJobRequirementsTemplate
+                        }
+                        selectedJobPreferredQualificationsTemplate={
+                          selectedJobPreferredQualificationsTemplate
+                        }
+                        setSelectedJobPreferredQualificationsTemplate={
+                          setSelectedJobPreferredQualificationsTemplate
+                        }
+                      />
+                    </FormProvider>,
+                    <FormProvider
+                      {...screeningForm}
+                      key={"job-screening-questions-form"}
+                    >
+                      <JobScreeningQuestionsStep
+                        onSimulationChange={setIsSimulating}
+                      />
+                    </FormProvider>,
+                    <JobReviewStep
+                      key={"job-review-step"}
+                      detailControl={detailForm.control}
+                      descriptionControl={descriptionForm.control}
+                      compensationControl={compensationForm.control}
+                    />,
+                  ]}
+                />
+              </FieldSet>
+
+              {!isSimulating && (
+                <StepperNavigation
+                  validateNext={stepValidations}
+                  nextLabel={isEdit ? "Update" : undefined}
+                  saveLabel="Done"
+                  maxStep={stepLength}
+                  isLoading={isSubmitting}
+                  className="py-0"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </StepperProvider>
     </div>
   );

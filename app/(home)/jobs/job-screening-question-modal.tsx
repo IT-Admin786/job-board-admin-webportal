@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 
-import { Modal, ModalHeader } from "@/components/common";
+import { InfoTooltip, Modal, ModalHeader } from "@/components/common";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,9 @@ export function JobScreeningQuestionModal({
     isCustom && currentStep.customDescription
       ? currentStep.customDescription
       : currentStep.description;
+  const isDescriptionInTooltip =
+    currentStep.isDescriptionInTooltip ||
+    (isCustom && currentStep.isCustomDescriptionInTooltip);
 
   const goToStep = (nextStep: number) => {
     setIsGoingBack(nextStep < step);
@@ -110,7 +113,7 @@ export function JobScreeningQuestionModal({
   }, [defaultValues, props.isOpen, reset]);
 
   return (
-    <Modal {...props} className="sm:max-w-2xl">
+    <Modal {...props} className="scrollbar-thin sm:max-w-2xl">
       <div ref={stepTopRef} className="scroll-mt-6">
         <ModalHeader
           title={`${operation} Screening Question`}
@@ -130,10 +133,20 @@ export function JobScreeningQuestionModal({
             )}
           >
             <header className="flex flex-col gap-2">
-              <h3 className="text-lg font-semibold">{currentStep.title}</h3>
-              <p className="text-base leading-relaxed text-muted-foreground">
-                {stepDescription}
-              </p>
+              <div className="flex items-center gap-2">
+                <h3 className="text-lg font-semibold">{currentStep.title}</h3>
+                {isDescriptionInTooltip && (
+                  <InfoTooltip
+                    content={stepDescription}
+                    ariaLabel="About this step"
+                  />
+                )}
+              </div>
+              {!isDescriptionInTooltip && (
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  {stepDescription}
+                </p>
+              )}
             </header>
 
             {step === 1 && (
