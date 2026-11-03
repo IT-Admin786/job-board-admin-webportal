@@ -92,7 +92,7 @@ export function ImportModal({
       {...props}
       onClose={handleClose}
       isDissmissable={!isUploading}
-      className="max-w-3xl"
+      className="min-w-4xl w-8xl"
     >
       <ModalHeader
         title={title ?? `Import ${label}`}
@@ -103,7 +103,7 @@ export function ImportModal({
       />
 
       {!dataImport && (
-        <>
+        <div className="w-full overflow-hidden">
           <section className="space-y-4">
             <FileUpload
               label="Choose a file to import"
@@ -114,6 +114,7 @@ export function ImportModal({
               loading={isUploading}
               required
               onFileChange={handleFileChange}
+              containerClassName="w-full truncate"
             />
             <p className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
               Not sure about the format?
@@ -145,7 +146,7 @@ export function ImportModal({
               Import
             </Button>
           </DialogFooter>
-        </>
+        </div>
       )}
 
       {dataImport && isProcessing && (

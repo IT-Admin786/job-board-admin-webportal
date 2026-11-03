@@ -26,7 +26,7 @@ export function ImportResult({ dataImport }: ImportResultProps) {
   const issues = dataImport.issues ?? [];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-6 overflow-hidden">
       <header className="flex flex-wrap items-center gap-3">
         <Badge variant={DATA_TRANSFER_STATUS_BADGE_VARIANTS[status]}>
           {capitalize(status)}
@@ -62,9 +62,7 @@ interface ImportSummaryProps {
 
 function ImportSummary({ summary }: ImportSummaryProps) {
   const tables = Object.entries(summary);
-  const metrics = [
-    ...new Set(tables.flatMap(([, counts]) => Object.keys(counts))),
-  ];
+  const metrics = getSummaryMetrics(summary);
 
   return (
     <section className="space-y-2">
@@ -143,4 +141,14 @@ function ImportIssues({ issues, issueCount }: ImportIssuesProps) {
       </div>
     </section>
   );
+}
+
+function getSummaryMetrics(summary: ImportSummaryProps["summary"]) {
+  const metrics = new Set<string>();
+
+  for (const counts of Object.values(summary)) {
+    for (const metric of Object.keys(counts)) metrics.add(metric);
+  }
+
+  return [...metrics];
 }

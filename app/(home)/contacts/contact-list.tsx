@@ -134,13 +134,15 @@ export function ContactList({ response }: UsersListProps) {
 }
 
 function getContactExportQuery(searchParams: URLSearchParams) {
-  return Object.fromEntries(
-    CONTACT_EXPORT_FILTER_KEYS.flatMap((key) => {
-      const value = searchParams.get(key);
+  const query: Record<string, string> = {};
 
-      return value ? [[key, value]] : [];
-    }),
-  );
+  for (const key of CONTACT_EXPORT_FILTER_KEYS) {
+    const value = searchParams.get(key);
+
+    if (value) query[key] = value;
+  }
+
+  return query;
 }
 
 function getContactColumns(
