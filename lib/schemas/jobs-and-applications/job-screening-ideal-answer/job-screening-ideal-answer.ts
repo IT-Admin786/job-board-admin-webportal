@@ -5,9 +5,7 @@ import { idSchema, stringSchema } from "@/lib/schemas/common";
 export const jobScreeningIdealAnswerApiSchema = z.object({
   jobScreeningIdealAnswerId: idSchema(),
   jobScreeningQuestionId: idSchema(),
-  idealAnswer: stringSchema().nullish(),
-  minValue: z.number().nullish(),
-  maxValue: z.number().nullish(),
+  idealAnswer: stringSchema(),
 });
 
 export const jobScreeningIdealAnswerApiDataSchema = z.array(
