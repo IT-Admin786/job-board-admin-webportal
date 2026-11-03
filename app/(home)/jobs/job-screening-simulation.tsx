@@ -5,9 +5,7 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { InfoTooltip } from "@/components/common";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { JobScreeningSimulationQuestion } from "@/app/(home)/jobs/job-screening-simulation-question";
 import { JobScreeningSimulationResults } from "@/app/(home)/jobs/job-screening-simulation-results";
 
@@ -53,42 +51,34 @@ export function JobScreeningSimulation({
       aria-label="Try out screening questions"
       className="col-span-12 space-y-4"
     >
-      <Separator />
-      <header className="sticky top-0 z-10 flex flex-col gap-3 border-b bg-card py-3 sm:flex-row sm:items-center sm:justify-between">
-        {result ? (
-          <div>
-            <h3 className="text-base font-medium">Simulation Outcome</h3>
-            <p className="text-sm text-muted-foreground">
-              Here is how an applicant who gave these answers would be screened
-              for this job.
-            </p>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <h3 className="text-base font-medium">Try Out Questions</h3>
-            <InfoTooltip
-              content="Fill in the answers an applicant might give. When you finish, you will see whether that applicant would be shortlisted, and why. Nothing you enter here is saved or sent to anyone."
-              ariaLabel="About trying out questions"
-            />
-          </div>
-        )}
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={onExit}>
-            <ArrowLeft size={16} />
-            Back to Questions
-          </Button>
-          {result ? (
-            <Button type="button" onClick={onRunAgain}>
-              <RotateCcw size={16} />
-              Try Different Answers
+      <div className="sticky top-0 z-10 space-y-1 border-b bg-card py-3">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="text-base font-medium">
+            {result ? "Simulation Outcome" : "Try Out Questions"}
+          </h3>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={onExit}>
+              <ArrowLeft size={16} />
+              Back to Questions
             </Button>
-          ) : (
-            <Button type="submit" form={formId}>
-              See the Outcome
-            </Button>
-          )}
-        </div>
-      </header>
+            {result ? (
+              <Button type="button" onClick={onRunAgain}>
+                <RotateCcw size={16} />
+                Try Different Answers
+              </Button>
+            ) : (
+              <Button type="submit" form={formId}>
+                See the Outcome
+              </Button>
+            )}
+          </div>
+        </header>
+        <p className="text-sm text-muted-foreground">
+          {result
+            ? "Here is how an applicant who gave these answers would be screened for this job."
+            : "Fill in the answers an applicant might give. When you finish, you will see whether that applicant would be shortlisted, and why. Nothing you enter here is saved or sent to anyone."}
+        </p>
+      </div>
 
       {result ? (
         <JobScreeningSimulationResults result={result} />

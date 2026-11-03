@@ -75,13 +75,15 @@ export function JobScreeningQuestionsStep({
 
   return (
     <>
-      <FieldLegend>
-        Screening Questions
-        <p className="text-muted-foreground text-sm">
-          Help identify the most qualified applicants by asking targeted
-          questions. Applicants must answer every deal breaker question.
-        </p>
-      </FieldLegend>
+      {!simulationQuestions && (
+        <FieldLegend>
+          Screening Questions
+          <p className="text-muted-foreground text-sm">
+            Help identify the most qualified applicants by asking targeted
+            questions. Applicants must answer every deal breaker question.
+          </p>
+        </FieldLegend>
+      )}
 
       {simulationQuestions ? (
         <JobScreeningSimulation
