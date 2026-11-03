@@ -1,6 +1,7 @@
 import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import type {
+  ApiJobScreeningQuestion,
   ApiJobScreeningQuestionType,
   ApiJobScreeningQuestionTypeOption,
   JobScreeningQuestion,
@@ -70,5 +71,40 @@ export function getJobScreeningQuestionFromType(
     maxValue: null,
     dealBreaker: false,
     isRequired: true,
+  };
+}
+
+export function getJobScreeningQuestionFromApi({
+  jobScreeningQuestionId,
+  jobScreeningQuestionTypeId,
+  question,
+  questionInputType,
+  dealBreaker,
+  isRequired,
+  options,
+  idealAnswers,
+  minValue,
+  maxValue,
+}: ApiJobScreeningQuestion): JobScreeningQuestion {
+  const rangeIdealAnswer = idealAnswers?.find(
+    (answer) =>
+      typeof answer.minValue === "number" ||
+      typeof answer.maxValue === "number",
+  );
+
+  return {
+    jobScreeningQuestionId,
+    jobScreeningQuestionTypeId,
+    question,
+    questionInputType,
+    dealBreaker,
+    isRequired,
+    options,
+    idealAnswers: idealAnswers?.flatMap(
+      ({ jobScreeningIdealAnswerId, idealAnswer }) =>
+        idealAnswer ? [{ jobScreeningIdealAnswerId, idealAnswer }] : [],
+    ),
+    minValue: rangeIdealAnswer?.minValue ?? minValue ?? null,
+    maxValue: rangeIdealAnswer?.maxValue ?? maxValue ?? null,
   };
 }

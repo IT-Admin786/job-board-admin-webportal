@@ -8,6 +8,7 @@ import {
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import { JobScreeningQuestion } from "@/lib/schemas/jobs-and-applications";
 import { getApiMessage } from "@/lib/utils/common";
+import { getJobScreeningQuestionFromApi } from "@/lib/utils/jobs-and-applications";
 
 interface JobScreeningQuestionSaveResult {
   message: string;
@@ -36,7 +37,7 @@ export function useJobScreeningQuestionMutations(jobId: string | undefined) {
       message: getApiMessage(response) || DEFAULT_API_ERROR_MESSAGE,
       savedQuestion:
         response.success && response.data
-          ? { ...jobScreeningQuestion, ...response.data }
+          ? getJobScreeningQuestionFromApi(response.data)
           : undefined,
     };
   };

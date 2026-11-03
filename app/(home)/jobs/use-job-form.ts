@@ -28,6 +28,7 @@ import {
   jobScreeningQuestionsSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { debugLog, handleApiError } from "@/lib/utils";
+import { getJobScreeningQuestionFromApi } from "@/lib/utils/jobs-and-applications";
 
 export function useJobForm(job?: ApiJob) {
   const stepLength = 5;
@@ -79,7 +80,10 @@ export function useJobForm(job?: ApiJob) {
 
   const screeningForm = useForm<JobScreeningQuestions>({
     resolver: zodResolver(jobScreeningQuestionsSchema),
-    defaultValues: { screeningQuestions: job?.screeningQuestions ?? [] },
+    defaultValues: {
+      screeningQuestions:
+        job?.screeningQuestions?.map(getJobScreeningQuestionFromApi) ?? [],
+    },
   });
 
   const onDetailSubmit = async (data: JobDetailsOutput) => {

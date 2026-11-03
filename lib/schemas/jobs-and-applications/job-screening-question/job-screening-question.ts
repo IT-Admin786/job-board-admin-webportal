@@ -1,7 +1,7 @@
 import z from "zod";
 
 import { idSchema, stringSchema } from "@/lib/schemas/common";
-import { jobScreeningIdealAnswerApiDataSchema } from "@/lib/schemas/jobs-and-applications/job-screening-ideal-answer";
+import { jobScreeningQuestionIdealAnswersSchema } from "@/lib/schemas/jobs-and-applications/job-screening-ideal-answer";
 import { jobScreeningQuestionOptionApiDataSchema } from "@/lib/schemas/jobs-and-applications/job-screening-question-option";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 
@@ -16,7 +16,7 @@ export const jobScreeningQuestionApiSchema = z.object({
   minValue: z.number().nullish(),
   maxValue: z.number().nullish(),
   options: jobScreeningQuestionOptionApiDataSchema.nullish(),
-  idealAnswers: jobScreeningIdealAnswerApiDataSchema.nullish(),
+  idealAnswers: jobScreeningQuestionIdealAnswersSchema,
 });
 
 export const jobScreeningQuestionApiDataSchema = z.array(
