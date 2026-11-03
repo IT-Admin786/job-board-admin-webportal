@@ -2,21 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
-import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
+import { JobScreeningIdealAnswerInput } from "@/app/(home)/jobs/job-screening-ideal-answer-input";
 import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-options-field";
 
 import {
   JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_QUESTION_LABELS,
+  JOB_SCREENING_OPTION_RESPONSE_TYPES,
+  JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
-  JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
 import {
   JobScreeningQuestion,
@@ -24,47 +24,44 @@ import {
 } from "@/lib/schemas/jobs-and-applications";
 import { ModalPropsWithoutChildren } from "@/lib/types";
 import {
-  JobScreeningQuestionTypeEnum,
-  JobScreeningResponseTypeEnum,
+  JobScreeningQuestionInputTypeEnum,
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types/jobs-and-applications";
-import { getJobScreeningAnswerOptions } from "@/lib/utils/jobs-and-applications";
-import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
+import { cn } from "@/lib/utils";
 
 type JobScreeningQuestionModalProps = ModalPropsWithoutChildren & {
   defaultValues: JobScreeningQuestion;
   isEdit: boolean;
-  onSave: (question: JobScreeningQuestion) => void;
+  isSaving: boolean;
+  onSave: (question: JobScreeningQuestion) => Promise<void>;
 };
 
 export function JobScreeningQuestionModal({
   defaultValues,
   isEdit,
+  isSaving,
   onSave,
   ...props
 }: JobScreeningQuestionModalProps) {
+  const form = useForm<JobScreeningQuestion>({
+    resolver: zodResolver(jobScreeningQuestionSchema),
+    defaultValues,
+  });
   const {
     handleSubmit,
     control,
     reset,
     setValue,
     formState: { errors },
-  } = useForm<JobScreeningQuestion>({
-    resolver: zodResolver(jobScreeningQuestionSchema),
-    defaultValues,
-  });
-  const [type, responseType, question, options, idealAnswer] = useWatch({
+  } = form;
+  const [questionInputType, idealAnswers] = useWatch({
     control,
-    name: ["type", "responseType", "question", "options", "idealAnswer"],
+    name: ["questionInputType", "idealAnswers"],
   });
-  const answerOptions = getJobScreeningAnswerOptions(responseType, options);
   const operation = isEdit ? "Update" : "Add";
-  const isCustom = type === JobScreeningQuestionTypeEnum.CUSTOM;
-
-  const onSubmit = (payload: JobScreeningQuestion) => {
-    onSave(payload);
-    props.onClose();
-  };
+  const hasOptions =
+    JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(questionInputType);
+  const isCustom = !defaultValues.jobScreeningQuestionTypeId;
 
   useEffect(() => {
     if (props.isOpen) {
@@ -73,187 +70,151 @@ export function JobScreeningQuestionModal({
   }, [defaultValues, props.isOpen, reset]);
 
   return (
-    <Modal {...props}>
+    <Modal {...props} className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}>
       <ModalHeader
-        title={`${operation} ${JOB_SCREENING_QUESTION_LABELS[type]}`}
-        subtitle={
-          isCustom ? "Write a question for applicants to answer" : question
-        }
+        title={`${operation} Screening Question`}
+        subtitle="Write a question for applicants to answer"
       />
 
-      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
-        {isCustom && (
-          <>
-            <Controller
-              name="question"
-              control={control}
-              render={({ field, fieldState }) => (
-                <TextareaWithLabel
-                  label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
-                  textareaProps={{
-                    ...field,
-                    placeholder: "Enter your question here...",
-                    maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
-                    autoComplete: "off",
-                  }}
-                  required
-                  error={fieldState.error?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="responseType"
-              control={control}
-              render={({ field, fieldState }) => {
-                const option = JOB_SCREENING_RESPONSE_TYPE_OPTIONS.find(
-                  (option) => option.value === field.value,
-                );
-                return (
-                  <SelectWithLabel
-                    label="Response Type"
-                    placeholder="Select response type"
-                    emptyText="No Response Types Found"
-                    comboboxProps={{
+      <FormProvider {...form}>
+        <form className="space-y-4" onSubmit={handleSubmit(onSave)}>
+          <div className={cn("grid gap-6", hasOptions && "md:grid-cols-2")}>
+            <div className="flex flex-col gap-4">
+              <Controller
+                name="question"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <TextareaWithLabel
+                    label={`Question (${field.value.length}/${JOB_SCREENING_QUESTION_MAX_LENGTH})`}
+                    textareaProps={{
+                      ...field,
+                      placeholder: "Enter your question here...",
+                      maxLength: JOB_SCREENING_QUESTION_MAX_LENGTH,
                       autoComplete: "off",
-                      items: JOB_SCREENING_RESPONSE_TYPE_OPTIONS,
-                      onValueChange: (option) => {
-                        if (!option) return;
-                        field.onChange(option.value);
-                        setValue(
-                          "idealAnswer",
-                          option.value === JobScreeningResponseTypeEnum.YES_NO
-                            ? JobScreeningYesNoAnswerEnum.YES
-                            : null,
-                        );
-                        setValue(
-                          "options",
-                          option.value === JobScreeningResponseTypeEnum.RADIO
-                            ? Array(JOB_SCREENING_MIN_OPTIONS).fill("")
-                            : null,
-                        );
-                      },
-                      value: option || null,
                     }}
-                    orientation="horizontal"
+                    required
                     error={fieldState.error?.message}
                   />
-                );
-              }}
-            />
-          </>
-        )}
-
-        {type === JobScreeningQuestionTypeEnum.WORK_AUTHORIZATION && (
-          <Controller
-            name="country"
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputWithLabel
-                label="Country"
-                inputProps={{
-                  ...field,
-                  placeholder: "e.g. United States",
-                  autoComplete: "off",
-                }}
-                required
-                orientation="horizontal"
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-        )}
-
-        {responseType === JobScreeningResponseTypeEnum.RADIO && (
-          <Controller
-            name="options"
-            control={control}
-            render={({ field }) => (
-              <JobScreeningOptionsField
-                options={field.value ?? []}
-                idealAnswer={idealAnswer}
-                onOptionsChange={field.onChange}
-                onIdealAnswerChange={(value) =>
-                  setValue("idealAnswer", value, { shouldDirty: true })
-                }
-                isReadOnly={!isCustom}
-                error={errors.options?.message ?? errors.idealAnswer?.message}
-                optionErrors={(field.value ?? []).map(
-                  (_, index) => errors.options?.[index]?.message,
                 )}
               />
-            )}
-          />
-        )}
 
-        {responseType === JobScreeningResponseTypeEnum.NUMERIC && (
-          <Controller
-            name="idealAnswer"
-            control={control}
-            render={({ field, fieldState }) => (
-              <InputWithLabel
-                label="Ideal Answer"
-                inputProps={{
-                  ...field,
-                  type: "number",
-                  placeholder: "Minimum value",
-                  autoComplete: "off",
-                  onKeyDown: onlyPositiveInteger,
-                }}
-                orientation="horizontal"
-                error={fieldState.error?.message}
-              />
-            )}
-          />
-        )}
-
-        {responseType === JobScreeningResponseTypeEnum.YES_NO && (
-          <Controller
-            name="idealAnswer"
-            control={control}
-            render={({ field, fieldState }) => {
-              const option = answerOptions.find(
-                (option) => option.value === field.value,
-              );
-              return (
-                <SelectWithLabel
-                  label="Ideal Answer"
-                  placeholder="Select ideal answer"
-                  emptyText="No Answers Found"
-                  comboboxProps={{
-                    autoComplete: "off",
-                    items: answerOptions,
-                    onValueChange: (option) => {
-                      field.onChange(option ? String(option.value) : null);
-                    },
-                    value: option || null,
-                  }}
-                  orientation="horizontal"
-                  error={fieldState.error?.message}
+              {isCustom && (
+                <Controller
+                  name="questionInputType"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <SelectWithLabel
+                      label="Response Type"
+                      placeholder="Select response type"
+                      emptyText="No Response Types Found"
+                      comboboxProps={{
+                        autoComplete: "off",
+                        items: JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS,
+                        onValueChange: (option) => {
+                          if (!option) return;
+                          const wasOptionType =
+                            JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
+                              field.value,
+                            );
+                          const isOptionType =
+                            JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
+                              option.value,
+                            );
+                          field.onChange(option.value);
+                          setValue("minValue", null);
+                          setValue("maxValue", null);
+                          if (!(wasOptionType && isOptionType)) {
+                            setValue(
+                              "idealAnswers",
+                              option.value ===
+                                JobScreeningQuestionInputTypeEnum.BOOLEAN
+                                ? [
+                                    {
+                                      idealAnswer:
+                                        JobScreeningYesNoAnswerEnum.YES,
+                                    },
+                                  ]
+                                : [],
+                            );
+                          }
+                          if (!isOptionType) {
+                            setValue("options", []);
+                          } else if (!wasOptionType) {
+                            setValue(
+                              "options",
+                              Array.from(
+                                { length: JOB_SCREENING_MIN_OPTIONS },
+                                () => ({ value: "", label: "" }),
+                              ),
+                            );
+                          }
+                        },
+                        value:
+                          JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS.find(
+                            (option) => option.value === field.value,
+                          ) || null,
+                      }}
+                      error={fieldState.error?.message}
+                    />
+                  )}
                 />
-              );
-            }}
-          />
-        )}
+              )}
 
-        <Controller
-          name="isEssential"
-          control={control}
-          render={({ field, fieldState }) => (
-            <SwitchInput
-              orientation="horizontal"
-              label="Essential"
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
+              <JobScreeningIdealAnswerInput
+                key={questionInputType}
+                questionInputType={questionInputType}
+              />
 
-        <DialogFooter>
-          <Button type="submit">{operation}</Button>
-        </DialogFooter>
-      </form>
+              <Controller
+                name="dealBreaker"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <SwitchInput
+                    orientation="horizontal"
+                    className="rounded-lg border p-3"
+                    label="Deal Breaker"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+            </div>
+
+            {hasOptions && (
+              <div>
+                <Controller
+                  name="options"
+                  control={control}
+                  render={({ field }) => (
+                    <JobScreeningOptionsField
+                      options={field.value ?? []}
+                      idealAnswers={idealAnswers ?? []}
+                      onOptionsChange={field.onChange}
+                      onIdealAnswersChange={(answers) =>
+                        setValue("idealAnswers", answers, { shouldDirty: true })
+                      }
+                      isReadOnly={!isCustom}
+                      error={
+                        errors.options?.message ?? errors.idealAnswers?.message
+                      }
+                      optionErrors={(field.value ?? []).map(
+                        (_, index) => errors.options?.[index]?.label?.message,
+                      )}
+                    />
+                  )}
+                />
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button type="submit" loading={isSaving}>
+              {operation}
+            </Button>
+          </DialogFooter>
+        </form>
+      </FormProvider>
     </Modal>
   );
 }

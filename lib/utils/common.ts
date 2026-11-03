@@ -76,6 +76,14 @@ export function getPathLabelHeaderKeyFromPath(path: string): PathLabelKey {
   return key;
 }
 
+export function toSnakeCase(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 export function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }

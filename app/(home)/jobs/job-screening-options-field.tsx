@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -9,119 +10,122 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { JobScreeningOptionRow } from "@/app/(home)/jobs/job-screening-option-row";
 
 import {
   JOB_SCREENING_MAX_OPTIONS,
   JOB_SCREENING_MIN_OPTIONS,
-  JOB_SCREENING_OPTION_MAX_LENGTH,
 } from "@/lib/constants/jobs-and-applications";
+import {
+  JobScreeningQuestionFormIdealAnswer,
+  JobScreeningQuestionFormOption,
+} from "@/lib/schemas/jobs-and-applications";
+import { toSnakeCase } from "@/lib/utils/common";
 
 interface JobScreeningOptionsFieldProps {
-  options: string[];
-  idealAnswer?: string | null;
-  onOptionsChange: (options: string[]) => void;
-  onIdealAnswerChange: (idealAnswer: string | null) => void;
-  isReadOnly?: boolean;
+  options: JobScreeningQuestionFormOption[];
+  idealAnswers: JobScreeningQuestionFormIdealAnswer[];
+  onOptionsChange: (options: JobScreeningQuestionFormOption[]) => void;
+  onIdealAnswersChange: (
+    idealAnswers: JobScreeningQuestionFormIdealAnswer[],
+  ) => void;
   error?: string;
   optionErrors?: (string | undefined)[];
+  isReadOnly?: boolean;
+  className?: string;
 }
 
 export function JobScreeningOptionsField({
   options,
-  idealAnswer,
+  idealAnswers,
   onOptionsChange,
-  onIdealAnswerChange,
-  isReadOnly = false,
+  onIdealAnswersChange,
   error,
   optionErrors,
+  isReadOnly,
+  className,
 }: JobScreeningOptionsFieldProps) {
-  const idealAnswerIndex = idealAnswer ? options.indexOf(idealAnswer) : -1;
+  const optionListRef = useRef<HTMLOListElement>(null);
   const canRemoveOption = options.length > JOB_SCREENING_MIN_OPTIONS;
   const canAddOption = options.length < JOB_SCREENING_MAX_OPTIONS;
 
-  const updateOption = (index: number, value: string) => {
+  const isIdealAnswer = (value: string) =>
+    idealAnswers.some(({ idealAnswer }) => idealAnswer === value);
+
+  const updateOption = (index: number, label: string) => {
+    const previousValue = options[index].value;
+    const value = toSnakeCase(label);
     onOptionsChange(
       options.map((option, optionIndex) =>
-        optionIndex === index ? value : option,
+        optionIndex === index ? { value, label } : option,
       ),
     );
-    if (index === idealAnswerIndex) {
-      onIdealAnswerChange(value.trim() ? value : null);
+    if (isIdealAnswer(previousValue)) {
+      onIdealAnswersChange(
+        value
+          ? idealAnswers.map((answer) =>
+              answer.idealAnswer === previousValue
+                ? { idealAnswer: value }
+                : answer,
+            )
+          : idealAnswers.filter(
+              ({ idealAnswer }) => idealAnswer !== previousValue,
+            ),
+      );
     }
   };
 
   const removeOption = (index: number) => {
     onOptionsChange(options.filter((_, optionIndex) => optionIndex !== index));
-    if (index === idealAnswerIndex) {
-      onIdealAnswerChange(null);
-    }
   };
 
   const addOption = () => {
-    onOptionsChange([...options, ""]);
+    onOptionsChange([...options, { value: "", label: "" }]);
+    requestAnimationFrame(() => {
+      const optionList = optionListRef.current;
+      optionList?.scrollTo({
+        top: optionList.scrollHeight,
+        behavior: "smooth",
+      });
+    });
+  };
+
+  const toggleIdealAnswer = (value: string, isChecked: boolean) => {
+    onIdealAnswersChange(
+      isChecked
+        ? [...idealAnswers, { idealAnswer: value }]
+        : idealAnswers.filter(({ idealAnswer }) => idealAnswer !== value),
+    );
   };
 
   return (
-    <Field>
-      <FieldLabel required={!isReadOnly}>Options</FieldLabel>
+    <Field className={className}>
+      <FieldLabel required>Options</FieldLabel>
       <FieldDescription>
-        Select the radio next to an option to mark it as the ideal answer.
+        Check every option that counts as an ideal answer.
       </FieldDescription>
 
-      <RadioGroup
-        value={idealAnswerIndex === -1 ? "" : String(idealAnswerIndex)}
-        onValueChange={(value) => onIdealAnswerChange(options[Number(value)])}
-        className="gap-3"
+      <ol
+        ref={optionListRef}
+        className="scrollbar-thin grid max-h-32 gap-3 overflow-auto p-1 pr-2"
       >
-        {options.map((option, index) => {
-          const radioId = `screening-option-${index}`;
-          return (
-            <div key={index} className="space-y-1">
-              <div className="flex items-center gap-3">
-                <RadioGroupItem
-                  id={radioId}
-                  value={String(index)}
-                  disabled={!option.trim()}
-                  aria-label={`Mark option ${index + 1} as ideal answer`}
-                />
-                {isReadOnly ? (
-                  <Label htmlFor={radioId} className="font-normal">
-                    {option}
-                  </Label>
-                ) : (
-                  <>
-                    <Input
-                      value={option}
-                      onChange={(e) => updateOption(index, e.target.value)}
-                      placeholder={`Option ${index + 1}`}
-                      maxLength={JOB_SCREENING_OPTION_MAX_LENGTH}
-                      autoComplete="off"
-                      aria-invalid={Boolean(optionErrors?.[index])}
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      className="text-muted-foreground hover:text-destructive"
-                      onClick={() => removeOption(index)}
-                      disabled={!canRemoveOption}
-                      aria-label={`Remove option ${index + 1}`}
-                    >
-                      <Trash2 size={14} />
-                    </Button>
-                  </>
-                )}
-              </div>
-              {optionErrors?.[index] && (
-                <FieldError className="ml-7">{optionErrors[index]}</FieldError>
-              )}
-            </div>
-          );
-        })}
-      </RadioGroup>
+        {options.map((option, index) => (
+          <JobScreeningOptionRow
+            key={index}
+            index={index}
+            option={option.label}
+            isChecked={isIdealAnswer(option.value)}
+            canRemove={canRemoveOption && !isIdealAnswer(option.value)}
+            isReadOnly={isReadOnly}
+            error={optionErrors?.[index]}
+            onOptionChange={(value) => updateOption(index, value)}
+            onCheckedChange={(isChecked) =>
+              toggleIdealAnswer(option.value, isChecked)
+            }
+            onRemove={() => removeOption(index)}
+          />
+        ))}
+      </ol>
 
       {!isReadOnly && (
         <Button

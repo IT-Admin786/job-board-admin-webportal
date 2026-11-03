@@ -18,6 +18,11 @@ import {
 } from "@/lib/types";
 import { getSchemaFieldName, stripHtml } from "@/lib/utils";
 
+export function stringSchema(options?: CommonSchemaOptions) {
+  const fieldName = getSchemaFieldName(options?.name);
+  return z.string(`${fieldName} is invalid`).trim();
+}
+
 /**
  * Validates a Name field
  */
