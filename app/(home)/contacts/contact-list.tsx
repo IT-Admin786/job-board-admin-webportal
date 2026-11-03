@@ -11,6 +11,7 @@ import {
   CommonPagination,
   CommonTable,
   ConfirmModal,
+  DataTransferActions,
   RolesFilter,
   StatusFilter,
   TableHeader,
@@ -23,7 +24,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 import { deleteContact } from "@/lib/api/auth/contacts";
-import { PATHS } from "@/lib/constants";
+import { DataTransferType, PATHS } from "@/lib/constants";
+import { CONTACT_EXPORT_FILTER_KEYS } from "@/lib/constants/contact";
 import { ApiContact } from "@/lib/schemas/auth/contact";
 import { ApiEmails } from "@/lib/schemas/auth/emails";
 import { ApiMobiles } from "@/lib/schemas/auth/mobile-numbers";
@@ -50,6 +52,8 @@ export function ContactList({ response }: UsersListProps) {
   const [selectedContact, setSelectedContact] = useState<ApiContact>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
+
+  const exportQuery = getContactExportQuery(searchParams);
 
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
@@ -97,6 +101,13 @@ export function ContactList({ response }: UsersListProps) {
         subtitle="Manage contacts here"
         addLabel="Create Contact"
         onAdd={() => router.push(PATHS.CONTACT.CONTACT_CREATE)}
+        actions={
+          <DataTransferActions
+            type={DataTransferType.CONTACTS}
+            exportQuery={exportQuery}
+            onImported={router.refresh}
+          />
+        }
         onSearch={(query) => setParams({ search: query })}
       >
         <div className="flex gap-5">
@@ -119,6 +130,16 @@ export function ContactList({ response }: UsersListProps) {
         isLoading={isDeleteLoading}
       />
     </div>
+  );
+}
+
+function getContactExportQuery(searchParams: URLSearchParams) {
+  return Object.fromEntries(
+    CONTACT_EXPORT_FILTER_KEYS.flatMap((key) => {
+      const value = searchParams.get(key);
+
+      return value ? [[key, value]] : [];
+    }),
   );
 }
 

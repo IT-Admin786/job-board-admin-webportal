@@ -18,6 +18,7 @@ type TableHeaderProps = {
   searchPlaceholder?: string;
   children?: React.ReactNode;
   addLabel?: string;
+  actions?: React.ReactNode;
   childrenContainerClassName?: string;
 };
 
@@ -26,6 +27,7 @@ export function TableHeader({
   subtitle,
   onAdd,
   addLabel,
+  actions,
   children,
   onSearch,
   childrenContainerClassName,
@@ -46,12 +48,15 @@ export function TableHeader({
           {subtitle && <div className="text-muted-foreground">{subtitle}</div>}
         </div>
 
-        {onAdd && (
-          <Button className="font-semibold cursor-pointer" onClick={onAdd}>
-            {addLabel || "Create"}
-            <Plus className="size-4" />
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {actions}
+          {onAdd && (
+            <Button className="font-semibold cursor-pointer" onClick={onAdd}>
+              {addLabel || "Create"}
+              <Plus className="size-4" />
+            </Button>
+          )}
+        </div>
       </div>
       <div
         className={cn(

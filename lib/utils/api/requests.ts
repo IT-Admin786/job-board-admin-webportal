@@ -1,8 +1,20 @@
 import { redirect } from "next/navigation";
 
-import { PATHS, UNAUTHORIZED_STATUS_CODE } from "@/lib/constants";
-import { Header, RequestMethod, RequestOptions } from "@/lib/types/api";
-import { debugLog } from "@/lib/utils/common";
+import {
+  DEFAULT_API_ERROR_MESSAGE,
+  PATHS,
+  UNAUTHORIZED_STATUS_CODE,
+} from "@/lib/constants";
+import {
+  DownloadedFile,
+  Header,
+  RequestMethod,
+  RequestOptions,
+} from "@/lib/types/api";
+import {
+  debugLog,
+  getFileNameFromContentDisposition,
+} from "@/lib/utils/common";
 import { env } from "@/env";
 
 export async function customFetch(
@@ -89,4 +101,37 @@ export async function api<TBody extends Record<string, unknown>>({
     debugLog.info(error);
     throw error;
   }
+}
+
+export async function apiFile({
+  path,
+  query,
+  fallbackFileName,
+}: Pick<RequestOptions<never>, "path" | "query"> & {
+  fallbackFileName: string;
+}): Promise<ApiResponse<DownloadedFile>> {
+  const response: Response = await api({ path, query, unwrapResponse: false });
+
+  if (!response.ok) {
+    const errorBody: Partial<ApiResponse> | undefined = await response
+      .json()
+      .catch(() => undefined);
+
+    return {
+      success: false,
+      message: errorBody?.message ?? DEFAULT_API_ERROR_MESSAGE,
+    };
+  }
+
+  return {
+    success: true,
+    message: "File downloaded successfully",
+    data: {
+      blob: await response.blob(),
+      fileName: getFileNameFromContentDisposition(
+        response.headers.get("Content-Disposition"),
+        fallbackFileName,
+      ),
+    },
+  };
 }

@@ -22,3 +22,4 @@ export * from "./page-heading";
 export * from "./page-loader";
 export * from "./location-search-select";
 export * from "./address-autofill-field";
+export * from "./data-transfer";
