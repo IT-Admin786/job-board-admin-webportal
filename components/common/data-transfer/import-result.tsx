@@ -1,21 +1,21 @@
+import { ColumnDef } from "@tanstack/react-table";
 import { CircleAlert } from "lucide-react";
 
+import { CommonTable } from "@/components/common/common-table";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import {
   DATA_TRANSFER_STATUS_BADGE_VARIANTS,
   DataTransferStatus,
 } from "@/lib/constants/data-transfer";
-import { ApiDataImport, ApiDataImportIssue } from "@/lib/types/api";
+import {
+  ApiDataImport,
+  ApiDataImportIssue,
+  DataImportSummary,
+  DataImportSummaryRow,
+} from "@/lib/types/api";
 import { camelCaseToTitle, capitalize } from "@/lib/utils";
+import { useTable } from "@/hooks/use-table";
 
 interface ImportResultProps {
   dataImport: ApiDataImport;
@@ -33,7 +33,7 @@ export function ImportResult({ dataImport }: ImportResultProps) {
         </Badge>
         <p className="truncate text-sm font-medium">{fileName}</p>
         <p className="text-sm text-muted-foreground">
-          {totalRows} rows · {issueCount} issues
+          {totalRows} rows - {issueCount} issues
         </p>
       </header>
 
@@ -56,47 +56,75 @@ export function ImportResult({ dataImport }: ImportResultProps) {
   );
 }
 
+function getSummaryMetrics(summary: DataImportSummary) {
+  const metrics = new Set<string>();
+
+  for (const counts of Object.values(summary)) {
+    for (const metric of Object.keys(counts)) metrics.add(metric);
+  }
+
+  return [...metrics];
+}
+
+function getSummaryColumns(
+  metrics: string[],
+): ColumnDef<DataImportSummaryRow>[] {
+  return [
+    {
+      id: "table",
+      header: "Table",
+      cell: ({ row }) => (
+        <span className="font-medium">
+          {camelCaseToTitle(row.original.table)}
+        </span>
+      ),
+    },
+    ...metrics.map((metric): ColumnDef<DataImportSummaryRow> => ({
+      id: metric,
+      header: camelCaseToTitle(metric),
+      cell: ({ row }) => row.original.counts[metric] ?? "-",
+    })),
+  ];
+}
+
 interface ImportSummaryProps {
-  summary: NonNullable<ApiDataImport["summary"]>;
+  summary: DataImportSummary;
 }
 
 function ImportSummary({ summary }: ImportSummaryProps) {
-  const tables = Object.entries(summary);
-  const metrics = getSummaryMetrics(summary);
+  const rows = Object.entries(summary).map(([table, counts]) => ({
+    table,
+    counts,
+  }));
+  const columns = getSummaryColumns(getSummaryMetrics(summary));
+  const table = useTable<DataImportSummaryRow>(rows, columns);
 
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-semibold">Summary</h3>
-      <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Table</TableHead>
-              {metrics.map((metric) => (
-                <TableHead key={metric} className="text-right">
-                  {camelCaseToTitle(metric)}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tables.map(([table, counts]) => (
-              <TableRow key={table}>
-                <TableCell className="font-medium">
-                  {camelCaseToTitle(table)}
-                </TableCell>
-                {metrics.map((metric) => (
-                  <TableCell key={metric} className="text-right">
-                    {counts[metric] ?? "-"}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <CommonTable<DataImportSummaryRow> table={table} />
     </section>
   );
+}
+
+function getIssueColumns(): ColumnDef<ApiDataImportIssue>[] {
+  return [
+    { accessorKey: "sheet", header: "Sheet" },
+    { accessorKey: "row", header: "Row" },
+    {
+      id: "column",
+      header: "Column",
+      cell: ({ row }) => row.original.column ?? "-",
+    },
+    { id: "key", header: "Key", cell: ({ row }) => row.original.key ?? "-" },
+    {
+      id: "message",
+      header: "Message",
+      cell: ({ row }) => (
+        <span className="whitespace-normal">{row.original.message}</span>
+      ),
+    },
+  ];
 }
 
 interface ImportIssuesProps {
@@ -105,6 +133,8 @@ interface ImportIssuesProps {
 }
 
 function ImportIssues({ issues, issueCount }: ImportIssuesProps) {
+  const table = useTable<ApiDataImportIssue>(issues, getIssueColumns());
+
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-semibold">Issues</h3>
@@ -113,42 +143,10 @@ function ImportIssues({ issues, issueCount }: ImportIssuesProps) {
           Showing the first {issues.length} of {issueCount} issues.
         </p>
       )}
-      <div className="max-h-80 overflow-y-auto rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Sheet</TableHead>
-              <TableHead>Row</TableHead>
-              <TableHead>Column</TableHead>
-              <TableHead>Key</TableHead>
-              <TableHead>Message</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {issues.map((issue, index) => (
-              <TableRow key={`${issue.sheet}-${issue.row}-${index}`}>
-                <TableCell>{issue.sheet}</TableCell>
-                <TableCell>{issue.row}</TableCell>
-                <TableCell>{issue.column ?? "-"}</TableCell>
-                <TableCell>{issue.key ?? "-"}</TableCell>
-                <TableCell className="whitespace-normal">
-                  {issue.message}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+      <CommonTable<ApiDataImportIssue>
+        table={table}
+        className="max-h-80 overflow-auto"
+      />
     </section>
   );
-}
-
-function getSummaryMetrics(summary: ImportSummaryProps["summary"]) {
-  const metrics = new Set<string>();
-
-  for (const counts of Object.values(summary)) {
-    for (const metric of Object.keys(counts)) metrics.add(metric);
-  }
-
-  return [...metrics];
 }

@@ -9,7 +9,9 @@ export enum DataTransferStatus {
   FAILED = "failed",
 }
 
-export const XLSX_FILE_EXTENSION = ".xlsx";
+export enum FILE_EXTENSION {
+  XLSX = ".xlsx",
+}
 
 export const DATA_IMPORT_POLL_INTERVAL = 2000;
 

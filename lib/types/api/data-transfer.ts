@@ -10,6 +10,13 @@ export type ApiDataImportIssue = z.infer<typeof dataImportIssueApiSchema>;
 
 export type ApiDataImport = z.infer<typeof dataImportApiSchema>;
 
+export type DataImportSummary = NonNullable<ApiDataImport["summary"]>;
+
+export interface DataImportSummaryRow {
+  table: string;
+  counts: Record<string, number>;
+}
+
 export interface DownloadedFile {
   blob: Blob;
   fileName: string;

@@ -16,7 +16,7 @@ import { downloadDataImportTemplate } from "@/lib/api/data-transfer";
 import {
   DATA_TRANSFER_CONFIG,
   DataTransferStatus,
-  XLSX_FILE_EXTENSION,
+  FILE_EXTENSION,
 } from "@/lib/constants/data-transfer";
 import { dataImportFileSchema } from "@/lib/schemas/data-transfer";
 import { ImportModalProps } from "@/lib/types/common-components";
@@ -98,7 +98,7 @@ export function ImportModal({
         title={title ?? `Import ${label}`}
         subtitle={
           description ??
-          `Upload an ${XLSX_FILE_EXTENSION} workbook to create or update ${label.toLowerCase()}.`
+          `Upload an ${FILE_EXTENSION.XLSX} workbook to create or update ${label.toLowerCase()}.`
         }
       />
 
@@ -107,8 +107,8 @@ export function ImportModal({
           <section className="space-y-4">
             <FileUpload
               label="Choose a file to import"
-              description={`${XLSX_FILE_EXTENSION} only · up to ${formatFileSize(maxFileSize)} · at most ${maxRows} rows`}
-              accept={XLSX_FILE_EXTENSION}
+              description={`${FILE_EXTENSION.XLSX} only · up to ${formatFileSize(maxFileSize)} · at most ${maxRows} rows`}
+              accept={FILE_EXTENSION.XLSX}
               file={file}
               error={fileError}
               loading={isUploading}
