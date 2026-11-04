@@ -5,7 +5,12 @@ import {
   DataTransferType,
   FILE_EXTENSION,
 } from "@/lib/constants/data-transfer";
-import { dateSchema, idSchema, stringSchema } from "@/lib/schemas/common";
+import {
+  dateSchema,
+  idSchema,
+  stringSchema,
+  urlSchema,
+} from "@/lib/schemas/common";
 import { formatFileSize } from "@/lib/utils";
 
 export function dataImportFileSchema(maxFileSize: number) {
@@ -37,6 +42,10 @@ export const dataImportApiSchema = z.object({
   status: z.enum(DataTransferStatus),
   totalRows: z.number(),
   issueCount: z.number(),
+  importedRows: z.number(),
+  errorRows: z.number(),
+  importedFileUrl: urlSchema({ name: "Imported File URL" }),
+  errorFileUrl: urlSchema({ name: "Error File URL" }),
   summary: z
     .record(stringSchema(), z.record(stringSchema(), z.number()))
     .nullish(),

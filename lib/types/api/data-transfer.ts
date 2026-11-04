@@ -1,6 +1,9 @@
 import z from "zod";
 
-import { DataTransferType } from "@/lib/constants/data-transfer";
+import {
+  DataImportResultFile,
+  DataTransferType,
+} from "@/lib/constants/data-transfer";
 import {
   dataImportApiSchema,
   dataImportIssueApiSchema,
@@ -30,4 +33,9 @@ export interface DataImportUploadPayload {
 export interface DataExportPayload {
   type: DataTransferType;
   query?: Record<string, string>;
+}
+
+export interface DataImportResultFilePayload {
+  url: string;
+  file: DataImportResultFile;
 }

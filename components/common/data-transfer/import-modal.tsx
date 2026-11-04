@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { ImportResult } from "@/components/common/data-transfer/import-result";
 import { FileUpload } from "@/components/common/file-upload";
+import { InfoTooltip } from "@/components/common/info-tooltip";
 import { Modal } from "@/components/common/modal";
 import { ModalHeader } from "@/components/common/modal-header";
 import { Button } from "@/components/ui/button";
@@ -128,6 +129,17 @@ export function ImportModal({
                 Download the sample template
                 {!isTemplateDownloading && <Download className="size-4" />}
               </Button>
+              <InfoTooltip
+                label="About the sample template"
+                content="The template has one sheet per table (Contacts, Emails, Phones, Employment and more) and an Instructions sheet that describes every column. Only the Contacts sheet is required. Keep the sheet names and heading row as they are; the column order does not matter. contact_key links a contact's rows across the sheets."
+              />
+            </p>
+            <p className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+              How are existing {label.toLowerCase()} handled?
+              <InfoTooltip
+                label={`How existing ${label.toLowerCase()} are handled`}
+                content="Each row is matched to an existing contact by its contact_key, email, phone or LinkedIn URL. A matched contact only gets its empty fields filled in, existing values are never overwritten. A row with no match creates a new contact. The same file cannot be uploaded twice."
+              />
             </p>
           </section>
           <DialogFooter>
@@ -155,7 +167,13 @@ export function ImportModal({
           className="flex flex-col items-center gap-3 py-10 text-center"
         >
           <Spinner className="size-8 text-primary" />
-          <p className="font-medium">Importing {dataImport.fileName}…</p>
+          <p className="flex items-center gap-1 font-medium">
+            Importing {dataImport.fileName}…
+            <InfoTooltip
+              label="About the running import"
+              content="The import runs on the server. Closing this window does not stop it, and the list refreshes when it finishes."
+            />
+          </p>
           <p className="text-sm text-muted-foreground">
             {pollError ??
               "This can take up to a minute. You can close this window, the import keeps running."}

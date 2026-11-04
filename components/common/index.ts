@@ -7,6 +7,7 @@ export * from "./detail-field";
 export * from "./file-upload";
 export * from "./html-editor";
 export * from "./media-picker-modal";
+export * from "./info-tooltip";
 export * from "./input-with-label";
 export * from "./keyword-input-with-label";
 export * from "./modal";
