@@ -69,3 +69,5 @@ export enum ContactDetailTab {
 
 // The backend caps page size at 100, which covers any one contact's list.
 export const CONTACT_RELATED_LIST_LIMIT = "100";
+
+export const CONTACT_EXPORT_FILTER_KEYS = ["search", "status", "roleId"];

@@ -11,19 +11,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { cn } from "@/lib/utils";
+
 interface CommonTableProps<T extends RowData> {
   table: TableType<T>;
   isLoading?: boolean;
   errorMessage?: string;
+  className?: string;
 }
 
 export function CommonTable<T extends RowData>({
   table,
   isLoading,
   errorMessage,
+  className,
 }: CommonTableProps<T>) {
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className={cn("overflow-hidden rounded-lg border", className)}>
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (

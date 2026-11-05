@@ -377,3 +377,20 @@ export function splitKeywords(value: string): string[] {
 export function joinKeywords(keywords: string[]): string {
   return keywords.join(", ");
 }
+
+export function camelCaseToTitle(value: string): string {
+  return capitalize(value.replace(/([a-z0-9])([A-Z])/g, "$1 $2"));
+}
+
+export function getFileNameFromContentDisposition(
+  header: string | null,
+  fallback: string,
+): string {
+  const encodedFileName = header?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+
+  if (encodedFileName) {
+    return decodeURIComponent(encodedFileName);
+  }
+
+  return header?.match(/filename="?([^";]+)"?/i)?.[1] ?? fallback;
+}
