@@ -88,11 +88,22 @@ export function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+const HTML_BLOCK_SELECTOR =
+  "p, div, h1, h2, h3, h4, h5, h6, li, blockquote, pre";
+
 export const stripHtml = (htmlString: string): string => {
   if (typeof window === "undefined") return htmlString; // Fallback for Server-Side Rendering pass
   const parser = new DOMParser();
   const doc = parser.parseFromString(htmlString, "text/html");
-  return doc.body.textContent?.trim() || "";
+
+  doc.body
+    .querySelectorAll("br")
+    .forEach((lineBreak) => lineBreak.replaceWith(" "));
+  doc.body
+    .querySelectorAll(HTML_BLOCK_SELECTOR)
+    .forEach((block) => block.append(" "));
+
+  return doc.body.textContent?.replace(/\s+/g, " ").trim() || "";
 };
 
 export function getPathLabelKeyFromPath(path: string): PathLabelKey {
