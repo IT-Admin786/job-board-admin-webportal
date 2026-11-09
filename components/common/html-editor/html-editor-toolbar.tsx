@@ -350,18 +350,16 @@ function MediaSpacingMenu({
   onSpacingChange,
 }: MediaSpacingMenuProps) {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [isCustom, setIsCustom] = React.useState(false);
-  const [customSpacing, setCustomSpacing] = React.useState("");
+  const [customSpacing, setCustomSpacing] = React.useState<number | null>(null);
   const spacingOption = getMediaSpacingOption(spacing);
-  const customSpacingValue = Number(customSpacing);
+  const isCustom = customSpacing !== null;
   const isCustomSpacingValid =
-    customSpacing.trim() !== "" && isValidMediaSpacing(customSpacingValue);
+    customSpacing !== null && isValidMediaSpacing(customSpacing);
 
   const onOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (open) {
-      setIsCustom(spacingOption === MEDIA_SPACING_CUSTOM);
-      setCustomSpacing(String(spacing ?? EditorMediaSpacing.DEFAULT));
+      setCustomSpacing(spacingOption === MEDIA_SPACING_CUSTOM ? spacing : null);
     }
   };
 
@@ -371,11 +369,11 @@ function MediaSpacingMenu({
     }
 
     if (value === MEDIA_SPACING_CUSTOM) {
-      setIsCustom(true);
+      setCustomSpacing(spacing ?? EditorMediaSpacing.DEFAULT);
       return;
     }
 
-    setIsCustom(false);
+    setCustomSpacing(null);
     onSpacingChange(value === MEDIA_SPACING_DEFAULT ? null : Number(value));
   };
 
@@ -383,7 +381,7 @@ function MediaSpacingMenu({
     if (!isCustomSpacingValid) {
       return;
     }
-    onSpacingChange(customSpacingValue);
+    onSpacingChange(customSpacing);
     setIsOpen(false);
   };
 
@@ -438,10 +436,16 @@ function MediaSpacingMenu({
                   min={0}
                   max={EDITOR_MEDIA_SPACING_MAX}
                   step={1}
-                  value={customSpacing}
+                  value={
+                    customSpacing === null || Number.isNaN(customSpacing)
+                      ? ""
+                      : String(customSpacing)
+                  }
                   aria-label="Custom spacing in pixels"
                   aria-invalid={!isCustomSpacingValid}
-                  onChange={(event) => setCustomSpacing(event.target.value)}
+                  onChange={(event) =>
+                    setCustomSpacing(event.target.valueAsNumber)
+                  }
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
                       event.preventDefault();
