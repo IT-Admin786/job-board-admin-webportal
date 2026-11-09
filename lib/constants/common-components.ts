@@ -45,3 +45,25 @@ export const FIELD_VARIANTS = cva(
 // HTML attribute holding the Media library id of an image or video inserted
 // into the rich text editor.
 export const MEDIA_ID_ATTRIBUTE = "data-media-id";
+
+export const EDITOR_DEFAULT_FONT_OPTION = "default";
+
+export const EDITOR_FONT_FAMILY_OPTIONS = [
+  { label: "Arial", value: "Arial, Helvetica, sans-serif" },
+  { label: "Georgia", value: "Georgia, serif" },
+  { label: "Times New Roman", value: '"Times New Roman", Times, serif' },
+  { label: "Verdana", value: "Verdana, Geneva, sans-serif" },
+  { label: "Trebuchet MS", value: '"Trebuchet MS", Helvetica, sans-serif' },
+  { label: "Courier New", value: '"Courier New", Courier, monospace' },
+];
+
+export const EDITOR_FONT_SIZE_OPTIONS = [
+  "12px",
+  "14px",
+  "16px",
+  "18px",
+  "20px",
+  "24px",
+  "30px",
+  "36px",
+];

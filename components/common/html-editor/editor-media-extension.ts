@@ -22,9 +22,18 @@ export enum EditorMediaWidth {
   FULL = "100%",
 }
 
+export enum EditorMediaSpacing {
+  DEFAULT = 16,
+  MEDIUM = 24,
+  LARGE = 32,
+}
+
+export const EDITOR_MEDIA_SPACING_MAX = 96;
+
 export interface EditorMediaLayout {
   align?: EditorMediaAlign | null;
   width?: EditorMediaWidth | null;
+  spacing?: number | null;
 }
 
 export interface EditorMediaAttributes extends EditorMediaLayout {
@@ -81,6 +90,19 @@ const FLOATING_MEDIA_ALIGNS = new Set<EditorMediaAlign | null | undefined>([
   EditorMediaAlign.RIGHT,
 ]);
 
+function parseMediaSpacing(value: string | null): number | null {
+  const spacing = Number(value);
+  return value && Number.isInteger(spacing) && spacing >= 0 ? spacing : null;
+}
+
+function getMediaSpacingAttributes(
+  spacing?: number | null,
+): Record<string, string> {
+  return spacing === null || spacing === undefined
+    ? {}
+    : { "data-spacing": String(spacing), style: `--media-gap: ${spacing}px` };
+}
+
 function parseEnumValue<T extends string>(
   values: Record<string, T>,
   value: string | null,
@@ -103,6 +125,13 @@ export const mediaLayoutAttributes = {
     renderHTML: ({ width }: EditorMediaLayout) =>
       width ? { "data-width": width } : {},
   },
+  spacing: {
+    default: null,
+    parseHTML: (element: HTMLElement) =>
+      parseMediaSpacing(element.getAttribute("data-spacing")),
+    renderHTML: ({ spacing }: EditorMediaLayout) =>
+      getMediaSpacingAttributes(spacing),
+  },
 };
 
 export function getMediaNodeViewLayoutAttributes({
@@ -113,6 +142,9 @@ export function getMediaNodeViewLayoutAttributes({
   return {
     "data-align": node.attrs.align ?? "",
     "data-width": node.attrs.width ?? "",
+    "data-spacing": "",
+    style: "",
+    ...getMediaSpacingAttributes(node.attrs.spacing),
   };
 }
 
@@ -233,6 +265,7 @@ export const EditorMedia = Extension.create<object, EditorMediaStorage>({
           const nextLayout: EditorMediaLayout = {
             align: mediaNode.attrs.align,
             width: mediaNode.attrs.width,
+            spacing: mediaNode.attrs.spacing,
             ...layout,
           };
 

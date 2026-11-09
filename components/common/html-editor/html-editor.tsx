@@ -1,5 +1,6 @@
 "use client";
 
+import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -60,6 +61,9 @@ function HtmlEditor({
           blockquote: variant === "full" ? {} : false,
           link: { openOnClick: false },
         }),
+        TextStyle,
+        FontFamily,
+        FontSize,
         EditorImage,
         EditorVideo,
         EditorYoutube,

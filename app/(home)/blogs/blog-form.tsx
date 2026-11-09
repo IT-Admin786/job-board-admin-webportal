@@ -24,30 +24,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { BlogFormActions } from "@/app/(home)/blogs/blog-form-actions";
 import { BlogJobCategoryField } from "@/app/(home)/blogs/blog-job-category-field";
 import { BlogTagsField } from "@/app/(home)/blogs/blog-tags-field";
 
 import { createBlog, updateBlog } from "@/lib/api/blog-management/blogs";
 import { BLOG_EXCERPT_MAX_LENGTH, PATHS } from "@/lib/constants";
 import {
-  Blog,
   BlogFormValues,
   blogSchema,
   blogsDefaultValues,
 } from "@/lib/schemas/blogs";
-import { BlogRequestPayload, BlogStatus } from "@/lib/types/blog-management";
+import {
+  BlogFormProps,
+  BlogRequestPayload,
+  BlogStatus,
+  FeaturedImagePreview,
+} from "@/lib/types/blog-management";
 import { MediaType } from "@/lib/types/master-management";
 import { debugLog, getApiMessage, slugify, stripHtml } from "@/lib/utils";
 import { getContentMediaIds } from "@/lib/utils/blog-management";
-
-interface BlogFormProps {
-  defaultValues?: Blog;
-}
-
-interface FeaturedImagePreview {
-  name?: string;
-  url: string;
-}
 
 function getFeaturedImagePreview(url?: string | null) {
   return url ? { name: url.split("/").pop(), url } : undefined;
@@ -73,6 +69,8 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
     formState: { isSubmitting },
   } = useForm<BlogFormValues>({
     resolver: zodResolver(blogSchema),
+    mode: "onSubmit",
+    reValidateMode: "onChange",
     defaultValues: defaultValues
       ? {
           ...defaultValues,
@@ -166,10 +164,6 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
 
     toast.success(getApiMessage(response));
     router.push(PATHS.BLOG_MANAGEMENT.BLOGS);
-  };
-
-  const handleOnSubmit = (status: BlogStatus) => {
-    return handleSubmit((values) => onSubmit(values, status));
   };
 
   return (
@@ -438,35 +432,14 @@ const BlogForm = ({ defaultValues }: BlogFormProps) => {
             </Card>
           </div>
         </div>
-        <div className="flex justify-end mt-4">
-          {isEdit && isPublished ? (
-            <Button
-              type="button"
-              loading={isSubmitting}
-              onClick={handleOnSubmit(BlogStatus.PUBLISHED)}
-            >
-              Save Changes
-            </Button>
-          ) : (
-            <div className="space-x-2">
-              <Button
-                type="button"
-                variant="outline"
-                loading={isSubmitting}
-                onClick={handleOnSubmit(BlogStatus.DRAFT)}
-              >
-                Save as Draft
-              </Button>
-              <Button
-                type="button"
-                loading={isSubmitting}
-                onClick={handleOnSubmit(BlogStatus.PUBLISHED)}
-              >
-                Save and Publish
-              </Button>
-            </div>
-          )}
-        </div>
+        <BlogFormActions
+          isPublishedBlog={isEdit && isPublished}
+          isSubmitting={isSubmitting}
+          onValidate={(onValid) => handleSubmit(onValid)}
+          onSave={(status) =>
+            handleSubmit((values) => onSubmit(values, status))()
+          }
+        />
       </form>
       {isMediaPickerOpen && (
         <MediaPickerModal
