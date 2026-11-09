@@ -30,16 +30,7 @@ export interface FeaturedImagePreview {
 
 export type BlogConfirmAction = () => Promise<void> | void;
 
-export interface BlogConfirmConfig extends Pick<
-  ConfirmModalProps,
-  | "title"
-  | "subtitle"
-  | "confirmLabel"
-  | "cancelLabel"
-  | "secondaryLabel"
-  | "showCancel"
-  | "variant"
-> {
+export interface BlogConfirmConfig extends Partial<ConfirmModalProps> {
   action: BlogConfirmAction;
   secondaryAction?: BlogConfirmAction;
 }

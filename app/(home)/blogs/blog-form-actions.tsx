@@ -8,11 +8,6 @@ import { Button } from "@/components/ui/button";
 
 import { PATHS } from "@/lib/constants";
 import {
-  BLOG_DISCARD_CONFIRMATION,
-  BLOG_SAVE_CONFIRMATION,
-  BLOG_UPDATE_CONFIRMATION,
-} from "@/lib/constants/blog-management";
-import {
   BlogConfirmAction,
   BlogConfirmConfig,
   BlogFormActionsProps,
@@ -31,6 +26,7 @@ export function BlogFormActions({
   );
   const [isActionLoading, setIsActionLoading] = useState(false);
   const isBusy = isSubmitting || isActionLoading;
+  const { action, secondaryAction, ...confirmModalProps } = confirmConfig ?? {};
 
   const handleConfirmProceed = async (action?: BlogConfirmAction) => {
     if (!action || isActionLoading) return;
@@ -48,11 +44,18 @@ export function BlogFormActions({
     setConfirmConfig(
       isPublishedBlog
         ? {
-            ...BLOG_UPDATE_CONFIRMATION,
+            title: "Save Changes",
+            subtitle:
+              "Are you sure you want to save these changes? They will be visible on the published blog.",
+            confirmLabel: "Save Changes",
             action: () => onSave(BlogStatus.PUBLISHED),
           }
         : {
-            ...BLOG_SAVE_CONFIRMATION,
+            title: "Save Blog",
+            subtitle:
+              "Do you want to publish this blog now or save it as a draft? Drafts are not visible to readers.",
+            confirmLabel: "Save and Publish",
+            secondaryLabel: "Save as Draft",
             showCancel: false,
             action: () => onSave(BlogStatus.PUBLISHED),
             secondaryAction: () => onSave(BlogStatus.DRAFT),
@@ -62,7 +65,11 @@ export function BlogFormActions({
 
   const handleCancel = () => {
     setConfirmConfig({
-      ...BLOG_DISCARD_CONFIRMATION,
+      title: "Discard Changes",
+      subtitle:
+        "Are you sure you want to discard changes? Any unsaved changes will be lost.",
+      confirmLabel: "Discard",
+      cancelLabel: "Keep Editing",
       variant: "destructive",
       action: () => router.push(PATHS.BLOG_MANAGEMENT.BLOGS),
     });
@@ -88,20 +95,13 @@ export function BlogFormActions({
         </Button>
       </footer>
       <ConfirmModal
+        title=""
+        {...confirmModalProps}
         isOpen={confirmConfig !== null}
         onClose={() => setConfirmConfig(null)}
-        title={confirmConfig?.title ?? ""}
-        subtitle={confirmConfig?.subtitle}
-        confirmLabel={confirmConfig?.confirmLabel}
-        cancelLabel={confirmConfig?.cancelLabel}
-        secondaryLabel={confirmConfig?.secondaryLabel}
-        showCancel={confirmConfig?.showCancel}
-        variant={confirmConfig?.variant}
         isLoading={isActionLoading}
-        onConfirm={() => handleConfirmProceed(confirmConfig?.action)}
-        onSecondaryConfirm={() =>
-          handleConfirmProceed(confirmConfig?.secondaryAction)
-        }
+        onConfirm={() => handleConfirmProceed(action)}
+        onSecondaryConfirm={() => handleConfirmProceed(secondaryAction)}
       />
     </>
   );
