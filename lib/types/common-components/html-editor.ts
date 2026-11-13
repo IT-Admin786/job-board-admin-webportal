@@ -6,6 +6,16 @@ export type HtmlEditorVariantProps = VariantProps<typeof htmlEditorVariants>;
 
 export type InsertableFieldLabels = Record<string, string>;
 
+export type InsertFieldHandler = (
+  fieldPath: string,
+  fieldLabel: string,
+) => void;
+
+export interface InsertableFieldCreator {
+  label: string;
+  onAddNew: (insertField: InsertFieldHandler) => void;
+}
+
 interface HtmlEditorHandle {
   focus: () => void;
 }
@@ -20,6 +30,7 @@ export interface HtmlEditorProps extends HtmlEditorVariantProps {
   editorClassName?: string;
   className?: string;
   insertableFields?: InsertableFieldLabels;
+  insertableFieldCreator?: InsertableFieldCreator;
   allowImageUpload?: boolean;
   allowVideoUpload?: boolean;
   allowYoutubeEmbed?: boolean;

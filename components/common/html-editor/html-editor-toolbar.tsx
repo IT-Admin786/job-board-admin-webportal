@@ -48,6 +48,7 @@ import {
   htmlEditorVariants,
   isMediaWidthAllowed,
 } from "@/components/common/html-editor";
+import { InsertFieldMenu } from "@/components/common/html-editor/insert-field-menu";
 import {
   MediaPickerModal,
   MediaPickerSelection,
@@ -85,7 +86,10 @@ import {
   EDITOR_FONT_SIZE_OPTIONS,
 } from "@/lib/constants";
 import { SvgIcon } from "@/lib/types";
-import { InsertableFieldLabels } from "@/lib/types/common-components";
+import {
+  InsertableFieldCreator,
+  InsertableFieldLabels,
+} from "@/lib/types/common-components";
 import { MediaType } from "@/lib/types/master-management";
 import { getYoutubeEmbedUrl } from "@/lib/utils";
 
@@ -94,6 +98,7 @@ interface HtmlEditorToolbarProps extends VariantProps<
 > {
   editor: Editor | null;
   insertableFields?: InsertableFieldLabels;
+  insertableFieldCreator?: InsertableFieldCreator;
   allowImageUpload?: boolean;
   allowVideoUpload?: boolean;
   allowYoutubeEmbed?: boolean;
@@ -489,6 +494,7 @@ function HtmlEditorToolbar({
   editor,
   variant = "simple",
   insertableFields,
+  insertableFieldCreator,
   allowImageUpload = false,
   allowVideoUpload = false,
   allowYoutubeEmbed = false,
@@ -1015,29 +1021,42 @@ function HtmlEditorToolbar({
           />
         )}
 
-        {insertableFields && Object.keys(insertableFields).length > 0 && (
+        {insertableFieldCreator && (
           <>
             <Separator orientation="vertical" className="h-6" />
-
-            <ActionMenu
-              icon={Variable}
-              ariaLabel="Insert Field"
-              align="start"
-              tooltip="Insert Field"
-              options={Object.entries(insertableFields).map(
-                ([fieldPath, fieldLabel]) => ({
-                  label: fieldLabel,
-                  onClick: () =>
-                    editor
-                      .chain()
-                      .focus()
-                      .insertFieldChip({ fieldPath, fieldLabel })
-                      .run(),
-                }),
-              )}
+            <InsertFieldMenu
+              editor={editor}
+              insertableFields={insertableFields}
+              creator={insertableFieldCreator}
             />
           </>
         )}
+
+        {!insertableFieldCreator &&
+          insertableFields &&
+          Object.keys(insertableFields).length > 0 && (
+            <>
+              <Separator orientation="vertical" className="h-6" />
+
+              <ActionMenu
+                icon={Variable}
+                ariaLabel="Insert Field"
+                align="start"
+                tooltip="Insert Field"
+                options={Object.entries(insertableFields).map(
+                  ([fieldPath, fieldLabel]) => ({
+                    label: fieldLabel,
+                    onClick: () =>
+                      editor
+                        .chain()
+                        .focus()
+                        .insertFieldChip({ fieldPath, fieldLabel })
+                        .run(),
+                  }),
+                )}
+              />
+            </>
+          )}
 
         <Separator orientation="vertical" className="h-6" />
 
