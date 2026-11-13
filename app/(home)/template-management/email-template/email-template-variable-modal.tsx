@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
@@ -29,19 +28,11 @@ export function EmailTemplateVariableModal({
   onClose,
   ...props
 }: EmailTemplateVariableModalProps) {
-  const variableSchema = useMemo(
-    () =>
-      emailTemplateVariableSchema.refine(
-        ({ name }) => !existingVariableNames.includes(name),
-        { path: ["name"], message: "This variable already exists" },
-      ),
-    [existingVariableNames],
-  );
-
-  const { handleSubmit, control, reset } = useForm<EmailTemplateVariable>({
-    resolver: zodResolver(variableSchema),
-    defaultValues: emailTemplateVariableDefaultValue,
-  });
+  const { handleSubmit, control, reset, setError } =
+    useForm<EmailTemplateVariable>({
+      resolver: zodResolver(emailTemplateVariableSchema),
+      defaultValues: emailTemplateVariableDefaultValue,
+    });
 
   const handleClose = () => {
     reset(emailTemplateVariableDefaultValue);
@@ -49,6 +40,11 @@ export function EmailTemplateVariableModal({
   };
 
   const onSubmit = (variable: EmailTemplateVariable) => {
+    if (existingVariableNames.includes(variable.name)) {
+      setError("name", { message: "This variable already exists" });
+      return;
+    }
+
     onSave(variable);
     handleClose();
   };
