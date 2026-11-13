@@ -46,6 +46,7 @@ function HtmlEditor({
   className,
   editorClassName,
   insertableFields,
+  insertableFieldCreator,
   allowImageUpload = false,
   allowVideoUpload = false,
   allowYoutubeEmbed = false,
@@ -132,6 +133,7 @@ function HtmlEditor({
         editor={editor}
         variant={variant}
         insertableFields={insertableFields}
+        insertableFieldCreator={insertableFieldCreator}
         allowImageUpload={allowImageUpload}
         allowVideoUpload={allowVideoUpload}
         allowYoutubeEmbed={allowYoutubeEmbed}
