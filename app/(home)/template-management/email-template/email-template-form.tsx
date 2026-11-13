@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -30,7 +30,6 @@ import {
   updateEmailTemplate,
 } from "@/lib/api/template-management/email-templates";
 import { PATHS } from "@/lib/constants";
-import { EMAIL_TEMPLATE_VARIABLE_NAME_REGEX } from "@/lib/constants/email-template";
 import {
   ApiEmailTemplate,
   emailTemplateDefaultValue,
@@ -40,7 +39,6 @@ import {
 } from "@/lib/schemas/template-management/email-template";
 import {
   InsertableFieldCreator,
-  InsertableFieldLabels,
   InsertFieldHandler,
 } from "@/lib/types/common-components";
 import { getApiMessage } from "@/lib/utils";
@@ -73,22 +71,9 @@ export function EmailTemplateForm({ defaultValues }: EmailTemplateFormProps) {
 
   const variablesFieldArray = useFieldArray({ control, name: "variables" });
 
-  const [variables] = useWatch({
-    control,
-    name: ["variables"],
-  });
-
-  const variableNames = useMemo(
-    () =>
-      [...new Set(variables.map((variable) => variable.name))].filter((name) =>
-        EMAIL_TEMPLATE_VARIABLE_NAME_REGEX.test(name),
-      ),
-    [variables],
-  );
-
-  const insertableFields = useMemo<InsertableFieldLabels>(
-    () => Object.fromEntries(variableNames.map((name) => [name, name])),
-    [variableNames],
+  const variables = useWatch({ control, name: "variables" });
+  const insertableFields = Object.fromEntries(
+    variables.map(({ name }) => [name, name]),
   );
 
   const [pendingVariableInsert, setPendingVariableInsert] =
@@ -137,13 +122,11 @@ export function EmailTemplateForm({ defaultValues }: EmailTemplateFormProps) {
   useEffect(() => {
     if (isEdit) {
       reset({
-        name: defaultValues.name,
+        ...defaultValues,
         description: defaultValues.description ?? "",
-        subject: defaultValues.subject,
         html: placeholdersToFieldChips(defaultValues.html),
-        text: defaultValues.text ?? "",
-        variables: defaultValues.variables,
         deactivated: Boolean(defaultValues.deactivatedAt),
+        text: defaultValues.text ?? "",
       });
     }
   }, [defaultValues, isEdit, reset]);
@@ -278,7 +261,7 @@ export function EmailTemplateForm({ defaultValues }: EmailTemplateFormProps) {
       <EmailTemplateVariableModal
         isOpen={pendingVariableInsert !== null}
         onClose={() => setPendingVariableInsert(null)}
-        existingVariableNames={variableNames}
+        existingVariableNames={Object.keys(insertableFields)}
         onSave={onVariableModalSave}
       />
     </div>
