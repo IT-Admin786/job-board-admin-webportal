@@ -1,5 +1,6 @@
 "use client";
 
+import { FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -45,6 +46,7 @@ function HtmlEditor({
   className,
   editorClassName,
   insertableFields,
+  insertableFieldCreator,
   allowImageUpload = false,
   allowVideoUpload = false,
   allowYoutubeEmbed = false,
@@ -60,6 +62,9 @@ function HtmlEditor({
           blockquote: variant === "full" ? {} : false,
           link: { openOnClick: false },
         }),
+        TextStyle,
+        FontFamily,
+        FontSize,
         EditorImage,
         EditorVideo,
         EditorYoutube,
@@ -128,6 +133,7 @@ function HtmlEditor({
         editor={editor}
         variant={variant}
         insertableFields={insertableFields}
+        insertableFieldCreator={insertableFieldCreator}
         allowImageUpload={allowImageUpload}
         allowVideoUpload={allowVideoUpload}
         allowYoutubeEmbed={allowYoutubeEmbed}

@@ -1,4 +1,6 @@
-import type { BlogFormValues } from "@/lib/schemas/blogs";
+import type { ConfirmModalProps } from "@/components/common";
+
+import type { Blog, BlogFormValues } from "@/lib/schemas/blogs";
 
 export enum BlogStatus {
   ALL = "all",
@@ -15,4 +17,27 @@ export interface BlogRequestPayload extends Omit<
   tagIds?: string[];
   contentMediaIds?: string[];
   removeFeaturedMedia?: boolean;
+}
+
+export interface BlogFormProps {
+  defaultValues?: Blog;
+}
+
+export interface FeaturedImagePreview {
+  name?: string;
+  url: string;
+}
+
+export type BlogConfirmAction = () => Promise<void> | void;
+
+export interface BlogConfirmConfig extends Partial<ConfirmModalProps> {
+  action: BlogConfirmAction;
+  secondaryAction?: BlogConfirmAction;
+}
+
+export interface BlogFormActionsProps {
+  isPublishedBlog: boolean;
+  isSubmitting: boolean;
+  onValidate: (onValid: () => void) => () => Promise<void>;
+  onSave: (status: BlogStatus) => Promise<void>;
 }

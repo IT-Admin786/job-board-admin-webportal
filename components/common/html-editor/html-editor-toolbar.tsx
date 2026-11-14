@@ -3,7 +3,10 @@
 import { useEditorState, type Editor } from "@tiptap/react";
 import { VariantProps } from "class-variance-authority";
 import {
+  ALargeSmall,
   Bold,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   Heading1,
@@ -18,10 +21,12 @@ import {
   Quote,
   Redo2,
   Scaling,
+  SquareSquare,
   Strikethrough,
   TextAlignCenter,
   TextAlignEnd,
   TextAlignStart,
+  Type,
   Underline,
   Undo2,
   Variable,
@@ -31,9 +36,11 @@ import * as React from "react";
 
 import { ActionMenu } from "@/components/common/action-menu";
 import {
+  EDITOR_MEDIA_SPACING_MAX,
   EditorMediaAlign,
   EditorMediaLayout,
   EditorMediaNode,
+  EditorMediaSpacing,
   EditorMediaWidth,
   getEditorMediaSources,
   getSelectedMediaNode,
@@ -41,6 +48,7 @@ import {
   htmlEditorVariants,
   isMediaWidthAllowed,
 } from "@/components/common/html-editor";
+import { InsertFieldMenu } from "@/components/common/html-editor/insert-field-menu";
 import {
   MediaPickerModal,
   MediaPickerSelection,
@@ -72,8 +80,16 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
+import {
+  EDITOR_DEFAULT_FONT_OPTION,
+  EDITOR_FONT_FAMILY_OPTIONS,
+  EDITOR_FONT_SIZE_OPTIONS,
+} from "@/lib/constants";
 import { SvgIcon } from "@/lib/types";
-import { InsertableFieldLabels } from "@/lib/types/common-components";
+import {
+  InsertableFieldCreator,
+  InsertableFieldLabels,
+} from "@/lib/types/common-components";
 import { MediaType } from "@/lib/types/master-management";
 import { getYoutubeEmbedUrl } from "@/lib/utils";
 
@@ -82,6 +98,7 @@ interface HtmlEditorToolbarProps extends VariantProps<
 > {
   editor: Editor | null;
   insertableFields?: InsertableFieldLabels;
+  insertableFieldCreator?: InsertableFieldCreator;
   allowImageUpload?: boolean;
   allowVideoUpload?: boolean;
   allowYoutubeEmbed?: boolean;
@@ -101,6 +118,84 @@ function ToolbarTooltip({ label, children }: ToolbarTooltipProps) {
   );
 }
 
+const TOOLBAR_SCROLL_RATIO = 0.6;
+
+interface ToolbarScrollAreaProps {
+  children: React.ReactNode;
+}
+
+function ToolbarScrollArea({ children }: ToolbarScrollAreaProps) {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
+  const [canScrollRight, setCanScrollRight] = React.useState(false);
+
+  const updateScrollState = React.useCallback(() => {
+    const scrollElement = scrollRef.current;
+    if (!scrollElement) {
+      return;
+    }
+
+    const { scrollLeft, clientWidth, scrollWidth } = scrollElement;
+    setCanScrollLeft(scrollLeft > 0);
+    setCanScrollRight(Math.ceil(scrollLeft + clientWidth) < scrollWidth);
+  }, []);
+
+  React.useEffect(() => {
+    const resizeObserver = new ResizeObserver(updateScrollState);
+    [scrollRef.current, contentRef.current].forEach(
+      (element) => element && resizeObserver.observe(element),
+    );
+    return () => resizeObserver.disconnect();
+  }, [updateScrollState]);
+
+  const scrollToolbar = (direction: 1 | -1) => {
+    const scrollElement = scrollRef.current;
+    scrollElement?.scrollBy({
+      left: direction * scrollElement.clientWidth * TOOLBAR_SCROLL_RATIO,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <div className="flex items-center">
+      {canScrollLeft && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Scroll toolbar left"
+          className="ml-1.5 shrink-0"
+          onClick={() => scrollToolbar(-1)}
+        >
+          <ChevronLeft />
+        </Button>
+      )}
+      <div
+        ref={scrollRef}
+        className="html-editor-toolbar min-w-0 flex-1 overflow-x-auto"
+        onScroll={updateScrollState}
+      >
+        <div ref={contentRef} className="flex w-max items-center gap-1 p-1.5">
+          {children}
+        </div>
+      </div>
+      {canScrollRight && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Scroll toolbar right"
+          className="mr-1.5 shrink-0"
+          onClick={() => scrollToolbar(1)}
+        >
+          <ChevronRight />
+        </Button>
+      )}
+    </div>
+  );
+}
+
 const MEDIA_LAYOUT_NONE = "none";
 const MEDIA_LAYOUT_EMPTY_MESSAGE =
   "Select a photo or video in the editor first, then choose an option here.";
@@ -110,6 +205,7 @@ interface ToolbarMenuOption {
   label: string;
   icon?: SvgIcon;
   disabled?: boolean;
+  style?: React.CSSProperties;
 }
 
 interface ToolbarMenuProps {
@@ -153,16 +249,19 @@ function ToolbarMenu({
           </DropdownMenuLabel>
         ) : (
           <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
-            {options.map(({ value, label, icon: OptionIcon, disabled }) => (
-              <DropdownMenuRadioItem
-                key={value}
-                value={value}
-                disabled={disabled}
-              >
-                {OptionIcon && <OptionIcon />}
-                {label}
-              </DropdownMenuRadioItem>
-            ))}
+            {options.map(
+              ({ value, label, icon: OptionIcon, disabled, style }) => (
+                <DropdownMenuRadioItem
+                  key={value}
+                  value={value}
+                  disabled={disabled}
+                  style={style}
+                >
+                  {OptionIcon && <OptionIcon />}
+                  {label}
+                </DropdownMenuRadioItem>
+              ),
+            )}
           </DropdownMenuRadioGroup>
         )}
       </DropdownMenuContent>
@@ -191,6 +290,192 @@ const MEDIA_ALIGN_OPTIONS: ToolbarMenuOption[] = [
   },
 ];
 
+const FONT_FAMILY_OPTIONS: ToolbarMenuOption[] = [
+  { value: EDITOR_DEFAULT_FONT_OPTION, label: "Default" },
+  ...EDITOR_FONT_FAMILY_OPTIONS.map(({ label, value }) => ({
+    value,
+    label,
+    style: { fontFamily: value },
+  })),
+];
+
+const FONT_SIZE_OPTIONS: ToolbarMenuOption[] = [
+  { value: EDITOR_DEFAULT_FONT_OPTION, label: "Default" },
+  ...EDITOR_FONT_SIZE_OPTIONS.map((size) => ({ value: size, label: size })),
+];
+
+const MEDIA_SPACING_DEFAULT = "default";
+const MEDIA_SPACING_CUSTOM = "custom";
+
+const MEDIA_SPACING_OPTIONS = [
+  {
+    value: MEDIA_SPACING_DEFAULT,
+    label: "Default",
+    spacing: EditorMediaSpacing.DEFAULT,
+  },
+  {
+    value: String(EditorMediaSpacing.MEDIUM),
+    label: "Medium",
+    spacing: EditorMediaSpacing.MEDIUM,
+  },
+  {
+    value: String(EditorMediaSpacing.LARGE),
+    label: "Large",
+    spacing: EditorMediaSpacing.LARGE,
+  },
+];
+
+function getMediaSpacingOption(spacing: number | null): string {
+  if (spacing === null) {
+    return MEDIA_SPACING_DEFAULT;
+  }
+  return (
+    MEDIA_SPACING_OPTIONS.find((option) => option.spacing === spacing)?.value ??
+    MEDIA_SPACING_CUSTOM
+  );
+}
+
+function isValidMediaSpacing(spacing: number): boolean {
+  return (
+    Number.isInteger(spacing) &&
+    spacing >= 0 &&
+    spacing <= EDITOR_MEDIA_SPACING_MAX
+  );
+}
+
+interface MediaSpacingMenuProps {
+  spacing: number | null;
+  emptyMessage?: string;
+  onSpacingChange: (spacing: number | null) => void;
+}
+
+function MediaSpacingMenu({
+  spacing,
+  emptyMessage,
+  onSpacingChange,
+}: MediaSpacingMenuProps) {
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [customSpacing, setCustomSpacing] = React.useState<number | null>(null);
+  const spacingOption = getMediaSpacingOption(spacing);
+  const isCustom = customSpacing !== null;
+  const isCustomSpacingValid =
+    customSpacing !== null && isValidMediaSpacing(customSpacing);
+
+  const onOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (open) {
+      setCustomSpacing(spacingOption === MEDIA_SPACING_CUSTOM ? spacing : null);
+    }
+  };
+
+  const onOptionChange = (value: string) => {
+    if (!value) {
+      return;
+    }
+
+    if (value === MEDIA_SPACING_CUSTOM) {
+      setCustomSpacing(spacing ?? EditorMediaSpacing.DEFAULT);
+      return;
+    }
+
+    setCustomSpacing(null);
+    onSpacingChange(value === MEDIA_SPACING_DEFAULT ? null : Number(value));
+  };
+
+  const onApplyCustomSpacing = () => {
+    if (!isCustomSpacingValid) {
+      return;
+    }
+    onSpacingChange(customSpacing);
+    setIsOpen(false);
+  };
+
+  return (
+    <Popover open={isOpen} onOpenChange={onOpenChange}>
+      <ToolbarTooltip label="Media Spacing">
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Media Spacing"
+          >
+            <SquareSquare />
+          </Button>
+        </PopoverTrigger>
+      </ToolbarTooltip>
+      <PopoverContent
+        align="start"
+        className="w-auto"
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        {emptyMessage ? (
+          <p className="max-w-56 text-sm text-muted-foreground">
+            {emptyMessage}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">Space between media and text</p>
+            <ToggleGroup
+              type="single"
+              size="sm"
+              variant="outline"
+              value={isCustom ? MEDIA_SPACING_CUSTOM : spacingOption}
+              onValueChange={onOptionChange}
+            >
+              {MEDIA_SPACING_OPTIONS.map(({ value, label, spacing }) => (
+                <ToolbarTooltip key={value} label={`${spacing}px`}>
+                  <ToggleGroupItem value={value} aria-label={label}>
+                    {label}
+                  </ToggleGroupItem>
+                </ToolbarTooltip>
+              ))}
+              <ToggleGroupItem value={MEDIA_SPACING_CUSTOM} aria-label="Custom">
+                Custom
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {isCustom && (
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={0}
+                  max={EDITOR_MEDIA_SPACING_MAX}
+                  step={1}
+                  value={
+                    customSpacing === null || Number.isNaN(customSpacing)
+                      ? ""
+                      : String(customSpacing)
+                  }
+                  aria-label="Custom spacing in pixels"
+                  aria-invalid={!isCustomSpacingValid}
+                  onChange={(event) =>
+                    setCustomSpacing(event.target.valueAsNumber)
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      onApplyCustomSpacing();
+                    }
+                  }}
+                />
+                <span className="text-sm text-muted-foreground">px</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!isCustomSpacingValid}
+                  onClick={onApplyCustomSpacing}
+                >
+                  Apply
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function getMediaWidthOptions(nodeName: string): ToolbarMenuOption[] {
   return [
     { value: MEDIA_LAYOUT_NONE, label: "Original" },
@@ -209,6 +494,7 @@ function HtmlEditorToolbar({
   editor,
   variant = "simple",
   insertableFields,
+  insertableFieldCreator,
   allowImageUpload = false,
   allowVideoUpload = false,
   allowYoutubeEmbed = false,
@@ -257,9 +543,16 @@ function HtmlEditorToolbar({
       }
 
       const selectedMedia = getSelectedMediaNode(editor.state.selection);
+      const textStyle = editor.getAttributes("textStyle");
 
       return {
         heading,
+        fontFamily:
+          (textStyle.fontFamily as string | undefined) ??
+          EDITOR_DEFAULT_FONT_OPTION,
+        fontSize:
+          (textStyle.fontSize as string | undefined) ??
+          EDITOR_DEFAULT_FONT_OPTION,
         activeMarks,
         activeBlocks,
         isLink: editor.isActive("link"),
@@ -271,6 +564,7 @@ function HtmlEditorToolbar({
           (selectedMedia?.attrs.align as EditorMediaAlign | null) ?? null,
         mediaWidth:
           (selectedMedia?.attrs.width as EditorMediaWidth | null) ?? null,
+        mediaSpacing: (selectedMedia?.attrs.spacing as number | null) ?? null,
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
       };
@@ -308,6 +602,24 @@ function HtmlEditorToolbar({
       .focus()
       .toggleHeading({ level: Number(value) as 1 | 2 | 3 })
       .run();
+  };
+
+  const onFontFamilyChange = (fontFamily: string) => {
+    const chain = editor.chain().focus();
+    if (fontFamily === EDITOR_DEFAULT_FONT_OPTION) {
+      chain.unsetFontFamily().run();
+    } else {
+      chain.setFontFamily(fontFamily).run();
+    }
+  };
+
+  const onFontSizeChange = (fontSize: string) => {
+    const chain = editor.chain().focus();
+    if (fontSize === EDITOR_DEFAULT_FONT_OPTION) {
+      chain.unsetFontSize().run();
+    } else {
+      chain.setFontSize(fontSize).run();
+    }
   };
 
   const onApplyLink = () => {
@@ -348,7 +660,10 @@ function HtmlEditorToolbar({
     onYoutubePopoverOpenChange(false);
   };
 
-  const onMediaLayoutChange = (key: keyof EditorMediaLayout, value: string) =>
+  const onMediaLayoutChange = (
+    key: Exclude<keyof EditorMediaLayout, "spacing">,
+    value: string,
+  ) =>
     editor
       .chain()
       .focus()
@@ -374,7 +689,7 @@ function HtmlEditorToolbar({
 
   return (
     <TooltipProvider>
-      <div className="flex flex-wrap items-center gap-1 p-1.5">
+      <ToolbarScrollArea>
         {isFull && (
           <>
             <ToggleGroup
@@ -405,6 +720,22 @@ function HtmlEditorToolbar({
                 </ToggleGroupItem>
               </ToolbarTooltip>
             </ToggleGroup>
+            <Separator orientation="vertical" className="h-6" />
+
+            <ToolbarMenu
+              label="Font Family"
+              icon={Type}
+              value={state.fontFamily}
+              options={FONT_FAMILY_OPTIONS}
+              onValueChange={onFontFamilyChange}
+            />
+            <ToolbarMenu
+              label="Font Size"
+              icon={ALargeSmall}
+              value={state.fontSize}
+              options={FONT_SIZE_OPTIONS}
+              onValueChange={onFontSizeChange}
+            />
             <Separator orientation="vertical" className="h-6" />
           </>
         )}
@@ -667,6 +998,15 @@ function HtmlEditorToolbar({
               }
               onValueChange={(width) => onMediaLayoutChange("width", width)}
             />
+            <MediaSpacingMenu
+              spacing={state.mediaSpacing}
+              emptyMessage={
+                state.selectedMediaName ? undefined : MEDIA_LAYOUT_EMPTY_MESSAGE
+              }
+              onSpacingChange={(spacing) =>
+                editor.chain().focus().setMediaLayout({ spacing }).run()
+              }
+            />
           </>
         )}
 
@@ -681,29 +1021,42 @@ function HtmlEditorToolbar({
           />
         )}
 
-        {insertableFields && Object.keys(insertableFields).length > 0 && (
+        {insertableFieldCreator && (
           <>
             <Separator orientation="vertical" className="h-6" />
-
-            <ActionMenu
-              icon={Variable}
-              ariaLabel="Insert Field"
-              align="start"
-              tooltip="Insert Field"
-              options={Object.entries(insertableFields).map(
-                ([fieldPath, fieldLabel]) => ({
-                  label: fieldLabel,
-                  onClick: () =>
-                    editor
-                      .chain()
-                      .focus()
-                      .insertFieldChip({ fieldPath, fieldLabel })
-                      .run(),
-                }),
-              )}
+            <InsertFieldMenu
+              editor={editor}
+              insertableFields={insertableFields}
+              creator={insertableFieldCreator}
             />
           </>
         )}
+
+        {!insertableFieldCreator &&
+          insertableFields &&
+          Object.keys(insertableFields).length > 0 && (
+            <>
+              <Separator orientation="vertical" className="h-6" />
+
+              <ActionMenu
+                icon={Variable}
+                ariaLabel="Insert Field"
+                align="start"
+                tooltip="Insert Field"
+                options={Object.entries(insertableFields).map(
+                  ([fieldPath, fieldLabel]) => ({
+                    label: fieldLabel,
+                    onClick: () =>
+                      editor
+                        .chain()
+                        .focus()
+                        .insertFieldChip({ fieldPath, fieldLabel })
+                        .run(),
+                  }),
+                )}
+              />
+            </>
+          )}
 
         <Separator orientation="vertical" className="h-6" />
 
@@ -733,7 +1086,7 @@ function HtmlEditorToolbar({
             </Button>
           </ToolbarTooltip>
         </div>
-      </div>
+      </ToolbarScrollArea>
     </TooltipProvider>
   );
 }
