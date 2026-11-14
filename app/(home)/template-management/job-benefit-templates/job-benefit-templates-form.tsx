@@ -11,6 +11,7 @@ import { HtmlEditorWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { PageHeading } from "@/components/common/page-heading";
 import { SwitchInput } from "@/components/common/switch-input";
+import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
@@ -80,6 +81,7 @@ export function JobBenefitTemplateForm({
     if (isEdit) {
       reset({
         name: defaultValues.name,
+        description: defaultValues.description,
         content: defaultValues.content,
         deactivated: Boolean(defaultValues.deactivatedAt),
       });
@@ -113,6 +115,26 @@ export function JobBenefitTemplateForm({
                     }}
                     required
                     containerClassName="lg:col-span-8 md:col-span-8 col-span-8"
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+              <Controller
+                name="description"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <TextareaWithLabel
+                    label="Description"
+                    required
+                    className="lg:col-span-8 md:col-span-8 col-span-8"
+                    textareaProps={{
+                      ...field,
+                      rows: 2,
+                      maxLength: 255,
+                      placeholder:
+                        "A one-line summary employers see when choosing this template",
+                      disabled: isSubmitting,
+                    }}
                     error={fieldState.error?.message}
                   />
                 )}

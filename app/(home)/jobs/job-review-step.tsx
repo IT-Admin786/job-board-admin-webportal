@@ -184,23 +184,6 @@ export function JobReviewStep({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <ReviewHtmlItem label="Description" html={description.description} />
-          <ReviewHtmlItem
-            label="Responsibilities"
-            html={description.responsibilities}
-          />
-          <ReviewHtmlItem
-            label="Requirements"
-            html={description.requirements}
-          />
-          <ReviewHtmlItem label="Benefits" html={description.benefits} />
-          <ReviewHtmlItem
-            label="Preferred Qualifications"
-            html={description.preferredQualifications}
-          />
-          <ReviewItem
-            label="Expected Hours"
-            value={description.expectedHours as number | null | undefined}
-          />
         </CardContent>
       </Card>
 
@@ -233,6 +216,10 @@ export function JobReviewStep({
               JOB_SHOW_PAY_BY_OPTIONS,
               compensation.showPayBy,
             )}
+          />
+          <ReviewItem
+            label="Expected Hours"
+            value={compensation.expectedHours as number | null | undefined}
           />
         </CardContent>
       </Card>

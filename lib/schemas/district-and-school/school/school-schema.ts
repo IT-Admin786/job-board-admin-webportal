@@ -34,6 +34,7 @@ export const schoolDefaultValues: SchoolFormValues = {
 
 export const schoolApiSchema = schoolSchema.extend({
   schoolId: idSchema(),
+  verifiedAt: z.coerce.date().nullish(),
   address: addressApiSchema.nullish(),
   district: districtSchema.extend({ districtId: idSchema() }).nullish(),
   website: stringSchema({ name: "Website" })

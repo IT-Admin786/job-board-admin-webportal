@@ -38,20 +38,7 @@ export function useJobForm(job?: ApiJob) {
   const [address, setAddress] = useState<Address | undefined | null>(
     currentJob?.address,
   );
-  const [selectedJobBenefitTemplate, setSelectedJobBenefitTemplate] =
-    useState<string>("");
-  const [selectedJobDescriptionTemplate, setSelectedJobDescriptionTemplate] =
-    useState<string>("");
-  const [
-    selectedJobResponsibilitiesTemplate,
-    setSelectedJobResponsibilitiesTemplate,
-  ] = useState<string>("");
-  const [selectedJobRequirementsTemplate, setSelectedJobRequirementsTemplate] =
-    useState<string>("");
-  const [
-    selectedJobPreferredQualificationsTemplate,
-    setSelectedJobPreferredQualificationsTemplate,
-  ] = useState<string>("");
+  const [selectedJobTemplate, setSelectedJobTemplate] = useState<string>("");
 
   const detailForm = useForm<JobDetails, unknown, JobDetailsOutput>({
     resolver: zodResolver(isEdit ? jobDetailsUpdateSchema : jobDetailsSchema),
@@ -67,14 +54,14 @@ export function useJobForm(job?: ApiJob) {
           ...currentJob,
           description: currentJob.description ?? "",
         })
-      : {
-          expectedHours: null,
-        },
+      : undefined,
   });
 
   const compensationForm = useForm<JobCompensation>({
     resolver: zodResolver(jobCompensationSchema),
-    defaultValues: isEdit ? jobCompensationSchema.parse(currentJob) : undefined,
+    defaultValues: isEdit
+      ? jobCompensationSchema.parse(currentJob)
+      : { expectedHours: null },
   });
 
   const screeningForm = useForm<JobScreeningQuestions>({
@@ -215,15 +202,7 @@ export function useJobForm(job?: ApiJob) {
     stepValidations,
     address,
     setAddress,
-    selectedJobBenefitTemplate,
-    setSelectedJobBenefitTemplate,
-    selectedJobDescriptionTemplate,
-    setSelectedJobDescriptionTemplate,
-    selectedJobResponsibilitiesTemplate,
-    setSelectedJobResponsibilitiesTemplate,
-    selectedJobRequirementsTemplate,
-    setSelectedJobRequirementsTemplate,
-    selectedJobPreferredQualificationsTemplate,
-    setSelectedJobPreferredQualificationsTemplate,
+    selectedJobTemplate,
+    setSelectedJobTemplate,
   };
 }

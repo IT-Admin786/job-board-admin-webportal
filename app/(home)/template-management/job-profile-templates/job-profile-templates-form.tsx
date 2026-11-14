@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -11,23 +11,18 @@ import { HtmlEditorWithLabel, SelectWithLabel } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { PageHeading } from "@/components/common/page-heading";
 import { SwitchInput } from "@/components/common/switch-input";
+import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 
-import {
-  getJobProfileByIdClient,
-  getJobProfilesClient,
-} from "@/lib/api/job-and-applications/job-profiles";
+import { getJobProfilesClient } from "@/lib/api/job-and-applications/job-profiles";
 import {
   createJobProfileTemplate,
   updateJobProfileTemplate,
 } from "@/lib/api/template-management/job-profile-templates";
 import { PATHS } from "@/lib/constants";
-import {
-  JOB_PLACEHOLDER_FIELDS,
-  JOB_PROFILE_TEMPLATE_TYPE_OPTIONS,
-} from "@/lib/constants/template-management";
+import { JOB_PLACEHOLDER_FIELDS } from "@/lib/constants/template-management";
 import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import {
   ApiJobProfileTemplate,
@@ -61,20 +56,14 @@ export function JobProfileTemplateForm({
     reValidateMode: "onSubmit",
   });
 
-  const { data: jobProfileByIdResponse } = useQuery({
-    queryKey: [
-      "template-management-job-profile-by-id",
-      defaultValues?.jobProfileId,
-    ],
-    queryFn: () => getJobProfileByIdClient(defaultValues!.jobProfileId),
-    enabled: isEdit,
-  });
-
   const {
     selectOptions: jobProfileOptions,
     selectedOption: selectedJobProfileOption,
     isLoading: areJobProfilesLoading,
+    isFetching: isFetchingJobProfiles,
     setSearch: setJobProfileSearch,
+    onScroll: onJobProfileListScroll,
+    onValueChange: onJobProfileValueChange,
   } = useApiSelect<ApiJobProfile>({
     queryKey: ["template-management-job-profiles-dropdown"],
     fetchFunction: getJobProfilesClient,
@@ -82,7 +71,14 @@ export function JobProfileTemplateForm({
       label: obj.name,
       value: obj.jobProfileId,
     }),
-    defaultItem: jobProfileByIdResponse?.data,
+    // The template already carries its profile, so the select can show it
+    // before (or without) the profile appearing in the paginated list.
+    defaultOption: defaultValues?.profile
+      ? {
+          label: defaultValues.profile.name,
+          value: defaultValues.profile.jobProfileId,
+        }
+      : null,
   });
 
   const { mutateAsync: createJobProfileTemplateMutation } = useMutation({
@@ -129,22 +125,6 @@ export function JobProfileTemplateForm({
           <CardContent className="space-y-6">
             <FieldSet>
               <Controller
-                name="deactivated"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <SwitchInput
-                    label="Status"
-                    startLabel="Inactive"
-                    className="col-span-12 md:col-span-12 lg:col-span-12"
-                    endLabel="Active"
-                    checked={!field.value}
-                    onCheckedChange={(checked) => field.onChange(!checked)}
-                    disabled={isSubmitting}
-                    error={fieldState.error?.message}
-                  />
-                )}
-              />
-              <Controller
                 name="name"
                 control={control}
                 render={({ field, fieldState }) => (
@@ -169,15 +149,18 @@ export function JobProfileTemplateForm({
                     placeholder="e.g. Special Education Teacher"
                     emptyText="No Job Profiles Found"
                     isLoading={areJobProfilesLoading}
+                    isFetching={isFetchingJobProfiles}
                     containerClassName="md:col-span-6"
                     comboboxProps={{
                       items: jobProfileOptions,
                       filteredItems: jobProfileOptions,
                       onInputValueChange: setJobProfileSearch,
-                      onValueChange: (option) => {
-                        field.onChange(option?.value);
-                      },
+                      onValueChange: (option) =>
+                        onJobProfileValueChange(field.onChange, option),
                       value: selectedJobProfileOption,
+                    }}
+                    comboboxListProps={{
+                      onScroll: onJobProfileListScroll,
                     }}
                     comboInputProps={{
                       showClear: false,
@@ -188,29 +171,40 @@ export function JobProfileTemplateForm({
                   />
                 )}
               />
+
               <Controller
-                name="type"
+                name="deactivated"
                 control={control}
                 render={({ field, fieldState }) => (
-                  <SelectWithLabel
-                    label="Type"
-                    placeholder="e.g. Description"
-                    emptyText="No Types Found"
-                    containerClassName="md:col-span-6"
-                    comboboxProps={{
-                      items: JOB_PROFILE_TEMPLATE_TYPE_OPTIONS,
-                      onValueChange: (option) => {
-                        field.onChange(option?.value);
-                      },
-                      value: JOB_PROFILE_TEMPLATE_TYPE_OPTIONS.find(
-                        (option) => option.value === field.value,
-                      ),
-                    }}
-                    comboInputProps={{
-                      showClear: false,
+                  <SwitchInput
+                    label="Status"
+                    startLabel="Inactive"
+                    endLabel="Active"
+                    checked={!field.value}
+                    onCheckedChange={(checked) => field.onChange(!checked)}
+                    disabled={isSubmitting}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+
+              <Controller
+                name="description"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <TextareaWithLabel
+                    label="Description"
+                    className="md:col-span-12 lg:col-span-12 max-w-sm"
+                    required
+                    textareaProps={{
+                      ...field,
+                      rows: 2,
+                      maxLength: 255,
+                      placeholder:
+                        "A one-line summary employers see when choosing this template",
+                      disabled: isSubmitting,
                     }}
                     error={fieldState.error?.message}
-                    required
                   />
                 )}
               />

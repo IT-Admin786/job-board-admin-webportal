@@ -22,7 +22,6 @@ import {
   deleteJobProfileTemplate,
 } from "@/lib/api/template-management/job-profile-templates";
 import { PATHS } from "@/lib/constants";
-import { JOB_PROFILE_TEMPLATE_TYPE_OPTIONS } from "@/lib/constants/template-management";
 import { ApiJobProfileTemplate } from "@/lib/schemas/template-management/job-profile-template";
 import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
@@ -45,19 +44,6 @@ function getJobProfileTemplateColumns(
     {
       accessorKey: "name",
       header: "Name",
-    },
-    {
-      accessorKey: "type",
-      header: "Type",
-      enableSorting: false,
-      cell: ({ cell }) => {
-        const type = cell.getValue<string>();
-        return (
-          JOB_PROFILE_TEMPLATE_TYPE_OPTIONS.find(
-            (option) => option.value === type,
-          )?.label ?? type
-        );
-      },
     },
     {
       accessorKey: "deactivatedAt",
