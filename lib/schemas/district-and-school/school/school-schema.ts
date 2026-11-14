@@ -1,7 +1,12 @@
 import z from "zod";
 
 import { ALLOWED_NAME_REGEX } from "@/lib/constants";
-import { idSchema, stringSchema, urlSchema } from "@/lib/schemas/common";
+import {
+  dateStringSchema,
+  idSchema,
+  stringSchema,
+  urlSchema,
+} from "@/lib/schemas/common";
 import { addressApiSchema } from "@/lib/schemas/district-and-school/address/address-schema";
 import { districtSchema } from "@/lib/schemas/district-and-school/district/district-schema";
 
@@ -34,7 +39,7 @@ export const schoolDefaultValues: SchoolFormValues = {
 
 export const schoolApiSchema = schoolSchema.extend({
   schoolId: idSchema(),
-  verifiedAt: z.coerce.date().nullish(),
+  verifiedAt: dateStringSchema({ required: false }),
   address: addressApiSchema.nullish(),
   district: districtSchema.extend({ districtId: idSchema() }).nullish(),
   website: stringSchema({ name: "Website" })
