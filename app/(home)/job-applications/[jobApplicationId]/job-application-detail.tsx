@@ -180,21 +180,6 @@ function JobDetailsCard({ job }: JobDetailsCardProps) {
           label="Description"
           value={job.description}
         />
-        <DetailField
-          className="md:col-span-2"
-          label="Responsibilities"
-          value={job.responsibilities}
-        />
-        <DetailField
-          className="md:col-span-2"
-          label="Requirements"
-          value={job.requirements}
-        />
-        <DetailField
-          className="md:col-span-2"
-          label="Benefits"
-          value={job.benefits}
-        />
       </CardContent>
     </Card>
   );

@@ -79,12 +79,6 @@ export type JobDetailsOutput = z.output<typeof jobDetailsSchema>;
 
 const jobDescriptionSchemaPlain = {
   description: htmlSchema({ name: "Description", required: true }),
-  responsibilities: htmlSchema({ required: false }),
-  requirements: htmlSchema({ required: false }),
-  benefits: htmlSchema({ required: false }),
-  preferredQualifications: htmlSchema({ required: false }),
-  workSchedule: htmlSchema({ required: false }),
-  expectedHours: z.coerce.number().min(0).nullish(),
 };
 
 export const jobDescriptionSchema = z.object(jobDescriptionSchemaPlain);
@@ -100,6 +94,7 @@ const jobCompensationSchemaPlain = {
   paymentCycle: z
     .enum(JobPayCycleEnum, "Invalid payment cycle option")
     .nullish(),
+  expectedHours: z.coerce.number().min(0).nullish(),
 };
 
 export const jobCompensationSchema = z

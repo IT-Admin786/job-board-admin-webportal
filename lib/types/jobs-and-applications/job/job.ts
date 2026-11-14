@@ -44,13 +44,8 @@ export enum JobShowPayByEnum {
 
 export interface JobTemplateSelectOption extends SelectOption {
   content: string;
-}
-
-export interface JobProfileTemplateSelectOptions {
-  description: JobTemplateSelectOption[];
-  responsibilities: JobTemplateSelectOption[];
-  requirements: JobTemplateSelectOption[];
-  preferredQualifications: JobTemplateSelectOption[];
+  /** Heading the template is added under; none for the role overview. */
+  heading?: string;
 }
 
 export interface SetSlugOptions {

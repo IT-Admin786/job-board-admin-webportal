@@ -13,7 +13,10 @@ import {
   JOB_SHOW_PAY_BY_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
 import { JobCompensation } from "@/lib/schemas/jobs-and-applications";
-import { onlyPositiveFloat } from "@/lib/utils/validation/number-validation";
+import {
+  onlyPositiveFloat,
+  onlyPositiveInteger,
+} from "@/lib/utils/validation/number-validation";
 
 export function JobCompensationStep() {
   const { control } = useFormContext<JobCompensation>();
@@ -146,6 +149,26 @@ export function JobCompensationStep() {
             />
           );
         }}
+      />
+
+      <Controller
+        name="expectedHours"
+        control={control}
+        render={({ field, fieldState }) => (
+          <InputWithLabel
+            label="Expected Hours"
+            containerClassName="lg:col-span-6"
+            inputProps={{
+              ...field,
+              type: "number",
+              value: field.value as number | undefined | null,
+              placeholder: "e.g. 40",
+              autoComplete: "off",
+              onKeyDown: onlyPositiveInteger,
+            }}
+            error={fieldState.error?.message}
+          />
+        )}
       />
 
       <Controller

@@ -1,13 +1,19 @@
 import z from "zod";
 
-import { htmlSchema, idSchema, nameSchema } from "@/lib/schemas/common";
+import {
+  htmlSchema,
+  idSchema,
+  nameSchema,
+  stringSchema,
+} from "@/lib/schemas/common";
 import { jobProfileApiSchema } from "@/lib/schemas/jobs-and-applications/job-profile";
-import { JobProfileTemplateTypeEnum } from "@/lib/types/template-management/job-profile-template";
 
 const jobProfileTemplatePlainSchema = {
   jobProfileId: idSchema({ name: "Job Profile" }),
   name: nameSchema({ name: "Name", regex: /.*/ }),
-  type: z.enum(JobProfileTemplateTypeEnum, "Please select a valid type"),
+  description: stringSchema({ name: "Description" })
+    .min(1, "Description is required.")
+    .max(255, "Description cannot exceed 255 characters."),
   content: htmlSchema({ name: "Content" }),
 };
 
@@ -24,10 +30,10 @@ export type JobProfileTemplateFormValues = z.infer<
 export const jobProfileTemplateDefaultValue: Partial<JobProfileTemplateFormValues> =
   {
     jobProfileId: "",
-    type: JobProfileTemplateTypeEnum.DESCRIPTION,
     content: "",
     deactivated: false,
     name: "",
+    description: "",
   };
 
 const jobProfileRelationApiSchema = jobProfileApiSchema.omit({

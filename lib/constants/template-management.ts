@@ -1,19 +1,4 @@
 import { ApiJob } from "@/lib/schemas/jobs-and-applications";
-import { SelectOption } from "@/lib/types/common";
-import { JobProfileTemplateTypeEnum } from "@/lib/types/template-management/job-profile-template";
-
-export const JOB_PROFILE_TEMPLATE_TYPE_OPTIONS: SelectOption[] = [
-  { label: "Description", value: JobProfileTemplateTypeEnum.DESCRIPTION },
-  {
-    label: "Responsibilities",
-    value: JobProfileTemplateTypeEnum.RESPONSIBILITIES,
-  },
-  { label: "Requirements", value: JobProfileTemplateTypeEnum.REQUIREMENTS },
-  {
-    label: "Preferred Qualifications",
-    value: JobProfileTemplateTypeEnum.PREFERRED_QUALIFICATIONS,
-  },
-];
 
 type JobPlaceholderFieldKeys = keyof Pick<
   ApiJob,

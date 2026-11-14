@@ -40,6 +40,12 @@ function getJobProfileColumns(
       enableSorting: true,
     },
     {
+      accessorKey: "category.name",
+      header: "Category",
+      enableSorting: false,
+      cell: ({ row }) => row.original.category?.name ?? "-",
+    },
+    {
       accessorKey: "deactivatedAt",
       header: "Status",
       enableSorting: false,
@@ -88,6 +94,8 @@ interface JobProfileListProps {
 
 export function JobProfileList({ response }: JobProfileListProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  /** Remounts the modal on every open so its category select starts fresh. */
+  const [modalKey, setModalKey] = useState(0);
   const [selectedJobProfile, setSelectedJobProfile] = useState<ApiJobProfile>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState<boolean>(false);
@@ -110,9 +118,14 @@ export function JobProfileList({ response }: JobProfileListProps) {
     setSelectedJobProfile(undefined);
   };
 
+  const openModal = () => {
+    setModalKey((key) => key + 1);
+    setIsOpen(true);
+  };
+
   const onEdit = (jobProfile: ApiJobProfile) => {
     setSelectedJobProfile(jobProfile);
-    setIsOpen(true);
+    openModal();
   };
 
   const onDelete = (jobProfile: ApiJobProfile) => {
@@ -173,7 +186,7 @@ export function JobProfileList({ response }: JobProfileListProps) {
       <TableHeader
         addLabel="Add Job Profile"
         subtitle="Manage job profiles here"
-        onAdd={() => setIsOpen(true)}
+        onAdd={openModal}
         onSearch={(query) => setParams({ search: query })}
       >
         <StatusFilter />
@@ -182,6 +195,7 @@ export function JobProfileList({ response }: JobProfileListProps) {
       <CommonTable<ApiJobProfile> table={table} errorMessage={errorMessage} />
 
       <JobProfileModal
+        key={modalKey}
         defaultValues={selectedJobProfile}
         isOpen={isOpen}
         onClose={handleOnClose}

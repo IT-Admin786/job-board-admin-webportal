@@ -36,16 +36,8 @@ export function JobPostForm({ job }: JobPostFormProps) {
     isSubmitting,
     address,
     setAddress,
-    selectedJobBenefitTemplate,
-    setSelectedJobBenefitTemplate,
-    selectedJobDescriptionTemplate,
-    setSelectedJobDescriptionTemplate,
-    selectedJobResponsibilitiesTemplate,
-    setSelectedJobResponsibilitiesTemplate,
-    selectedJobRequirementsTemplate,
-    setSelectedJobRequirementsTemplate,
-    selectedJobPreferredQualificationsTemplate,
-    setSelectedJobPreferredQualificationsTemplate,
+    selectedJobTemplate,
+    setSelectedJobTemplate,
     stepValidations,
   } = useJobForm(job);
 
@@ -100,34 +92,8 @@ export function JobPostForm({ job }: JobPostFormProps) {
                   >
                     <JobDescriptionStep
                       job={currentJob}
-                      selectedJobBenefitTemplate={selectedJobBenefitTemplate}
-                      setSelectedJobBenefitTemplate={
-                        setSelectedJobBenefitTemplate
-                      }
-                      selectedJobDescriptionTemplate={
-                        selectedJobDescriptionTemplate
-                      }
-                      setSelectedJobDescriptionTemplate={
-                        setSelectedJobDescriptionTemplate
-                      }
-                      selectedJobResponsibilitiesTemplate={
-                        selectedJobResponsibilitiesTemplate
-                      }
-                      setSelectedJobResponsibilitiesTemplate={
-                        setSelectedJobResponsibilitiesTemplate
-                      }
-                      selectedJobRequirementsTemplate={
-                        selectedJobRequirementsTemplate
-                      }
-                      setSelectedJobRequirementsTemplate={
-                        setSelectedJobRequirementsTemplate
-                      }
-                      selectedJobPreferredQualificationsTemplate={
-                        selectedJobPreferredQualificationsTemplate
-                      }
-                      setSelectedJobPreferredQualificationsTemplate={
-                        setSelectedJobPreferredQualificationsTemplate
-                      }
+                      selectedJobTemplate={selectedJobTemplate}
+                      setSelectedJobTemplate={setSelectedJobTemplate}
                     />
                   </FormProvider>,
                   <FormProvider

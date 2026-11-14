@@ -1,9 +1,12 @@
 import z from "zod";
 
-import { htmlSchema, nameSchema } from "@/lib/schemas/common";
+import { htmlSchema, nameSchema, stringSchema } from "@/lib/schemas/common";
 
 const jobBenefitTemplatePlainSchema = {
   name: nameSchema({ name: "Name", regex: /.*/ }),
+  description: stringSchema({ name: "Description" })
+    .min(1, "Description is required.")
+    .max(255, "Description cannot exceed 255 characters."),
   content: htmlSchema({ name: "Content", required: true }),
 };
 
@@ -19,6 +22,7 @@ export type JobBenefitTemplateFormValues = z.infer<
 
 export const jobBenefitTemplateDefaultValue: JobBenefitTemplateFormValues = {
   name: "",
+  description: "",
   content: "",
   deactivated: false,
 };
