@@ -2,6 +2,7 @@
 
 import {
   Combobox,
+  ComboboxAddNew,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
@@ -9,6 +10,7 @@ import {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
+  ComboboxSeparator,
   ComboboxValue,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
@@ -30,6 +32,8 @@ export const MultiSelectWithLabel = ({
   loadingText = "Loading...",
   emptyText = "No options found",
   error,
+  onAddNew,
+  addNewLabel,
 }: MultiSelectProps) => {
   const { value, onValueChange, items } = comboboxProps;
 
@@ -76,6 +80,16 @@ export const MultiSelectWithLabel = ({
                 </ComboboxItem>
               )}
             </ComboboxList>
+            {onAddNew && (
+              <>
+                <ComboboxSeparator />
+                <div className="px-1 pb-1">
+                  <ComboboxAddNew onClick={onAddNew}>
+                    {addNewLabel ?? "Add New"}
+                  </ComboboxAddNew>
+                </div>
+              </>
+            )}
           </ComboboxContent>
         </Combobox>
         {error ? <FieldError>{error}</FieldError> : null}

@@ -73,6 +73,7 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATE_CREATE: "Email Template Create",
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
   JOB_SCREENING_QUESTION_TEMPLATES: "Screening Question Templates",
+  JOB_SCREENING_QUESTION_TEMPLATE_GROUPS: "Screening Question Groups",
 } as const;
 
 export const PATHS = {
@@ -144,6 +145,8 @@ export const PATHS = {
     EMAIL_TEMPLATE_UPDATE: "/template-management/email-template/:id/update",
     JOB_SCREENING_QUESTION_TEMPLATES:
       "/template-management/job-screening-question-templates",
+    JOB_SCREENING_QUESTION_TEMPLATE_GROUPS:
+      "/template-management/job-screening-question-template-groups",
   },
 } satisfies PathTree;
 

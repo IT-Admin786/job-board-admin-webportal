@@ -33,3 +33,7 @@ export type JobScreeningTemplateIdealAnswerCreatePayload = {
   jobScreeningQuestionTemplateId: string;
   idealAnswer: string;
 };
+
+export type JobScreeningQuestionTemplateQueryParams = BaseApiQueryParams & {
+  jobProfileId?: string;
+};
