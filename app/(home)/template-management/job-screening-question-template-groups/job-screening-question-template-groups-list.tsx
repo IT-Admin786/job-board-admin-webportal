@@ -13,21 +13,13 @@ import {
   ConfirmModal,
   TableHeader,
 } from "@/components/common";
-import { JobScreeningQuestionTemplateGroupModal } from "@/app/(home)/template-management/job-screening-question-template-groups/job-screening-question-template-group-modal";
-import { saveJobScreeningQuestionTemplateGroup } from "@/app/(home)/template-management/job-screening-question-template-groups/save-job-screening-question-template-group";
 
-import {
-  deleteJobScreeningQuestionTemplateGroup,
-  getJobScreeningQuestionTemplateGroupByIdClient,
-} from "@/lib/api/template-management/job-screening-question-template-groups";
-import {
-  ApiJobScreeningQuestionTemplateGroup,
-  ApiJobScreeningQuestionTemplateGroupDetail,
-  jobScreeningQuestionTemplateGroupDefaultValue,
-  JobScreeningQuestionTemplateGroupFormValues,
-} from "@/lib/schemas/template-management/job-screening-question-template-group";
+import { deleteJobScreeningQuestionTemplateGroup } from "@/lib/api/template-management/job-screening-question-template-groups";
+import { PATHS } from "@/lib/constants";
+import { ApiJobScreeningQuestionTemplateGroup } from "@/lib/schemas/template-management/job-screening-question-template-group";
 import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
+import { getJobScreeningQuestionTemplateGroupUpdateLink } from "@/lib/utils/template-management";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
@@ -71,11 +63,6 @@ function getJobScreeningQuestionTemplateGroupColumns(
   ];
 }
 
-interface GroupModalState {
-  defaultValues: JobScreeningQuestionTemplateGroupFormValues;
-  savedGroup?: ApiJobScreeningQuestionTemplateGroupDetail;
-}
-
 interface JobScreeningQuestionTemplateGroupListProps {
   response: ApiPaginationResponse<ApiJobScreeningQuestionTemplateGroup[]>;
 }
@@ -86,7 +73,6 @@ export function JobScreeningQuestionTemplateGroupList({
   const [selectedGroup, setSelectedGroup] =
     useState<ApiJobScreeningQuestionTemplateGroup>();
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
-  const [modalState, setModalState] = useState<GroupModalState | null>(null);
 
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
@@ -95,48 +81,12 @@ export function JobScreeningQuestionTemplateGroupList({
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
-  const onEdit = async (group: ApiJobScreeningQuestionTemplateGroup) => {
-    const detailResponse = await getJobScreeningQuestionTemplateGroupByIdClient(
-      group.jobScreeningQuestionTemplateGroupId,
+  const onEdit = (group: ApiJobScreeningQuestionTemplateGroup) => {
+    router.push(
+      getJobScreeningQuestionTemplateGroupUpdateLink(
+        group.jobScreeningQuestionTemplateGroupId,
+      ),
     );
-
-    if (!detailResponse.success || !detailResponse.data) {
-      toast.error(getApiMessage(detailResponse));
-      return;
-    }
-
-    const savedGroup = detailResponse.data;
-    setModalState({
-      defaultValues: {
-        jobProfileId: savedGroup.jobProfileId,
-        name: savedGroup.name,
-        description: savedGroup.description ?? "",
-        jobScreeningQuestionTemplateIds: savedGroup.items.map(
-          ({ jobScreeningQuestionTemplateId }) =>
-            jobScreeningQuestionTemplateId,
-        ),
-      },
-      savedGroup,
-    });
-  };
-
-  const onGroupSave = async (
-    values: JobScreeningQuestionTemplateGroupFormValues,
-  ) => {
-    const result = await saveJobScreeningQuestionTemplateGroup(
-      values,
-      modalState?.savedGroup,
-    );
-
-    if (!result.success) {
-      toast.error(result.message);
-      router.refresh();
-      return;
-    }
-
-    toast.success(result.message);
-    setModalState(null);
-    router.refresh();
   };
 
   const onDeleteConfirm = async () => {
@@ -172,9 +122,10 @@ export function JobScreeningQuestionTemplateGroupList({
         addLabel="Add Screening Question Group"
         subtitle="Group screening question templates of a job profile here"
         onAdd={() =>
-          setModalState({
-            defaultValues: jobScreeningQuestionTemplateGroupDefaultValue,
-          })
+          router.push(
+            PATHS.TEMPLATE_MANAGEMENT
+              .JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE,
+          )
         }
         onSearch={(query) => setParams({ search: query })}
       />
@@ -195,16 +146,6 @@ export function JobScreeningQuestionTemplateGroupList({
         variant="destructive"
         isLoading={isDeleteLoading}
       />
-
-      {modalState && (
-        <JobScreeningQuestionTemplateGroupModal
-          isOpen
-          onClose={() => setModalState(null)}
-          defaultValues={modalState.defaultValues}
-          isEdit={modalState.savedGroup !== undefined}
-          onSave={onGroupSave}
-        />
-      )}
     </div>
   );
 }

@@ -65,7 +65,9 @@ export function JobScreeningResponseTypeSelect() {
                 (option) => option.value === field.value,
               ) || null,
           }}
+          comboInputProps={{ showClear: false }}
           error={fieldState.error?.message}
+          required
         />
       )}
     />

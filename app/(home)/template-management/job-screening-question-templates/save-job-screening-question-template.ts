@@ -26,7 +26,6 @@ async function getFirstFailure(requests: Promise<ApiResponse>[]) {
 
 export async function saveJobScreeningQuestionTemplate(
   {
-    jobProfileId,
     jobScreeningQuestionTypeId,
     question,
     questionInputType,
@@ -87,10 +86,8 @@ export async function saveJobScreeningQuestionTemplate(
       jobScreeningQuestionTemplate: templatePayload,
     });
   } else {
-    const createResponse = await createJobScreeningQuestionTemplate({
-      ...templatePayload,
-      jobProfileId,
-    });
+    const createResponse =
+      await createJobScreeningQuestionTemplate(templatePayload);
     jobScreeningQuestionTemplateId =
       createResponse.data?.jobScreeningQuestionTemplateId;
     templateResponse = createResponse;

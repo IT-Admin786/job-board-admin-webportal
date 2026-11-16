@@ -74,6 +74,10 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
   JOB_SCREENING_QUESTION_TEMPLATES: "Screening Question Templates",
   JOB_SCREENING_QUESTION_TEMPLATE_GROUPS: "Screening Question Groups",
+  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
+    "Screening Question Group Create",
+  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
+    "Screening Question Group Update",
 } as const;
 
 export const PATHS = {
@@ -147,6 +151,10 @@ export const PATHS = {
       "/template-management/job-screening-question-templates",
     JOB_SCREENING_QUESTION_TEMPLATE_GROUPS:
       "/template-management/job-screening-question-template-groups",
+    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
+      "/template-management/job-screening-question-template-groups/create",
+    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
+      "/template-management/job-screening-question-template-groups/:id/update",
   },
 } satisfies PathTree;
 
@@ -178,6 +186,8 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_BENEFIT_TEMPLATE_UPDATE",
   "EMAIL_TEMPLATE_CREATE",
   "EMAIL_TEMPLATE_UPDATE",
+  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE",
+  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE",
   "BLOG_CREATE",
   "BLOG_UPDATE",
   "BLOG_COMMENTS",

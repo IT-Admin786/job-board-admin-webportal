@@ -1,10 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
-import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
+import { Modal, ModalHeader } from "@/components/common";
 import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
@@ -15,14 +14,9 @@ import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-option
 import { JobScreeningResponseTypeSelect } from "@/app/(home)/jobs/job-screening-response-type-select";
 
 import {
-  getJobProfileByIdClient,
-  getJobProfilesClient,
-} from "@/lib/api/job-and-applications/job-profiles";
-import {
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
 } from "@/lib/constants/jobs-and-applications";
-import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import {
   JobScreeningQuestionTemplateFormValues,
   jobScreeningQuestionTemplateSchema,
@@ -31,7 +25,6 @@ import { ModalPropsWithoutChildren } from "@/lib/types";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 import { cn } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
-import { useApiSelect } from "@/hooks/use-api-select";
 
 interface JobScreeningQuestionTemplateModalProps extends ModalPropsWithoutChildren {
   defaultValues: JobScreeningQuestionTemplateFormValues;
@@ -66,36 +59,11 @@ export function JobScreeningQuestionTemplateModal({
   const isNumeric =
     questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC;
 
-  const { data: jobProfileByIdResponse } = useQuery({
-    queryKey: [
-      "screening-question-template-job-profile-by-id",
-      defaultValues.jobProfileId,
-    ],
-    queryFn: () => getJobProfileByIdClient(defaultValues.jobProfileId),
-    enabled: isEdit,
-  });
-
-  const {
-    selectOptions: jobProfileOptions,
-    selectedOption: selectedJobProfileOption,
-    handleSelectItem: selectJobProfile,
-    isLoading: areJobProfilesLoading,
-    setSearch: setJobProfileSearch,
-  } = useApiSelect<ApiJobProfile>({
-    queryKey: ["screening-question-template-job-profiles-dropdown"],
-    fetchFunction: getJobProfilesClient,
-    objectToSelectOption: (obj) => ({
-      label: obj.name,
-      value: obj.jobProfileId,
-    }),
-    defaultItem: jobProfileByIdResponse?.data,
-  });
-
   return (
     <Modal {...props} className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}>
       <ModalHeader
         title={`${operation} Screening Question Template`}
-        subtitle="Write a reusable question for applicants of a job profile"
+        subtitle="Write a reusable question for job applicants"
       />
 
       <FormProvider {...form}>
@@ -106,42 +74,6 @@ export function JobScreeningQuestionTemplateModal({
         >
           <div className={cn("grid gap-6", hasOptions && "md:grid-cols-2")}>
             <div className="flex flex-col gap-4">
-              <Controller
-                name="jobProfileId"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <SelectWithLabel
-                    label="Job Profile"
-                    placeholder="Select a job profile"
-                    emptyText="No Job Profiles Found"
-                    isLoading={areJobProfilesLoading}
-                    comboboxProps={{
-                      items: jobProfileOptions,
-                      filteredItems: jobProfileOptions,
-                      onValueChange: (option) => {
-                        field.onChange(option?.value ?? "");
-                        selectJobProfile(option?.value);
-                      },
-                      value:
-                        selectedJobProfileOption ??
-                        jobProfileOptions.find(
-                          (option) => option.value === field.value,
-                        ) ??
-                        null,
-                      disabled: isEdit,
-                    }}
-                    comboInputProps={{
-                      showClear: false,
-                      onChange: (event) =>
-                        setJobProfileSearch(event.target.value),
-                    }}
-                    loadingText="Loading Job Profiles..."
-                    error={fieldState.error?.message}
-                    required
-                  />
-                )}
-              />
-
               <Controller
                 name="question"
                 control={control}
@@ -227,27 +159,29 @@ export function JobScreeningQuestionTemplateModal({
             </div>
 
             {hasOptions && (
-              <Controller
-                name="options"
-                control={control}
-                render={({ field }) => (
-                  <JobScreeningOptionsField
-                    options={field.value ?? []}
-                    idealAnswers={idealAnswers ?? []}
-                    onOptionsChange={field.onChange}
-                    onIdealAnswersChange={(answers) =>
-                      setValue("idealAnswers", answers, { shouldDirty: true })
-                    }
-                    isReadOnly={!isCustom}
-                    error={
-                      errors.options?.message ?? errors.idealAnswers?.message
-                    }
-                    optionErrors={(field.value ?? []).map(
-                      (_, index) => errors.options?.[index]?.label?.message,
-                    )}
-                  />
-                )}
-              />
+              <div>
+                <Controller
+                  name="options"
+                  control={control}
+                  render={({ field }) => (
+                    <JobScreeningOptionsField
+                      options={field.value ?? []}
+                      idealAnswers={idealAnswers ?? []}
+                      onOptionsChange={field.onChange}
+                      onIdealAnswersChange={(answers) =>
+                        setValue("idealAnswers", answers, { shouldDirty: true })
+                      }
+                      isReadOnly={!isCustom}
+                      error={
+                        errors.options?.message ?? errors.idealAnswers?.message
+                      }
+                      optionErrors={(field.value ?? []).map(
+                        (_, index) => errors.options?.[index]?.label?.message,
+                      )}
+                    />
+                  )}
+                />
+              </div>
             )}
           </div>
 

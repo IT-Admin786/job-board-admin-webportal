@@ -8,16 +8,15 @@ import { RequestMethod } from "@/lib/types/api";
 import {
   JobScreeningQuestionOptionTemplateCreatePayload,
   JobScreeningQuestionOptionTemplatePutPayload,
-  JobScreeningQuestionTemplateCreatePayload,
+  JobScreeningQuestionTemplatePayload,
   JobScreeningQuestionTemplatePutPayload,
-  JobScreeningQuestionTemplateQueryParams,
   JobScreeningTemplateIdealAnswerCreatePayload,
 } from "@/lib/types/api/job-screening-question-template";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
 
 export async function getJobScreeningQuestionTemplatesClient(
-  query: JobScreeningQuestionTemplateQueryParams,
+  query: BaseApiQueryParams,
 ): Promise<ApiPaginationResponse<JobScreeningQuestionTemplateData>> {
   try {
     const response = await api({
@@ -37,7 +36,7 @@ export async function getJobScreeningQuestionTemplatesClient(
 }
 
 export async function createJobScreeningQuestionTemplate(
-  payload: JobScreeningQuestionTemplateCreatePayload,
+  payload: JobScreeningQuestionTemplatePayload,
 ): Promise<ApiResponse<ApiJobScreeningQuestionTemplate>> {
   try {
     const response = await api({

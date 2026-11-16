@@ -8,11 +8,6 @@ export type JobScreeningQuestionTemplatePayload = {
   isRequired: boolean;
 };
 
-export type JobScreeningQuestionTemplateCreatePayload =
-  JobScreeningQuestionTemplatePayload & {
-    jobProfileId: string;
-  };
-
 export type JobScreeningQuestionTemplatePutPayload = {
   jobScreeningQuestionTemplateId: string;
   jobScreeningQuestionTemplate: JobScreeningQuestionTemplatePayload;
@@ -32,8 +27,4 @@ export type JobScreeningQuestionOptionTemplatePutPayload = {
 export type JobScreeningTemplateIdealAnswerCreatePayload = {
   jobScreeningQuestionTemplateId: string;
   idealAnswer: string;
-};
-
-export type JobScreeningQuestionTemplateQueryParams = BaseApiQueryParams & {
-  jobProfileId?: string;
 };

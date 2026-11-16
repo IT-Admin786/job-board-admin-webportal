@@ -7,25 +7,14 @@ import {
 } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 
-export const jobScreeningQuestionTemplateSchema =
-  jobScreeningQuestionSchema.and(
-    z.object({
-      jobProfileId: stringSchema({ name: "Job profile" }).min(
-        1,
-        "Job profile is required.",
-      ),
-    }),
-  );
+export const jobScreeningQuestionTemplateSchema = jobScreeningQuestionSchema;
 
 export type JobScreeningQuestionTemplateFormValues = z.input<
   typeof jobScreeningQuestionTemplateSchema
 >;
 
 export const jobScreeningQuestionTemplateDefaultValue: JobScreeningQuestionTemplateFormValues =
-  {
-    ...jobScreeningCustomQuestionDefaultValues,
-    jobProfileId: "",
-  };
+  jobScreeningCustomQuestionDefaultValues;
 
 export const jobScreeningQuestionOptionTemplateApiSchema = z.object({
   jobScreeningQuestionOptionTemplateId: idSchema(),
@@ -50,7 +39,6 @@ export type ApiJobScreeningTemplateIdealAnswer = z.infer<
 
 export const jobScreeningQuestionTemplateApiSchema = z.object({
   jobScreeningQuestionTemplateId: idSchema(),
-  jobProfileId: idSchema(),
   jobScreeningQuestionTypeId: idSchema().nullable(),
   question: stringSchema(),
   questionInputType: z.enum(JobScreeningQuestionInputTypeEnum),

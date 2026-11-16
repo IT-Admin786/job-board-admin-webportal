@@ -1,8 +1,6 @@
 import {
   ApiJobScreeningQuestionTemplateGroup,
-  ApiJobScreeningQuestionTemplateGroupDetail,
   jobScreeningQuestionTemplateGroupApiSchema,
-  jobScreeningQuestionTemplateGroupDetailApiSchema,
 } from "@/lib/schemas/template-management/job-screening-question-template-group";
 import { RequestMethod } from "@/lib/types/api";
 import {
@@ -12,25 +10,6 @@ import {
 } from "@/lib/types/api/job-screening-question-template-group";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
-
-export async function getJobScreeningQuestionTemplateGroupByIdClient(
-  jobScreeningQuestionTemplateGroupId: string,
-): Promise<ApiResponse<ApiJobScreeningQuestionTemplateGroupDetail>> {
-  try {
-    const response = await api({
-      path: `/job-screening-question-template-groups/${jobScreeningQuestionTemplateGroupId}`,
-    });
-
-    return {
-      ...response,
-      data: response.data
-        ? jobScreeningQuestionTemplateGroupDetailApiSchema.parse(response.data)
-        : undefined,
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
 
 export async function createJobScreeningQuestionTemplateGroup(
   payload: JobScreeningQuestionTemplateGroupCreatePayload,

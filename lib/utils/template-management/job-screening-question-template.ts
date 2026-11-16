@@ -19,7 +19,6 @@ export function getJobScreeningQuestionTemplateIdealAnswerLabel(
 }
 
 export function toJobScreeningQuestionTemplateFormValues({
-  jobProfileId,
   jobScreeningQuestionTypeId,
   question,
   questionInputType,
@@ -29,7 +28,6 @@ export function toJobScreeningQuestionTemplateFormValues({
   idealAnswers,
 }: ApiJobScreeningQuestionTemplate): JobScreeningQuestionTemplateFormValues {
   return {
-    jobProfileId,
     jobScreeningQuestionTypeId,
     question,
     questionInputType,

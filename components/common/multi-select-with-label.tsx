@@ -84,7 +84,10 @@ export const MultiSelectWithLabel = ({
               <>
                 <ComboboxSeparator />
                 <div className="px-1 pb-1">
-                  <ComboboxAddNew onClick={onAddNew}>
+                  <ComboboxAddNew
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={onAddNew}
+                  >
                     {addNewLabel ?? "Add New"}
                   </ComboboxAddNew>
                 </div>
