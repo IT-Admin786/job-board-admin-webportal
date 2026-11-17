@@ -9,10 +9,7 @@ import {
 import { jobScreeningQuestionTemplateApiSchema } from "@/lib/schemas/template-management/job-screening-question-template";
 
 export const jobScreeningQuestionTemplateGroupSchema = z.object({
-  jobProfileId: stringSchema({ name: "Job profile" }).min(
-    1,
-    "Job profile is required.",
-  ),
+  jobProfileId: idSchema({ name: "Job profile" }),
   name: nameSchema({ name: "Name", regex: /.*/ }),
   description: descriptionSchema({ name: "Description", required: false }),
 });

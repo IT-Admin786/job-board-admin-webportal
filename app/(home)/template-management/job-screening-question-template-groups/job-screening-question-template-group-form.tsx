@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -90,13 +90,15 @@ export function JobScreeningQuestionTemplateGroupForm({
       : jobScreeningQuestionTemplateGroupDefaultValue,
   });
 
+  const savedJobProfileId = defaultValues?.jobProfileId;
   const { data: jobProfileByIdResponse } = useQuery({
     queryKey: [
       "screening-question-template-group-job-profile-by-id",
-      defaultValues?.jobProfileId,
+      savedJobProfileId,
     ],
-    queryFn: () => getJobProfileByIdClient(defaultValues!.jobProfileId),
-    enabled: isEdit,
+    queryFn: savedJobProfileId
+      ? () => getJobProfileByIdClient(savedJobProfileId)
+      : skipToken,
   });
 
   const {
