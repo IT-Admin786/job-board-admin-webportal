@@ -75,6 +75,16 @@ export const jobScreeningQuestionSchema = z
         path: ["idealAnswers"],
       });
     }
+    if (
+      val.questionInputType === JobScreeningQuestionInputTypeEnum.BOOLEAN &&
+      !val.idealAnswers?.[0]?.idealAnswer
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Ideal answer is required.",
+        path: ["idealAnswers"],
+      });
+    }
     if (val.questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC) {
       if (
         typeof val.maxValue === "number" &&

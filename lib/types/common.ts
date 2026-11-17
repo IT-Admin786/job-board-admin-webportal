@@ -162,6 +162,8 @@ export interface MultiSelectProps extends VariantProps<typeof FIELD_VARIANTS> {
   comboboxProps: Combobox.Root.Props<SelectOption, true>;
   containerClassName?: string;
   required?: boolean;
+  onAddNew?: () => void;
+  addNewLabel?: string;
   error?: string;
   isLoading?: boolean;
   placeholder?: string;
