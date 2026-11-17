@@ -25,8 +25,8 @@ export async function saveJobScreeningQuestionTemplateGroup(
     jobProfileId,
     name,
     description,
-    jobScreeningQuestionTemplateIds,
   }: JobScreeningQuestionTemplateGroupFormValues,
+  jobScreeningQuestionTemplateIds: string[],
   savedGroup?: ApiJobScreeningQuestionTemplateGroupDetail,
 ): Promise<JobScreeningQuestionTemplateGroupSaveResult> {
   const groupPayload = { name, description };

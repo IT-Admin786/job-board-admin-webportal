@@ -72,7 +72,6 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATES: "Email Templates",
   EMAIL_TEMPLATE_CREATE: "Email Template Create",
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
-  JOB_SCREENING_QUESTION_TEMPLATES: "Screening Question Templates",
   JOB_SCREENING_QUESTION_TEMPLATE_GROUPS: "Screening Question Groups",
   JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
     "Screening Question Group Create",
@@ -147,8 +146,6 @@ export const PATHS = {
     EMAIL_TEMPLATES: "/template-management/email-template",
     EMAIL_TEMPLATE_CREATE: "/template-management/email-template/create",
     EMAIL_TEMPLATE_UPDATE: "/template-management/email-template/:id/update",
-    JOB_SCREENING_QUESTION_TEMPLATES:
-      "/template-management/job-screening-question-templates",
     JOB_SCREENING_QUESTION_TEMPLATE_GROUPS:
       "/template-management/job-screening-question-template-groups",
     JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:

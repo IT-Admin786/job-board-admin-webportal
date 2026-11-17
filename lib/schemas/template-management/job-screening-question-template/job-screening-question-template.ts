@@ -50,12 +50,6 @@ export const jobScreeningQuestionTemplateApiSchema = z.object({
   updatedAt: z.coerce.date().nullable().optional(),
 });
 
-export const jobScreeningQuestionTemplateApiDataSchema = z.array(
-  jobScreeningQuestionTemplateApiSchema,
-);
-
 export type ApiJobScreeningQuestionTemplate = z.infer<
   typeof jobScreeningQuestionTemplateApiSchema
 >;
-export type JobScreeningQuestionTemplateData =
-  ApiJobScreeningQuestionTemplate[];

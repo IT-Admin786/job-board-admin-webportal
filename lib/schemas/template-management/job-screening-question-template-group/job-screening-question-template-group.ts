@@ -15,7 +15,6 @@ export const jobScreeningQuestionTemplateGroupSchema = z.object({
   ),
   name: nameSchema({ name: "Name", regex: /.*/ }),
   description: descriptionSchema({ name: "Description", required: false }),
-  jobScreeningQuestionTemplateIds: z.array(z.string()),
 });
 
 export type JobScreeningQuestionTemplateGroupFormValues = z.infer<
@@ -27,7 +26,6 @@ export const jobScreeningQuestionTemplateGroupDefaultValue: JobScreeningQuestion
     jobProfileId: "",
     name: "",
     description: "",
-    jobScreeningQuestionTemplateIds: [],
   };
 
 export const jobScreeningQuestionTemplateGroupApiSchema = z.object({

@@ -1,8 +1,6 @@
 import {
   ApiJobScreeningQuestionTemplate,
-  jobScreeningQuestionTemplateApiDataSchema,
   jobScreeningQuestionTemplateApiSchema,
-  JobScreeningQuestionTemplateData,
 } from "@/lib/schemas/template-management/job-screening-question-template";
 import { RequestMethod } from "@/lib/types/api";
 import {
@@ -14,26 +12,6 @@ import {
 } from "@/lib/types/api/job-screening-question-template";
 import { handleApiError } from "@/lib/utils";
 import { api } from "@/lib/utils/api/requests";
-
-export async function getJobScreeningQuestionTemplatesClient(
-  query: BaseApiQueryParams,
-): Promise<ApiPaginationResponse<JobScreeningQuestionTemplateData>> {
-  try {
-    const response = await api({
-      path: "/job-screening-question-templates",
-      query,
-    });
-
-    return {
-      ...response,
-      data: response.data
-        ? jobScreeningQuestionTemplateApiDataSchema.parse(response.data)
-        : [],
-    };
-  } catch (e) {
-    return handleApiError(e);
-  }
-}
 
 export async function createJobScreeningQuestionTemplate(
   payload: JobScreeningQuestionTemplatePayload,

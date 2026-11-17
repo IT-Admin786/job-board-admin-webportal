@@ -19,14 +19,10 @@ export function toJobScreeningQuestionTemplateGroupFormValues({
   jobProfileId,
   name,
   description,
-  items,
 }: ApiJobScreeningQuestionTemplateGroupDetail): JobScreeningQuestionTemplateGroupFormValues {
   return {
     jobProfileId,
     name,
     description: description ?? "",
-    jobScreeningQuestionTemplateIds: items.map(
-      ({ jobScreeningQuestionTemplateId }) => jobScreeningQuestionTemplateId,
-    ),
   };
 }
