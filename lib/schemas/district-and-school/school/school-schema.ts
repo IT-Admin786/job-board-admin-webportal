@@ -2,7 +2,7 @@ import z from "zod";
 
 import { ALLOWED_NAME_REGEX } from "@/lib/constants";
 import {
-  dateSchema,
+  dateStringSchema,
   idSchema,
   stringSchema,
   urlSchema,
@@ -39,7 +39,7 @@ export const schoolDefaultValues: SchoolFormValues = {
 
 export const schoolApiSchema = schoolSchema.extend({
   schoolId: idSchema(),
-  verifiedAt: dateSchema({ required: false }),
+  verifiedAt: dateStringSchema({ required: false }),
   address: addressApiSchema.nullish(),
   district: districtSchema.extend({ districtId: idSchema() }).nullish(),
   website: stringSchema({ name: "Website" })

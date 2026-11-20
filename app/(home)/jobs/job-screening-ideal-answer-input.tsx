@@ -120,7 +120,9 @@ export function JobScreeningIdealAnswerInput({
                     (option) => option.value === field.value?.[0]?.idealAnswer,
                   ) || null,
               }}
+              comboInputProps={{ showClear: false }}
               error={fieldState.error?.message}
+              required
             />
           )}
         />

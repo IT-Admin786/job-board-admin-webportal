@@ -14,6 +14,7 @@ export * from "./modal";
 export * from "./modal-header";
 export * from "./multi-select-with-label";
 export * from "./removable-badge";
+export * from "./screening-questions-section";
 export * from "./select-with-label";
 export * from "./table-header";
 export * from "./theme-toggle";
