@@ -11,6 +11,21 @@ import {
 } from "@/lib/types/jobs-and-applications";
 import { safeDateFormat } from "@/lib/utils/common";
 
+const BOOLEAN_TO_YES_NO_ANSWER: Record<string, JobScreeningYesNoAnswerEnum> = {
+  true: JobScreeningYesNoAnswerEnum.YES,
+  false: JobScreeningYesNoAnswerEnum.NO,
+};
+
+export function getJobScreeningYesNoAnswerLabel(answer: string) {
+  const normalizedAnswer = answer.trim().toLowerCase();
+  const yesNoAnswer =
+    BOOLEAN_TO_YES_NO_ANSWER[normalizedAnswer] ?? normalizedAnswer;
+
+  return JOB_SCREENING_YES_NO_ANSWER_OPTIONS.find(
+    (option) => option.value === yesNoAnswer,
+  )?.label;
+}
+
 export function getJobScreeningIdealAnswerLabel({
   questionInputType,
   options,
@@ -42,11 +57,7 @@ export function getJobScreeningIdealAnswerLabel({
     case JobScreeningQuestionInputTypeEnum.DATE:
       return `On or before ${safeDateFormat(idealAnswer, DateFormat.DATE)}`;
     default:
-      return (
-        JOB_SCREENING_YES_NO_ANSWER_OPTIONS.find(
-          (option) => option.value === idealAnswer,
-        )?.label ?? "-"
-      );
+      return getJobScreeningYesNoAnswerLabel(idealAnswer) ?? "-";
   }
 }
 

@@ -8,6 +8,7 @@ import { DetailField, PageHeading } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { JobApplicationScreeningAnswers } from "@/app/(home)/job-applications/[jobApplicationId]/job-application-screening-answers";
 import { JobApplicationStatusModal } from "@/app/(home)/job-applications/job-application-status-modal";
 
 import { DateFormat, PATHS } from "@/lib/constants";
@@ -16,7 +17,12 @@ import {
   JOB_LOCATION_TYPE_OPTIONS,
   JOB_PAYMENT_CYCLE_OPTIONS,
 } from "@/lib/constants/jobs-and-applications";
-import { ApiJob, ApiJobApplication } from "@/lib/schemas/jobs-and-applications";
+import {
+  ApiJob,
+  ApiJobApplication,
+  ApiJobApplicationQuestionAnswer,
+  ApiJobScreeningQuestion,
+} from "@/lib/schemas/jobs-and-applications";
 import { getOptionLabel, safeDateFormat } from "@/lib/utils";
 import {
   getJobApplicantFullName,
@@ -27,10 +33,14 @@ import {
 
 interface JobApplicationDetailProps {
   jobApplication: ApiJobApplication;
+  screeningQuestions: ApiJobScreeningQuestion[];
+  screeningAnswers: ApiJobApplicationQuestionAnswer[];
 }
 
 export function JobApplicationDetail({
   jobApplication,
+  screeningQuestions,
+  screeningAnswers,
 }: JobApplicationDetailProps) {
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const router = useRouter();
@@ -100,6 +110,11 @@ export function JobApplicationDetail({
           />
         </CardContent>
       </Card>
+
+      <JobApplicationScreeningAnswers
+        screeningQuestions={screeningQuestions}
+        answers={screeningAnswers}
+      />
 
       {jobApplication.job && <JobDetailsCard job={jobApplication.job} />}
 

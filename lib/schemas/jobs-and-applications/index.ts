@@ -1,4 +1,5 @@
 export * from "./job-application";
+export * from "./job-application-question-answer";
 export * from "./job-profile";
 export * from "./job-screening-ideal-answer";
 export * from "./job-screening-question";
