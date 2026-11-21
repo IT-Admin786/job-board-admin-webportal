@@ -123,11 +123,11 @@ export const JOB_SCREENING_YES_NO_ANSWER_OPTIONS: JobScreeningYesNoAnswerOption[
   [
     {
       value: JobScreeningYesNoAnswerEnum.YES,
-      label: capitalize(JobScreeningYesNoAnswerEnum.YES),
+      label: "YES",
     },
     {
       value: JobScreeningYesNoAnswerEnum.NO,
-      label: capitalize(JobScreeningYesNoAnswerEnum.NO),
+      label: "No",
     },
   ];
 

@@ -55,8 +55,8 @@ export interface SetSlugOptions {
 }
 
 export enum JobScreeningYesNoAnswerEnum {
-  YES = "yes",
-  NO = "no",
+  YES = "true",
+  NO = "false",
 }
 
 export enum JobScreeningQuestionInputTypeEnum {
