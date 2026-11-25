@@ -7,14 +7,23 @@ import {
 } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 
-export const jobScreeningQuestionTemplateSchema = jobScreeningQuestionSchema;
+export const jobScreeningQuestionTemplateSchema =
+  jobScreeningQuestionSchema.safeExtend({
+    score: z
+      .number("Score is required.")
+      .int("Score must be a whole number.")
+      .min(0, "Score cannot be negative."),
+  });
 
 export type JobScreeningQuestionTemplateFormValues = z.input<
   typeof jobScreeningQuestionTemplateSchema
 >;
 
 export const jobScreeningQuestionTemplateDefaultValue: JobScreeningQuestionTemplateFormValues =
-  jobScreeningCustomQuestionDefaultValues;
+  {
+    ...jobScreeningCustomQuestionDefaultValues,
+    score: 0,
+  };
 
 export const jobScreeningQuestionOptionTemplateApiSchema = z.object({
   jobScreeningQuestionOptionTemplateId: idSchema(),
@@ -44,6 +53,7 @@ export const jobScreeningQuestionTemplateApiSchema = z.object({
   questionInputType: z.enum(JobScreeningQuestionInputTypeEnum),
   dealBreaker: z.boolean(),
   isRequired: z.boolean(),
+  score: z.number(),
   options: z.array(jobScreeningQuestionOptionTemplateApiSchema).default([]),
   idealAnswers: z.array(jobScreeningTemplateIdealAnswerApiSchema).default([]),
   createdAt: z.coerce.date().optional(),

@@ -24,6 +24,7 @@ export function toJobScreeningQuestionTemplateFormValues({
   questionInputType,
   dealBreaker,
   isRequired,
+  score,
   options,
   idealAnswers,
 }: ApiJobScreeningQuestionTemplate): JobScreeningQuestionTemplateFormValues {
@@ -33,6 +34,7 @@ export function toJobScreeningQuestionTemplateFormValues({
     questionInputType,
     dealBreaker,
     isRequired,
+    score,
     options: options.map(({ value, label }) => ({ value, label })),
     idealAnswers: idealAnswers.map(({ idealAnswer }) => ({ idealAnswer })),
     minValue: null,

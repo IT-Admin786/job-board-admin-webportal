@@ -297,10 +297,10 @@ export function JobScreeningQuestionTemplateGroupForm({
                 }
                 onAddFromType={(type) =>
                   setQuestionModalState({
-                    defaultValues: getJobScreeningQuestionFromType(
-                      type,
-                      typeOptions,
-                    ),
+                    defaultValues: {
+                      ...getJobScreeningQuestionFromType(type, typeOptions),
+                      score: 0,
+                    },
                   })
                 }
                 onAddCustom={() =>
