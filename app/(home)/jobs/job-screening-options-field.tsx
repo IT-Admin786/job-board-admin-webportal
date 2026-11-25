@@ -107,7 +107,7 @@ export function JobScreeningOptionsField({
 
       <ol
         ref={optionListRef}
-        className="scrollbar-thin grid max-h-32 gap-3 overflow-auto p-1 pr-2"
+        className="scrollbar-thin grid max-h-55 gap-3 overflow-auto p-1 pr-2"
       >
         {options.map((option, index) => (
           <JobScreeningOptionRow

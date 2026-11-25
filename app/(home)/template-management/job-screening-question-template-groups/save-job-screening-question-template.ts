@@ -31,6 +31,7 @@ export async function saveJobScreeningQuestionTemplate(
     questionInputType,
     dealBreaker,
     isRequired,
+    score,
     options,
     idealAnswers,
   }: JobScreeningQuestionTemplateFormValues,
@@ -47,6 +48,7 @@ export async function saveJobScreeningQuestionTemplate(
     questionInputType,
     dealBreaker,
     isRequired,
+    score,
     jobScreeningQuestionTypeId: jobScreeningQuestionTypeId ?? undefined,
   };
 

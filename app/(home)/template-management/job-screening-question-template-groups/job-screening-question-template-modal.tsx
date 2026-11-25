@@ -128,34 +128,63 @@ export function JobScreeningQuestionTemplateModal({
               )}
 
               <Controller
-                name="dealBreaker"
+                name="score"
                 control={control}
                 render={({ field, fieldState }) => (
-                  <SwitchInput
-                    orientation="horizontal"
-                    className="rounded-lg border p-3"
-                    label="Deal Breaker"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
+                  <InputWithLabel
+                    label="Score"
+                    inputProps={{
+                      ...field,
+                      value: field.value ?? "",
+                      onChange: (event) =>
+                        field.onChange(
+                          event.target.value === ""
+                            ? null
+                            : Number(event.target.value),
+                        ),
+                      type: "number",
+                      min: 0,
+                      onKeyDown: onlyPositiveInteger,
+                      placeholder: "e.g. 10",
+                      autoComplete: "off",
+                    }}
+                    required
                     error={fieldState.error?.message}
                   />
                 )}
               />
 
-              <Controller
-                name="isRequired"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <SwitchInput
-                    orientation="horizontal"
-                    className="rounded-lg border p-3"
-                    label="Required"
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    error={fieldState.error?.message}
-                  />
-                )}
-              />
+              <div className="flex gap-4">
+                <Controller
+                  name="dealBreaker"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <SwitchInput
+                      orientation="horizontal"
+                      className="rounded-lg border p-3"
+                      label="Deal Breaker"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+
+                <Controller
+                  name="isRequired"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <SwitchInput
+                      orientation="horizontal"
+                      className="rounded-lg border p-3"
+                      label="Required"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      error={fieldState.error?.message}
+                    />
+                  )}
+                />
+              </div>
             </div>
 
             {hasOptions && (

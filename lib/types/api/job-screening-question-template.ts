@@ -6,6 +6,7 @@ export type JobScreeningQuestionTemplatePayload = {
   questionInputType: JobScreeningQuestionInputTypeEnum;
   dealBreaker: boolean;
   isRequired: boolean;
+  score: number;
 };
 
 export type JobScreeningQuestionTemplatePutPayload = {
