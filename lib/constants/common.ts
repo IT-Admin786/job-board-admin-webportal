@@ -60,8 +60,7 @@ export const PATH_LABELS = {
   BLOG_COMMENT_DETAIL: "Comment Detail",
   TAGS: "Tags",
   JOB_PROFILES: "Job Profiles",
-  JOB_SCREENING_QUESTION_TYPES: "Question Types",
-  JOB_SCREENING_QUESTION_TYPE_OPTIONS: "Question Type Options",
+  SCREENING_QUESTION_CATEGORIES: "Question Categories",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
   JOB_PROFILE_TEMPLATE_CREATE: "Job Profile Template Create",
@@ -72,11 +71,8 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATES: "Email Templates",
   EMAIL_TEMPLATE_CREATE: "Email Template Create",
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUPS: "Screening Question Groups",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
-    "Screening Question Group Create",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
-    "Screening Question Group Update",
+  SCREENING_QUESTIONS: "Screening Questions",
+  SCREENING_QUESTION_GROUPS: "Screening Question Groups",
 } as const;
 
 export const PATHS = {
@@ -118,8 +114,7 @@ export const PATHS = {
     JOB_CREATE: "/jobs/create",
     JOB_UPDATE: "/jobs/:id/update",
     JOB_PROFILES: "/job-profiles",
-    JOB_SCREENING_QUESTION_TYPES: "/job-screening-question-types",
-    JOB_SCREENING_QUESTION_TYPE_OPTIONS: "/job-screening-question-type-options",
+    SCREENING_QUESTION_CATEGORIES: "/screening-question-categories",
     JOB_APPLICATIONS: "/job-applications",
     JOB_APPLICATION_DETAIL: "/job-applications/:id",
   },
@@ -146,12 +141,8 @@ export const PATHS = {
     EMAIL_TEMPLATES: "/template-management/email-template",
     EMAIL_TEMPLATE_CREATE: "/template-management/email-template/create",
     EMAIL_TEMPLATE_UPDATE: "/template-management/email-template/:id/update",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUPS:
-      "/template-management/job-screening-question-template-groups",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
-      "/template-management/job-screening-question-template-groups/create",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
-      "/template-management/job-screening-question-template-groups/:id/update",
+    SCREENING_QUESTIONS: "/template-management/screening-questions",
+    SCREENING_QUESTION_GROUPS: "/template-management/screening-question-groups",
   },
 } satisfies PathTree;
 
@@ -183,8 +174,6 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_BENEFIT_TEMPLATE_UPDATE",
   "EMAIL_TEMPLATE_CREATE",
   "EMAIL_TEMPLATE_UPDATE",
-  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE",
-  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE",
   "BLOG_CREATE",
   "BLOG_UPDATE",
   "BLOG_COMMENTS",

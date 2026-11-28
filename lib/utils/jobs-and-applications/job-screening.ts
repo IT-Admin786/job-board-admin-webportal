@@ -1,9 +1,10 @@
 import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import type {
-  ApiJobScreeningQuestionType,
-  ApiJobScreeningQuestionTypeOption,
+  ApiScreeningQuestion,
+  ApiScreeningQuestionOption,
   JobScreeningQuestion,
+  ScreeningQuestionWithOptions,
 } from "@/lib/schemas/jobs-and-applications";
 import {
   JobScreeningQuestionInputTypeEnum,
@@ -26,13 +27,25 @@ export function getJobScreeningYesNoAnswerLabel(answer: string) {
   )?.label;
 }
 
+export type JobScreeningQuestionSummary = Pick<
+  JobScreeningQuestion,
+  | "question"
+  | "questionInputType"
+  | "options"
+  | "idealAnswers"
+  | "minValue"
+  | "maxValue"
+  | "dealBreaker"
+  | "isRequired"
+>;
+
 export function getJobScreeningIdealAnswerLabel({
   questionInputType,
   options,
   idealAnswers,
   minValue,
   maxValue,
-}: JobScreeningQuestion) {
+}: JobScreeningQuestionSummary) {
   if (questionInputType === JobScreeningQuestionInputTypeEnum.NUMERIC) {
     if (typeof minValue !== "number") return "-";
     return typeof maxValue === "number"
@@ -61,20 +74,32 @@ export function getJobScreeningIdealAnswerLabel({
   }
 }
 
-export function getJobScreeningQuestionFromType(
-  type: ApiJobScreeningQuestionType,
-  typeOptions: ApiJobScreeningQuestionTypeOption[],
-): JobScreeningQuestion {
-  return {
-    jobScreeningQuestionTypeId: type.jobScreeningQuestionTypeId,
-    question: type.questionTemplate,
-    questionInputType: type.inputType,
-    options: typeOptions.filter(
+export function attachScreeningQuestionOptions(
+  screeningQuestions: ApiScreeningQuestion[],
+  options: ApiScreeningQuestionOption[],
+): ScreeningQuestionWithOptions[] {
+  return screeningQuestions.map((screeningQuestion) => ({
+    ...screeningQuestion,
+    options: options.filter(
       (option) =>
-        option.jobScreeningQuestionTypeId === type.jobScreeningQuestionTypeId,
+        option.screeningQuestionId === screeningQuestion.screeningQuestionId,
     ),
+  }));
+}
+
+export function getJobScreeningQuestionFromScreeningQuestion({
+  screeningQuestionId,
+  question,
+  inputType,
+  options,
+}: ScreeningQuestionWithOptions): JobScreeningQuestion {
+  return {
+    screeningQuestionId,
+    question,
+    questionInputType: inputType,
+    options: options.map(({ value, label }) => ({ value, label })),
     idealAnswers:
-      type.inputType === JobScreeningQuestionInputTypeEnum.BOOLEAN
+      inputType === JobScreeningQuestionInputTypeEnum.BOOLEAN
         ? [{ idealAnswer: JobScreeningYesNoAnswerEnum.YES }]
         : [],
     minValue: null,

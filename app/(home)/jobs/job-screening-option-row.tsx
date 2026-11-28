@@ -8,6 +8,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 import { JOB_SCREENING_OPTION_MAX_LENGTH } from "@/lib/constants/jobs-and-applications";
+import { cn } from "@/lib/utils";
 
 interface JobScreeningOptionRowProps {
   index: number;
@@ -17,7 +18,7 @@ interface JobScreeningOptionRowProps {
   isReadOnly?: boolean;
   error?: string;
   onOptionChange: (value: string) => void;
-  onCheckedChange: (isChecked: boolean) => void;
+  onCheckedChange?: (isChecked: boolean) => void;
   onRemove: () => void;
 }
 
@@ -37,12 +38,14 @@ export function JobScreeningOptionRow({
   return (
     <li className="space-y-1">
       <div className="flex items-center gap-2">
-        <Checkbox
-          checked={isChecked}
-          onCheckedChange={(checked) => onCheckedChange(checked === true)}
-          disabled={!option.trim()}
-          aria-label={`Mark option ${optionNumber} as an ideal answer`}
-        />
+        {onCheckedChange && (
+          <Checkbox
+            checked={isChecked}
+            onCheckedChange={(checked) => onCheckedChange(checked === true)}
+            disabled={!option.trim()}
+            aria-label={`Mark option ${optionNumber} as an ideal answer`}
+          />
+        )}
 
         <Input
           value={option}
@@ -68,7 +71,11 @@ export function JobScreeningOptionRow({
         )}
       </div>
 
-      {error && <FieldError className="ml-6">{error}</FieldError>}
+      {error && (
+        <FieldError className={cn(onCheckedChange && "ml-6")}>
+          {error}
+        </FieldError>
+      )}
     </li>
   );
 }

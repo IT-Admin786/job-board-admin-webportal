@@ -8,7 +8,7 @@ import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applicat
 export const jobScreeningQuestionApiSchema = z.object({
   jobScreeningQuestionId: idSchema(),
   jobId: idSchema(),
-  jobScreeningQuestionTypeId: idSchema().nullable(),
+  screeningQuestionId: idSchema().nullable(),
   question: stringSchema(),
   questionInputType: z.enum(JobScreeningQuestionInputTypeEnum),
   dealBreaker: z.boolean(),

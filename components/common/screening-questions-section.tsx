@@ -17,43 +17,50 @@ import {
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS,
 } from "@/lib/constants/jobs-and-applications";
+import { ScreeningQuestionWithOptions } from "@/lib/schemas/jobs-and-applications";
 import {
-  ApiJobScreeningQuestionType,
-  JobScreeningQuestion,
-} from "@/lib/schemas/jobs-and-applications";
-import { getJobScreeningIdealAnswerLabel } from "@/lib/utils/jobs-and-applications";
+  getJobScreeningIdealAnswerLabel,
+  JobScreeningQuestionSummary,
+} from "@/lib/utils/jobs-and-applications";
 
 interface ScreeningQuestionsSectionProps<
-  Question extends JobScreeningQuestion,
+  Question extends JobScreeningQuestionSummary,
 > {
   title: string;
   description: string;
-  types: ApiJobScreeningQuestionType[];
+  screeningQuestions: ScreeningQuestionWithOptions[];
   questions: Question[];
   error?: string;
+  hiddenScreeningQuestionIds?: string[];
+  showIdealAnswer?: boolean;
   getQuestionKey: (question: Question) => string;
-  getIdealAnswerLabel?: (question: Question) => string;
-  onAddFromType: (type: ApiJobScreeningQuestionType) => void;
-  onAddCustom: () => void;
+  onAddFromLibrary: (screeningQuestion: ScreeningQuestionWithOptions) => void;
+  onAddCustom?: () => void;
   onEdit: (question: Question, index: number) => void;
   onDelete: (question: Question, index: number) => void;
 }
 
 export function ScreeningQuestionsSection<
-  Question extends JobScreeningQuestion,
+  Question extends JobScreeningQuestionSummary,
 >({
   title,
   description,
-  types,
+  screeningQuestions,
   questions,
   error,
+  hiddenScreeningQuestionIds = [],
+  showIdealAnswer = true,
   getQuestionKey,
-  getIdealAnswerLabel = getJobScreeningIdealAnswerLabel,
-  onAddFromType,
+  onAddFromLibrary,
   onAddCustom,
   onEdit,
   onDelete,
 }: ScreeningQuestionsSectionProps<Question>) {
+  const availableScreeningQuestions = screeningQuestions.filter(
+    ({ screeningQuestionId }) =>
+      !hiddenScreeningQuestionIds.includes(screeningQuestionId),
+  );
+
   return (
     <>
       <FieldLegend>
@@ -68,29 +75,31 @@ export function ScreeningQuestionsSection<
       )}
 
       <div className="col-span-12 flex flex-wrap gap-2">
-        {types.map((type) => (
+        {availableScreeningQuestions.map((screeningQuestion) => (
           <Button
-            key={type.jobScreeningQuestionTypeId}
+            key={screeningQuestion.screeningQuestionId}
             type="button"
             variant="outline"
             size="sm"
             className="gap-1 rounded-full"
-            onClick={() => onAddFromType(type)}
+            onClick={() => onAddFromLibrary(screeningQuestion)}
           >
             <Plus size={14} />
-            {type.name}
+            {screeningQuestion.label}
           </Button>
         ))}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="gap-1 rounded-full"
-          onClick={onAddCustom}
-        >
-          <Plus size={14} />
-          Custom Question
-        </Button>
+        {onAddCustom && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1 rounded-full"
+            onClick={onAddCustom}
+          >
+            <Plus size={14} />
+            Custom Question
+          </Button>
+        )}
       </div>
 
       {questions.length > 0 && (
@@ -156,13 +165,19 @@ export function ScreeningQuestionsSection<
                         className="col-span-2"
                       />
                     )}
-                    <DetailField
-                      label="Ideal Answer"
-                      value={getIdealAnswerLabel(question)}
-                    />
+                    {showIdealAnswer && (
+                      <DetailField
+                        label="Ideal Answer"
+                        value={getJobScreeningIdealAnswerLabel(question)}
+                      />
+                    )}
                     <DetailField
                       label="Deal Breaker"
                       value={question.dealBreaker ? "Yes" : "No"}
+                    />
+                    <DetailField
+                      label="Required"
+                      value={question.isRequired ? "Yes" : "No"}
                     />
                   </AccordionContent>
                 </AccordionItem>
