@@ -47,7 +47,12 @@ export function ScreeningQuestionGroupModal({
     JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(questionInputType);
 
   return (
-    <Modal {...props} className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}>
+    <Modal
+      {...props}
+      onClose={() => !isSubmitting && props.onClose()}
+      isDissmissable={!isSubmitting}
+      className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}
+    >
       <ModalHeader
         title={`${operation} Screening Question`}
         subtitle="Choose how this question applies to the job profile"

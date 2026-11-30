@@ -30,7 +30,7 @@ interface JobScreeningQuestionsStepProps {
 export function JobScreeningQuestionsStep({
   jobId,
 }: JobScreeningQuestionsStepProps) {
-  const { screeningQuestions, error } = useScreeningQuestionLibrary();
+  const { activeScreeningQuestions, error } = useScreeningQuestionLibrary();
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
   const { fields, append, update, remove } = useFieldArray({
     control,
@@ -87,7 +87,7 @@ export function JobScreeningQuestionsStep({
       <ScreeningQuestionsSection
         title="Screening Questions"
         description="Help identify the most qualified applicants by asking targeted questions. Applicants must answer every deal breaker question."
-        screeningQuestions={screeningQuestions}
+        screeningQuestions={activeScreeningQuestions}
         questions={fields}
         error={error}
         getQuestionKey={(question) => question.id}

@@ -114,6 +114,11 @@ export function ScreeningQuestionList({
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
+  const onSearch = (query: string) => {
+    if (query === (searchParams.get("search") ?? "")) return;
+    setParams({ search: query, page: "" });
+  };
+
   const handleOnClose = () => {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
@@ -178,7 +183,7 @@ export function ScreeningQuestionList({
         addLabel="Add Screening Question"
         subtitle="Manage the reusable screening question library here"
         onAdd={() => setIsOpen(true)}
-        onSearch={(query) => setParams({ search: query })}
+        onSearch={onSearch}
       >
         <StatusFilter />
       </TableHeader>

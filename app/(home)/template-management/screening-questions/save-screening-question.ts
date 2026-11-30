@@ -2,10 +2,14 @@ import {
   createScreeningQuestion,
   createScreeningQuestionOption,
   deleteScreeningQuestionOption,
+  getScreeningQuestionOptionsClient,
   updateScreeningQuestion,
   updateScreeningQuestionOption,
 } from "@/lib/api/job-and-applications/screening-questions";
-import { JOB_SCREENING_OPTION_RESPONSE_TYPES } from "@/lib/constants/jobs-and-applications";
+import {
+  JOB_SCREENING_OPTION_RESPONSE_TYPES,
+  SCREENING_QUESTION_OPTIONS_FETCH_LIMIT,
+} from "@/lib/constants/jobs-and-applications";
 import {
   ApiScreeningQuestionOption,
   ScreeningQuestionFormValues,
@@ -18,22 +22,54 @@ interface ScreeningQuestionSaveResult {
   screeningQuestionId?: string;
 }
 
+type ScreeningQuestionFormOption =
+  ScreeningQuestionFormValues["options"][number];
+
 async function getFirstFailure(requests: Promise<ApiResponse>[]) {
   const responses = await Promise.all(requests);
   return responses.find((response) => !response.success);
 }
 
+function matchPersistedOptions(
+  formOptions: ScreeningQuestionFormOption[],
+  persistedOptions: ApiScreeningQuestionOption[],
+) {
+  const findById = (screeningQuestionOptionId?: string | null) =>
+    persistedOptions.find(
+      (option) =>
+        option.screeningQuestionOptionId === screeningQuestionOptionId,
+    );
+  const claimedIds = new Set(
+    formOptions.flatMap(
+      ({ screeningQuestionOptionId }) =>
+        findById(screeningQuestionOptionId)?.screeningQuestionOptionId ?? [],
+    ),
+  );
+
+  return formOptions.map((option) => {
+    const persistedById = findById(option.screeningQuestionOptionId);
+    if (persistedById) return { option, persistedOption: persistedById };
+
+    const persistedByValue = persistedOptions.find(
+      ({ screeningQuestionOptionId, value }) =>
+        value === option.value && !claimedIds.has(screeningQuestionOptionId),
+    );
+    if (persistedByValue) {
+      claimedIds.add(persistedByValue.screeningQuestionOptionId);
+    }
+    return { option, persistedOption: persistedByValue };
+  });
+}
+
 export async function saveScreeningQuestion(
   { options, ...screeningQuestion }: ScreeningQuestionFormValues,
   savedScreeningQuestionId?: string,
-  savedOptions: ApiScreeningQuestionOption[] = [],
 ): Promise<ScreeningQuestionSaveResult> {
   const formOptions = JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
     screeningQuestion.inputType,
   )
     ? options
     : [];
-  let questionResponse: ApiResponse<unknown>;
   let screeningQuestionId = savedScreeningQuestionId;
   const toResult = (response: ApiResponse<unknown>) => ({
     success: response.success,
@@ -41,22 +77,9 @@ export async function saveScreeningQuestion(
     screeningQuestionId,
   });
 
-  if (screeningQuestionId) {
-    const removeFailure = await getFirstFailure(
-      savedOptions
-        .filter(
-          ({ screeningQuestionOptionId }) =>
-            !formOptions.some(
-              (option) =>
-                option.screeningQuestionOptionId === screeningQuestionOptionId,
-            ),
-        )
-        .map(({ screeningQuestionOptionId }) =>
-          deleteScreeningQuestionOption(screeningQuestionOptionId),
-        ),
-    );
-    if (removeFailure) return toResult(removeFailure);
+  let questionResponse: ApiResponse<unknown>;
 
+  if (screeningQuestionId) {
     questionResponse = await updateScreeningQuestion({
       screeningQuestionId,
       screeningQuestion,
@@ -72,14 +95,35 @@ export async function saveScreeningQuestion(
   }
   const questionId = screeningQuestionId;
 
-  const optionFailure = await getFirstFailure(
-    formOptions.flatMap(({ screeningQuestionOptionId, value, label }) => {
-      const savedOption = savedOptions.find(
-        (option) =>
-          option.screeningQuestionOptionId === screeningQuestionOptionId,
-      );
+  const persistedOptionsResponse = await getScreeningQuestionOptionsClient({
+    screeningQuestionId: questionId,
+    limit: SCREENING_QUESTION_OPTIONS_FETCH_LIMIT,
+  });
+  if (!persistedOptionsResponse.success) {
+    return toResult(persistedOptionsResponse);
+  }
+  const persistedOptions = persistedOptionsResponse.data ?? [];
+  const matchedOptions = matchPersistedOptions(formOptions, persistedOptions);
 
-      if (!savedOption) {
+  const removeFailure = await getFirstFailure(
+    persistedOptions
+      .filter(
+        ({ screeningQuestionOptionId }) =>
+          !matchedOptions.some(
+            ({ persistedOption }) =>
+              persistedOption?.screeningQuestionOptionId ===
+              screeningQuestionOptionId,
+          ),
+      )
+      .map(({ screeningQuestionOptionId }) =>
+        deleteScreeningQuestionOption(screeningQuestionOptionId),
+      ),
+  );
+  if (removeFailure) return toResult(removeFailure);
+
+  const optionFailure = await getFirstFailure(
+    matchedOptions.flatMap(({ option: { value, label }, persistedOption }) => {
+      if (!persistedOption) {
         return createScreeningQuestionOption({
           screeningQuestionId: questionId,
           value,
@@ -87,10 +131,11 @@ export async function saveScreeningQuestion(
         });
       }
 
-      return savedOption.label === label && savedOption.value === value
+      return persistedOption.label === label && persistedOption.value === value
         ? []
         : updateScreeningQuestionOption({
-            screeningQuestionOptionId: savedOption.screeningQuestionOptionId,
+            screeningQuestionOptionId:
+              persistedOption.screeningQuestionOptionId,
             value,
             label,
           });

@@ -68,7 +68,11 @@ export function ScreeningQuestionCategoryModal({
   };
 
   return (
-    <Modal isOpen={props.isOpen} onClose={props.onClose}>
+    <Modal
+      isOpen={props.isOpen}
+      onClose={() => !isSubmitting && props.onClose()}
+      isDissmissable={!isSubmitting}
+    >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <ModalHeader
           title={`${operation} question category`}

@@ -101,6 +101,11 @@ export function ScreeningQuestionCategoryList({
   const limit = searchParams.get("limit");
   const errorMessage = !response.success ? getApiMessage(response) : undefined;
 
+  const onSearch = (query: string) => {
+    if (query === (searchParams.get("search") ?? "")) return;
+    setParams({ search: query, page: "" });
+  };
+
   const handleOnClose = () => {
     setIsOpen(false);
     setIsDeleteModalOpen(false);
@@ -170,7 +175,7 @@ export function ScreeningQuestionCategoryList({
         addLabel="Add Question Category"
         subtitle="Manage screening question categories here"
         onAdd={() => setIsOpen(true)}
-        onSearch={(query) => setParams({ search: query })}
+        onSearch={onSearch}
       >
         <StatusFilter />
       </TableHeader>

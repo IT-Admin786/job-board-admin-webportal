@@ -1,8 +1,10 @@
+import { UNAVAILABLE_SCREENING_QUESTION_TEXT } from "@/lib/constants/jobs-and-applications";
 import {
   ApiJobProfileScreeningQuestion,
   JobProfileScreeningQuestionFormValues,
   ScreeningQuestionWithOptions,
 } from "@/lib/schemas/jobs-and-applications";
+import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
 
 function toScreeningQuestionFields({
   screeningQuestionId,
@@ -32,7 +34,7 @@ export function toJobProfileScreeningQuestionFormValues(
   jobProfileScreeningQuestions: ApiJobProfileScreeningQuestion[],
   screeningQuestions: ScreeningQuestionWithOptions[],
 ): JobProfileScreeningQuestionFormValues[] {
-  return jobProfileScreeningQuestions.flatMap(
+  return jobProfileScreeningQuestions.map(
     ({
       jobProfileScreeningQuestionId,
       screeningQuestionId,
@@ -42,10 +44,16 @@ export function toJobProfileScreeningQuestionFormValues(
       const screeningQuestion = screeningQuestions.find(
         (question) => question.screeningQuestionId === screeningQuestionId,
       );
-      if (!screeningQuestion) return [];
 
       return {
-        ...toScreeningQuestionFields(screeningQuestion),
+        ...(screeningQuestion
+          ? toScreeningQuestionFields(screeningQuestion)
+          : {
+              screeningQuestionId,
+              question: UNAVAILABLE_SCREENING_QUESTION_TEXT,
+              questionInputType: JobScreeningQuestionInputTypeEnum.BOOLEAN,
+              options: [],
+            }),
         jobProfileScreeningQuestionId,
         dealBreaker,
         isRequired,

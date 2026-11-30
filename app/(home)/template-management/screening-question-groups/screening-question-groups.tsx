@@ -55,8 +55,12 @@ export function ScreeningQuestionGroups() {
     useState<JobProfileScreeningQuestionFormValues | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCustomQuestionOpen, setIsCustomQuestionOpen] = useState(false);
-  const { screeningQuestions, error: libraryError } =
-    useScreeningQuestionLibrary();
+  const {
+    isLibraryReady,
+    screeningQuestions,
+    activeScreeningQuestions,
+    error: libraryError,
+  } = useScreeningQuestionLibrary();
 
   const { data: initialJobProfileResponse } = useQuery({
     queryKey: ["job-profile-screening-questions-job-profile", jobProfileId],
@@ -72,6 +76,7 @@ export function ScreeningQuestionGroups() {
     handleSelectItem: selectJobProfile,
     isLoading: areJobProfilesLoading,
     setSearch: setJobProfileSearch,
+    onScroll: onJobProfileListScroll,
   } = useApiSelect<ApiJobProfile>({
     queryKey: ["job-profile-screening-questions-job-profiles-dropdown"],
     fetchFunction: getJobProfilesClient,
@@ -92,10 +97,12 @@ export function ScreeningQuestionGroups() {
           })
       : skipToken,
   });
-  const questions = toJobProfileScreeningQuestionFormValues(
-    jobProfileQuestionsResponse?.data ?? [],
-    screeningQuestions,
-  );
+  const questions = isLibraryReady
+    ? toJobProfileScreeningQuestionFormValues(
+        jobProfileQuestionsResponse?.data ?? [],
+        screeningQuestions,
+      )
+    : [];
   const error =
     jobProfileQuestionsResponse && !jobProfileQuestionsResponse.success
       ? getApiMessage(jobProfileQuestionsResponse)
@@ -180,6 +187,10 @@ export function ScreeningQuestionGroups() {
                 ) ??
                 null,
             }}
+            comboboxListProps={{
+              onScroll: onJobProfileListScroll,
+              className: "max-h-40",
+            }}
             comboInputProps={{
               showClear: false,
               onChange: (event) => setJobProfileSearch(event.target.value),
@@ -190,7 +201,7 @@ export function ScreeningQuestionGroups() {
             <ScreeningQuestionsSection
               title="Screening Questions"
               description="Pick questions from the library for this job profile. Applicants must answer every deal breaker question."
-              screeningQuestions={screeningQuestions}
+              screeningQuestions={activeScreeningQuestions}
               questions={questions}
               error={error}
               showIdealAnswer={false}

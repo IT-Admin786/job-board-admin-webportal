@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -141,13 +142,13 @@ function ScreeningQuestionFormModal({
   });
   const inputType = useWatch({ control, name: "inputType" });
   const hasOptions = JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(inputType);
+  const [screeningQuestionId, setScreeningQuestionId] = useState(
+    screeningQuestion?.screeningQuestionId,
+  );
 
   const onSubmit = async (values: ScreeningQuestionFormValues) => {
-    const result = await saveScreeningQuestion(
-      values,
-      screeningQuestion?.screeningQuestionId,
-      savedOptions,
-    );
+    const result = await saveScreeningQuestion(values, screeningQuestionId);
+    setScreeningQuestionId(result.screeningQuestionId);
 
     if (!result.success) {
       toast.error(result.message);
@@ -168,7 +169,12 @@ function ScreeningQuestionFormModal({
   };
 
   return (
-    <Modal {...props} className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}>
+    <Modal
+      {...props}
+      onClose={() => !isSubmitting && onClose()}
+      isDissmissable={!isSubmitting}
+      className={hasOptions ? "sm:max-w-3xl" : "sm:max-w-lg"}
+    >
       <ScreeningQuestionModalHeader isEdit={Boolean(screeningQuestion)} />
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -282,6 +288,7 @@ function ScreeningQuestionFormModal({
                     <JobScreeningOptionsField
                       options={field.value}
                       onOptionsChange={field.onChange}
+                      isReadOnly={isSubmitting}
                       error={errors.options?.message}
                       optionErrors={field.value.map(
                         (_, index) => errors.options?.[index]?.label?.message,
