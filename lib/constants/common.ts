@@ -202,6 +202,11 @@ export const UNAUTHORIZED_STATUS_CODE = 401;
 
 export const DEFAULT_PAGE_LIMIT = 10;
 
+export const MAX_PAGE_REQUESTS = 20;
+
+export const PAGE_REQUEST_LIMIT_MESSAGE =
+  "There are too many records to load at once. Please contact support.";
+
 export const BLOG_EXCERPT_MAX_LENGTH = 240;
 
 export const PAGE_LIMIT_OPTIONS = [10, 20, 50, 100];

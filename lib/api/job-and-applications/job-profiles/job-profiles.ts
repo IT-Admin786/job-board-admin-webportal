@@ -6,7 +6,7 @@ import {
   jobProfileApiSchema,
   JobProfileData,
 } from "@/lib/schemas/jobs-and-applications/job-profile";
-import { debugLog } from "@/lib/utils";
+import { debugLog, handleApiError } from "@/lib/utils";
 import serverApi from "@/lib/utils/api/server-requests";
 
 export async function getJobProfiles(
@@ -45,11 +45,6 @@ export async function getJobProfileById(
       data: response.data ? jobProfileApiSchema.parse(response.data) : null,
     };
   } catch (e) {
-    debugLog.info("error", e);
-    return {
-      success: false,
-      message: "Something went wrong",
-      data: null,
-    };
+    return { ...handleApiError(e), data: null };
   }
 }

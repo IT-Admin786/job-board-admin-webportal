@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,7 +22,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
 import { JobProfileQuestionModal } from "@/app/(home)/job-profiles/[jobProfileId]/questions/job-profile-question-modal";
 import { ScreeningQuestionModal } from "@/app/(home)/screening-questions/screening-question-modal";
 
@@ -35,7 +34,10 @@ import {
 } from "@/lib/api/job-and-applications/job-profile-screening-questions";
 import { PATHS } from "@/lib/constants";
 import { JOB_SCREENING_QUESTIONS_FETCH_LIMIT } from "@/lib/constants/jobs-and-applications";
-import { JobProfileScreeningQuestionFormValues } from "@/lib/schemas/jobs-and-applications";
+import {
+  JobProfileScreeningQuestionData,
+  JobProfileScreeningQuestionFormValues,
+} from "@/lib/schemas/jobs-and-applications";
 import { getApiMessage } from "@/lib/utils/common";
 import {
   getJobProfileScreeningQuestionFromScreeningQuestion,
@@ -58,27 +60,24 @@ interface QuestionModalState {
 interface JobProfileQuestionsProps {
   jobProfileId: string;
   jobProfileName?: string;
+  initialQuestionsResponse: ApiPaginationResponse<JobProfileScreeningQuestionData>;
 }
 
 export function JobProfileQuestions({
   jobProfileId,
   jobProfileName,
+  initialQuestionsResponse,
 }: JobProfileQuestionsProps) {
   const router = useRouter();
   const [modalState, setModalState] = useState<QuestionModalState | null>(null);
   const [deleteQuestion, setDeleteQuestion] =
     useState<JobProfileScreeningQuestionFormValues | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [isCustomQuestionOpen, setIsCustomQuestionOpen] = useState(false);
   const [search, setSearch] = useState("");
   const { activeScreeningQuestions, error: libraryError } =
     useScreeningQuestionLibrary();
 
-  const {
-    data: jobProfileQuestionsResponse,
-    isLoading: areQuestionsLoading,
-    refetch,
-  } = useQuery({
+  const { data: jobProfileQuestionsResponse, refetch } = useQuery({
     queryKey: ["job-profile-screening-questions", jobProfileId],
     queryFn: () =>
       fetchAllPages(
@@ -86,6 +85,7 @@ export function JobProfileQuestions({
           getJobProfileScreeningQuestionsClient({ jobProfileId, ...pageQuery }),
         JOB_SCREENING_QUESTIONS_FETCH_LIMIT,
       ),
+    initialData: initialQuestionsResponse,
   });
   const areQuestionsLoaded = Boolean(jobProfileQuestionsResponse?.success);
   const questions = (jobProfileQuestionsResponse?.data ?? []).map(
@@ -101,23 +101,48 @@ export function JobProfileQuestions({
       ? getApiMessage(jobProfileQuestionsResponse)
       : libraryError;
 
-  const onSave = async (values: JobProfileScreeningQuestionFormValues) => {
-    const { jobProfileScreeningQuestionId } = values;
-    const payload = toJobProfileScreeningQuestionPayload(jobProfileId, values);
-    const response = jobProfileScreeningQuestionId
-      ? await updateJobProfileScreeningQuestion({
-          jobProfileScreeningQuestionId,
-          jobProfileScreeningQuestion: payload,
-        })
-      : await createJobProfileScreeningQuestion(payload);
-
+  const handleMutationResponse = async (
+    response: ApiResponse<unknown>,
+    closeModal: () => void,
+  ) => {
     if (!response.success) {
       toast.error(getApiMessage(response));
       return;
     }
     toast.success(getApiMessage(response));
-    setModalState(null);
+    closeModal();
     await refetch();
+  };
+
+  const { mutateAsync: saveQuestion } = useMutation({
+    mutationFn: (
+      values: JobProfileScreeningQuestionFormValues,
+    ): Promise<ApiResponse<unknown>> => {
+      const { jobProfileScreeningQuestionId } = values;
+      const payload = toJobProfileScreeningQuestionPayload(
+        jobProfileId,
+        values,
+      );
+
+      return jobProfileScreeningQuestionId
+        ? updateJobProfileScreeningQuestion({
+            jobProfileScreeningQuestionId,
+            jobProfileScreeningQuestion: payload,
+          })
+        : createJobProfileScreeningQuestion(payload);
+    },
+    onSuccess: (response) =>
+      handleMutationResponse(response, () => setModalState(null)),
+  });
+
+  const { mutateAsync: removeQuestion, isPending: isDeleting } = useMutation({
+    mutationFn: deleteJobProfileScreeningQuestion,
+    onSuccess: (response) =>
+      handleMutationResponse(response, () => setDeleteQuestion(null)),
+  });
+
+  const onSave = async (values: JobProfileScreeningQuestionFormValues) => {
+    await saveQuestion(values);
   };
 
   const onDeleteConfirm = async () => {
@@ -125,19 +150,7 @@ export function JobProfileQuestions({
       deleteQuestion?.jobProfileScreeningQuestionId;
     if (!jobProfileScreeningQuestionId) return;
 
-    setIsDeleting(true);
-    const response = await deleteJobProfileScreeningQuestion(
-      jobProfileScreeningQuestionId,
-    );
-    setIsDeleting(false);
-
-    if (!response.success) {
-      toast.error(getApiMessage(response));
-      return;
-    }
-    toast.success(getApiMessage(response));
-    setDeleteQuestion(null);
-    await refetch();
+    await removeQuestion(jobProfileScreeningQuestionId);
   };
 
   return (
@@ -173,7 +186,6 @@ export function JobProfileQuestions({
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
-          {areQuestionsLoading && <Spinner className="mx-auto" />}
           {areQuestionsLoaded && (
             <>
               <SearchBox

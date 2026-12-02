@@ -40,6 +40,7 @@ export function JobProfileQuestionIdealAnswerFields({
               <SwitchInput
                 className="w-fit"
                 endLabel="Switch to range"
+                aria-label="Switch to range"
                 checked={field.value}
                 disabled={disabled}
                 onCheckedChange={(isChecked) => {

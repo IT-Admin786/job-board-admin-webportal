@@ -1,7 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -181,8 +186,13 @@ function ScreeningQuestionFormModal({
     screeningQuestion?.screeningQuestionId,
   );
 
+  const { mutateAsync: saveQuestion } = useMutation({
+    mutationFn: (values: ScreeningQuestionFormValues) =>
+      saveScreeningQuestion(values, screeningQuestionId),
+  });
+
   const onSubmit = async (values: ScreeningQuestionFormValues) => {
-    const result = await saveScreeningQuestion(values, screeningQuestionId);
+    const result = await saveQuestion(values);
     setScreeningQuestionId(result.screeningQuestionId);
 
     if (!result.success) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -49,14 +50,19 @@ export function ScreeningQuestionCategoryModal({
   const isEdit = defaultValues !== undefined;
   const operation = isEdit ? "Update" : "Add";
 
+  const { mutateAsync: saveCategory } = useMutation({
+    mutationFn: (payload: ScreeningQuestionCategoryFormValues) =>
+      defaultValues
+        ? updateScreeningQuestionCategory({
+            screeningQuestionCategoryId:
+              defaultValues.screeningQuestionCategoryId,
+            screeningQuestionCategory: payload,
+          })
+        : createScreeningQuestionCategory(payload),
+  });
+
   const onSubmit = async (payload: ScreeningQuestionCategoryFormValues) => {
-    const response = isEdit
-      ? await updateScreeningQuestionCategory({
-          screeningQuestionCategoryId:
-            defaultValues.screeningQuestionCategoryId,
-          screeningQuestionCategory: payload,
-        })
-      : await createScreeningQuestionCategory(payload);
+    const response = await saveCategory(payload);
 
     if (!response.success) {
       toast.error(getApiMessage(response));

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -92,7 +93,6 @@ export function ScreeningQuestionCategoryList({
     useState<ApiScreeningQuestionCategory>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
-  const [isActionLoading, setIsActionLoading] = useState(false);
 
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
@@ -113,11 +113,7 @@ export function ScreeningQuestionCategoryList({
     setSelectedCategory(undefined);
   };
 
-  const runAction = async (action: () => Promise<ApiResponse>) => {
-    setIsActionLoading(true);
-    const actionResponse = await action();
-    setIsActionLoading(false);
-
+  const handleActionResponse = (actionResponse: ApiResponse) => {
     if (!actionResponse.success) {
       toast.error(getApiMessage(actionResponse));
       return;
@@ -127,23 +123,31 @@ export function ScreeningQuestionCategoryList({
     router.refresh();
   };
 
+  const { mutate: deleteCategory, isPending: isDeleting } = useMutation({
+    mutationFn: deleteScreeningQuestionCategory,
+    onSuccess: handleActionResponse,
+  });
+
+  const { mutate: toggleCategoryStatus, isPending: isTogglingStatus } =
+    useMutation({
+      mutationFn: ({
+        screeningQuestionCategoryId,
+        deactivatedAt,
+      }: ApiScreeningQuestionCategory) =>
+        deactivatedAt
+          ? activateScreeningQuestionCategory(screeningQuestionCategoryId)
+          : deactivateScreeningQuestionCategory(screeningQuestionCategoryId),
+      onSuccess: handleActionResponse,
+    });
+
   const onDeleteConfirm = () => {
     if (!selectedCategory) return;
-    runAction(() =>
-      deleteScreeningQuestionCategory(
-        selectedCategory.screeningQuestionCategoryId,
-      ),
-    );
+    deleteCategory(selectedCategory.screeningQuestionCategoryId);
   };
 
   const onToggleStatusConfirm = () => {
     if (!selectedCategory) return;
-    const { screeningQuestionCategoryId, deactivatedAt } = selectedCategory;
-    runAction(() =>
-      deactivatedAt
-        ? activateScreeningQuestionCategory(screeningQuestionCategoryId)
-        : deactivateScreeningQuestionCategory(screeningQuestionCategoryId),
-    );
+    toggleCategoryStatus(selectedCategory);
   };
 
   const columns = getScreeningQuestionCategoryColumns(
@@ -201,7 +205,7 @@ export function ScreeningQuestionCategoryList({
         onClose={handleOnClose}
         onConfirm={onDeleteConfirm}
         variant="destructive"
-        isLoading={isActionLoading}
+        isLoading={isDeleting}
       />
 
       <ConfirmModal
@@ -212,7 +216,7 @@ export function ScreeningQuestionCategoryList({
         onClose={handleOnClose}
         onConfirm={onToggleStatusConfirm}
         variant={selectedCategory?.deactivatedAt ? "default" : "destructive"}
-        isLoading={isActionLoading}
+        isLoading={isTogglingStatus}
       />
     </div>
   );
