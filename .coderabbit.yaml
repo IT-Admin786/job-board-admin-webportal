@@ -13,12 +13,159 @@ reviews:
     - path: "**/*"
       instructions: |
         Focus only on the changed code and check:
-        - Correctness: logic errors, unhandled edge cases, null/undefined handling, off-by-one errors.
-        - Security: injection risks, hardcoded secrets or API keys, missing auth checks, unsafe user input handling.
-        - Performance: unnecessary loops or database queries, N+1 query patterns, large memory allocations.
-        - Tests: new behaviour should have tests; changed behaviour should have updated tests.
-        - Readability: clear names, no dead code, comments where intent isn't obvious.
-        Don't comment on pure formatting that a linter would catch. Don't invent problems.
+        - Correctness: logic errors, unhandled edge cases, null/undefined handling, stale state, race conditions.
+        - Security: XSS (unsanitised HTML, `dangerouslySetInnerHTML` without DOMPurify), secrets in client code,
+          server-only values or env vars leaking to the client, unsafe handling of user input.
+        - Performance: unnecessary re-renders, effects that refetch in loops, large client bundles, missing pagination.
+        - Readability: clear names, no dead code, self-explanatory code instead of comments.
+        - Conventions in AGENTS.md: kebab-case file and folder names; PascalCase components, interfaces, types and enums;
+          camelCase variables, functions, hooks and props; CONSTANT_CASE constants and enum keys.
+        - Only `@/` alias imports for internal code, no section comments between import groups.
+        - No `any`; reuse existing types instead of redeclaring them.
+        - If there is a cleaner, more readable approach, suggest it; no spaghetti code.
+        Don't comment on pure formatting that Prettier or ESLint would catch. Don't invent problems.
+
+    - path: "app/**/page.tsx"
+      instructions: |
+        Route page checklist:
+        - Pages are Server Components; no `"use client"` on `page.tsx`.
+        - List data is fetched on the server in `page.tsx` and passed to the client list component as props.
+        - `searchParams` / `params` are typed and awaited (they are Promises); filters, sorting and pagination come from them.
+        - No secrets or auth logic that belongs in the API layer.
+        - A new route is added to `PATHS` in `lib/constants/common.ts` and to `components/layout/app-sidebar.tsx`,
+          and its folder follows the sidebar structure.
+
+    - path: "app/**/layout.tsx"
+      instructions: |
+        Layout checklist:
+        - Stays a Server Component unless it truly needs client state; client parts are split into child components.
+        - No data fetching that blocks every child route unless every route needs it.
+        - Auth and redirect checks are not bypassable by child routes.
+
+    - path: "{app,components}/**/*-list.tsx"
+      instructions: |
+        List component checklist:
+        - Uses the `useTable` hook and `CommonTable`; no hand-built tables or direct `useReactTable` calls.
+        - Header uses `TableHeader` from `components/common` (title, subtitle, search, create button); pagination uses `CommonPagination`.
+        - Has a status column and an action menu with edit and delete.
+        - Search, filters, sorting and paging are stored in the URL via `useQueryParams`, not local state.
+        - Search input is debounced.
+        - A failed list fetch shows the error inside the table, not a blank table or crash.
+        - Delete asks for confirmation (`ConfirmModal`) before calling the API.
+        - After a successful mutation the list is refreshed (`router.refresh()` or query invalidation).
+
+    - path: "{app,components}/**/*-{modal,detail,form}.tsx"
+      instructions: |
+        Form (create/update) checklist:
+        - Uses react-hook-form with `zodResolver` and the schema, types and default values from `lib/schemas/{module}`.
+        - One component handles both create and update; every label, title and button text switches between the two.
+        - Form values are watched with `useWatch`, not `watch()`.
+        - Fields use the common inputs (`InputWithLabel`, `SelectWithLabel`, `SwitchInput`, ...) via `Controller`,
+          showing `fieldState.error`.
+        - Submit button is disabled while submitting; double submits are not possible.
+        - Mutations go through `useMutation`; on failure a toast shows `getApiMessage(response)`, on success the form
+          resets, closes and the data refreshes.
+        - Closing the modal resets the form so stale values don't appear next time.
+        - Dropdowns backed by the API use `useApiSelect` and set a default option when editing.
+        - A modal is used only when the fields fit without scrolling; otherwise it should be a page.
+
+    - path: "components/ui/**"
+      instructions: |
+        shadcn UI checklist:
+        - These are generated shadcn components. Flag only changes that break the component's API or accessibility,
+          or business logic added here (it belongs in `components/common` or a feature component).
+
+    - path: "components/common/**"
+      instructions: |
+        Common component checklist:
+        - Generic and free of business logic or feature-specific API calls.
+        - Configurable through props instead of hardcoded values; props are declared with an `interface`.
+        - Variants are built with `cva`.
+        - Builds on shadcn components; raw radix-ui only when shadcn has no equivalent.
+        - Exported from `components/common/index.ts`.
+
+    - path: "{app,components}/**/*.tsx"
+      instructions: |
+        React component checklist:
+        - Server Component by default; `"use client"` only when the component needs state, effects, event handlers
+          or browser APIs, and placed as low in the tree as possible.
+        - Props are declared with an `interface`.
+        - Semantic HTML (`button`, `nav`, `section`, `ul` ...) instead of clickable `div`s and `span`s and common components should always be preferred over html tags.
+        - Accessible: either aria attributes or an `sr-only` label, not both; every input has a label; images have a meaningful `alt`.
+        - Next.js `Link` for internal navigation and `Image` instead of `<img>` unless there is a stated reason.
+        - Tailwind utility classes only; no arbitrary values (`text-[32px]`, `z-[100]`, `bg-[#fff]`, `rgb(...)`, `hsl(...)`),
+          no inline styles.
+        - No derived state stored in `useState` or synced with `useEffect` when it can be computed during render.
+        - `useEffect` dependency arrays are complete and effects clean up timers, listeners and subscriptions.
+        - List items have stable keys (ids, not array indexes).
+        - Components over ~500 lines or with more than two responsibilities are split.
+        - Shared or feature-specific types, constants and helpers go in `lib/`, not duplicated across components.
+
+    - path: "hooks/**"
+      instructions: |
+        Hook checklist:
+        - File is `use-{name}.ts` and the hook is named `use{Name}`.
+        - Reuses existing hooks (`useApiSelect`, `useTable`, `useDebounce`, `useQueryParams`, `useInfiniteScroll`) instead of duplicating them.
+        - Effects have complete dependency arrays and clean up timers, listeners and object URLs.
+        - React Query keys are unique, stable and include every variable the query depends on.
+        - Returned functions passed to children are stable where it matters (no new callbacks forcing re-renders or effect loops).
+        - Typed parameters and return values; no `any`.
+
+    - path: "lib/api/**"
+      instructions: |
+        API client checklist:
+        - One function per API call, in `lib/api/{area}/{module}`; server and client variants live in separate files
+          (`{module}.ts` / `{module}-client.ts`).
+        - Uses the shared `api` / request helpers from `lib/utils/api`, never raw `fetch` with hand-built headers.
+        - Errors go through `handleApiError`; no silent `catch {}` that hides the real API message.
+        - Functions return `ApiResponse<T>` with the correct response type, not the form values type.
+        - Path params are taken from typed ids; query params are built with the shared helpers, not string concatenation.
+        - List calls are used server-side in `page.tsx`; create, update and delete are used through React Query mutations.
+        - Server-only code (cookies, `next/headers`) is never imported into client files.
+        - New functions are exported from the module's `index.ts`.
+
+    - path: "lib/schemas/**"
+      instructions: |
+        Schema checklist:
+        - Zod schema, inferred form-values type (`z.infer`), default values and API response type live together per module.
+        - Validation matches the backend DTO (required fields, max lengths, enums, uuid/email/url formats).
+        - Error messages are user-friendly.
+        - Default values cover every field so inputs never switch between uncontrolled and controlled.
+        - Reuses shared schemas and regexes from `lib/schemas/common.ts` and `lib/constants/regex.ts`.
+
+    - path: "lib/constants/**"
+      instructions: |
+        Constants checklist:
+        - CONSTANT_CASE names; app-wide constants in `common.ts`, feature constants in `{feature}.ts`.
+        - Routes are only defined in `PATHS`; no hardcoded route strings elsewhere.
+        - No secrets or environment-specific values; those come from `env.ts`.
+        - Exported from `lib/constants/index.ts`.
+
+    - path: "lib/utils/**"
+      instructions: |
+        Utils checklist:
+        - Pure functions without side effects (API request helpers in `lib/utils/api` are the exception).
+        - Reuses existing utils instead of adding near-duplicates.
+        - Handles empty, null and invalid input.
+        - Exported from the folder's `index.ts`.
+
+    - path: "lib/types/**"
+      instructions: |
+        Types checklist:
+        - PascalCase names; no `any`.
+        - Reuses or derives from existing types (`Pick`, `Omit`, `z.infer`) instead of redeclaring the same shape.
+        - API payload and response types match the backend DTOs.
+        - Exported from the folder's `index.ts`.
+
+    - path: "env.ts"
+      instructions: |
+        Env checklist:
+        - Every variable is validated in the t3 env schema; client variables use the `NEXT_PUBLIC_` prefix and
+          nothing secret is exposed to the client.
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
 chat:
   auto_reply: true
-
