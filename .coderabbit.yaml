@@ -100,6 +100,7 @@ reviews:
         - List items have stable keys (ids, not array indexes).
         - Components over ~500 lines or with more than two responsibilities are split.
         - Shared or feature-specific types, constants and helpers go in `lib/`, not duplicated across components.
+        - No overfetching logic if there is a backend change please advice that max network requests in code should be 20 per page.
 
     - path: "hooks/**"
       instructions: |
