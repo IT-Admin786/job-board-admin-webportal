@@ -11,7 +11,7 @@ import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import { JobProfileScreeningQuestionFormValues } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
-import { safeDateFormat } from "@/lib/utils";
+import { safeDateFormat, safeDateParse } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
 
 const toNumberOrNull = (value: string) => (value === "" ? null : Number(value));
@@ -167,10 +167,11 @@ export function JobProfileQuestionIdealAnswerFields({
           name="idealAnswers"
           control={control}
           render={({ field, fieldState }) => {
-            const idealAnswer = field.value[0]?.idealAnswer;
-            const selectedDate = idealAnswer
-              ? new Date(idealAnswer)
-              : undefined;
+            const selectedDate =
+              safeDateParse(
+                field.value[0]?.idealAnswer,
+                DateFormat.DATE_IN_Y_M_D,
+              ) ?? undefined;
 
             return (
               <DatePicker

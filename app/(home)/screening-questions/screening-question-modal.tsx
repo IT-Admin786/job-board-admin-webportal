@@ -135,6 +135,10 @@ function ScreeningQuestionFormModal({
           JOB_SCREENING_QUESTIONS_FETCH_LIMIT,
         ),
     });
+  const categoriesError =
+    categoriesResponse && !categoriesResponse.success
+      ? getApiMessage(categoriesResponse)
+      : undefined;
   const categoryOptions = (categoriesResponse?.data ?? [])
     .filter(
       ({ screeningQuestionCategoryId, deactivatedAt }) =>
@@ -237,7 +241,7 @@ function ScreeningQuestionFormModal({
                   <SelectWithLabel
                     label="Category"
                     placeholder="Select a category"
-                    emptyText="No Categories Found"
+                    emptyText={categoriesError ?? "No Categories Found"}
                     isLoading={areCategoriesLoading}
                     loadingText="Loading Categories..."
                     comboboxProps={{
@@ -250,7 +254,7 @@ function ScreeningQuestionFormModal({
                         ) ?? null,
                       disabled: isSubmitting,
                     }}
-                    error={fieldState.error?.message}
+                    error={fieldState.error?.message ?? categoriesError}
                   />
                 )}
               />

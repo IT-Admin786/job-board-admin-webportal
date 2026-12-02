@@ -67,6 +67,7 @@ export function DatePicker({
         <PopoverTrigger asChild>
           <div>
             <Button
+              type="button"
               variant="outline"
               id="date-picker-simple"
               className="flex-col h-8 border-input gap-4 font-normal w-full"
