@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -105,7 +106,6 @@ export function ScreeningQuestionList({
     useState<ApiScreeningQuestion>();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
-  const [isActionLoading, setIsActionLoading] = useState(false);
 
   const router = useRouter();
   const { searchParams, setParams } = useQueryParams();
@@ -126,11 +126,7 @@ export function ScreeningQuestionList({
     setSelectedScreeningQuestion(undefined);
   };
 
-  const runAction = async (action: () => Promise<ApiResponse>) => {
-    setIsActionLoading(true);
-    const actionResponse = await action();
-    setIsActionLoading(false);
-
+  const handleActionResponse = (actionResponse: ApiResponse) => {
     if (!actionResponse.success) {
       toast.error(getApiMessage(actionResponse));
       return;
@@ -140,21 +136,32 @@ export function ScreeningQuestionList({
     router.refresh();
   };
 
+  const { mutate: removeScreeningQuestion, isPending: isDeleting } =
+    useMutation({
+      mutationFn: deleteScreeningQuestion,
+      onSuccess: handleActionResponse,
+    });
+
+  const { mutate: toggleScreeningQuestionStatus, isPending: isTogglingStatus } =
+    useMutation({
+      mutationFn: ({
+        screeningQuestionId,
+        deactivatedAt,
+      }: ApiScreeningQuestion) =>
+        deactivatedAt
+          ? activateScreeningQuestion(screeningQuestionId)
+          : deactivateScreeningQuestion(screeningQuestionId),
+      onSuccess: handleActionResponse,
+    });
+
   const onDeleteConfirm = () => {
     if (!selectedScreeningQuestion) return;
-    runAction(() =>
-      deleteScreeningQuestion(selectedScreeningQuestion.screeningQuestionId),
-    );
+    removeScreeningQuestion(selectedScreeningQuestion.screeningQuestionId);
   };
 
   const onToggleStatusConfirm = () => {
     if (!selectedScreeningQuestion) return;
-    const { screeningQuestionId, deactivatedAt } = selectedScreeningQuestion;
-    runAction(() =>
-      deactivatedAt
-        ? activateScreeningQuestion(screeningQuestionId)
-        : deactivateScreeningQuestion(screeningQuestionId),
-    );
+    toggleScreeningQuestionStatus(selectedScreeningQuestion);
   };
 
   const columns = getScreeningQuestionColumns(
@@ -209,7 +216,7 @@ export function ScreeningQuestionList({
         onClose={handleOnClose}
         onConfirm={onDeleteConfirm}
         variant="destructive"
-        isLoading={isActionLoading}
+        isLoading={isDeleting}
       />
 
       <ConfirmModal
@@ -222,7 +229,7 @@ export function ScreeningQuestionList({
         variant={
           selectedScreeningQuestion?.deactivatedAt ? "default" : "destructive"
         }
-        isLoading={isActionLoading}
+        isLoading={isTogglingStatus}
       />
     </div>
   );
