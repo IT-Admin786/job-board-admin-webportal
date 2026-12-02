@@ -23,6 +23,7 @@ reviews:
         - Only `@/` alias imports for internal code, no section comments between import groups.
         - No `any`; reuse existing types instead of redeclaring them.
         - If there is a cleaner, more readable approach, suggest it; no spaghetti code.
+        - No overfetching logic if there is a backend change please advice that max network requests in code should be 20 per page.
         Don't comment on pure formatting that Prettier or ESLint would catch. Don't invent problems.
 
     - path: "app/**/page.tsx"
@@ -100,7 +101,6 @@ reviews:
         - List items have stable keys (ids, not array indexes).
         - Components over ~500 lines or with more than two responsibilities are split.
         - Shared or feature-specific types, constants and helpers go in `lib/`, not duplicated across components.
-        - No overfetching logic if there is a backend change please advice that max network requests in code should be 20 per page.
 
     - path: "hooks/**"
       instructions: |
