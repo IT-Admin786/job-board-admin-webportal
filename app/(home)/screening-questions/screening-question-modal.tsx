@@ -16,14 +16,17 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-options-field";
-import { saveScreeningQuestion } from "@/app/(home)/template-management/screening-questions/save-screening-question";
+import { saveScreeningQuestion } from "@/app/(home)/screening-questions/save-screening-question";
 
+import { fetchAllPages } from "@/lib/api/common";
+import { getScreeningQuestionCategoriesClient } from "@/lib/api/job-and-applications/screening-question-categories";
 import { getScreeningQuestionOptionsClient } from "@/lib/api/job-and-applications/screening-questions";
 import {
   JOB_SCREENING_MIN_OPTIONS,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
   JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
+  JOB_SCREENING_QUESTIONS_FETCH_LIMIT,
   SCREENING_QUESTION_OPTIONS_FETCH_LIMIT,
 } from "@/lib/constants/jobs-and-applications";
 import {
@@ -33,8 +36,10 @@ import {
   ScreeningQuestionFormValues,
   screeningQuestionSchema,
 } from "@/lib/schemas/jobs-and-applications/screening-question";
-import { ModalPropsWithoutChildren } from "@/lib/types";
+import { ModalPropsWithoutChildren, StatusEnum } from "@/lib/types";
 import { cn, getApiMessage } from "@/lib/utils";
+
+const categoryQuery = { status: StatusEnum.ALL };
 
 type ScreeningQuestionSavedHandler = (
   screeningQuestionId: string,
@@ -117,6 +122,30 @@ function ScreeningQuestionFormModal({
   const { onClose } = props;
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { data: categoriesResponse, isLoading: areCategoriesLoading } =
+    useQuery({
+      queryKey: ["screening-question-categories", categoryQuery],
+      queryFn: () =>
+        fetchAllPages(
+          (pageQuery) =>
+            getScreeningQuestionCategoriesClient({
+              ...categoryQuery,
+              ...pageQuery,
+            }),
+          JOB_SCREENING_QUESTIONS_FETCH_LIMIT,
+        ),
+    });
+  const categoryOptions = (categoriesResponse?.data ?? [])
+    .filter(
+      ({ screeningQuestionCategoryId, deactivatedAt }) =>
+        !deactivatedAt ||
+        screeningQuestionCategoryId ===
+          screeningQuestion?.screeningQuestionCategoryId,
+    )
+    .map(({ screeningQuestionCategoryId, name, deactivatedAt }) => ({
+      value: screeningQuestionCategoryId,
+      label: deactivatedAt ? `${name} (Inactive)` : name,
+    }));
   const {
     handleSubmit,
     control,
@@ -126,6 +155,8 @@ function ScreeningQuestionFormModal({
     resolver: zodResolver(screeningQuestionSchema),
     defaultValues: screeningQuestion
       ? {
+          screeningQuestionCategoryId:
+            screeningQuestion.screeningQuestionCategoryId,
           label: screeningQuestion.label,
           question: screeningQuestion.question,
           inputType: screeningQuestion.inputType,
@@ -199,6 +230,31 @@ function ScreeningQuestionFormModal({
           />
           <div className={cn("grid gap-6", hasOptions && "md:grid-cols-2")}>
             <div className="space-y-6 px-2">
+              <Controller
+                name="screeningQuestionCategoryId"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <SelectWithLabel
+                    label="Category"
+                    placeholder="Select a category"
+                    emptyText="No Categories Found"
+                    isLoading={areCategoriesLoading}
+                    loadingText="Loading Categories..."
+                    comboboxProps={{
+                      items: categoryOptions,
+                      onValueChange: (option) =>
+                        field.onChange(option ? String(option.value) : null),
+                      value:
+                        categoryOptions.find(
+                          (option) => option.value === field.value,
+                        ) ?? null,
+                      disabled: isSubmitting,
+                    }}
+                    error={fieldState.error?.message}
+                  />
+                )}
+              />
+
               <Controller
                 name="label"
                 control={control}

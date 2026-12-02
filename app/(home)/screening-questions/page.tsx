@@ -1,4 +1,4 @@
-import { ScreeningQuestionList } from "@/app/(home)/template-management/screening-questions/screening-questions-list";
+import { ScreeningQuestionList } from "@/app/(home)/screening-questions/screening-questions-list";
 
 import { getScreeningQuestions } from "@/lib/api/job-and-applications/screening-questions";
 

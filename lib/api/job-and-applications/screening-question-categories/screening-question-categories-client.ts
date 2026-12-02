@@ -1,4 +1,8 @@
-import { ScreeningQuestionCategoryFormValues } from "@/lib/schemas/jobs-and-applications/screening-question-category";
+import {
+  screeningQuestionCategoryApiDataSchema,
+  ScreeningQuestionCategoryData,
+  ScreeningQuestionCategoryFormValues,
+} from "@/lib/schemas/jobs-and-applications/screening-question-category";
 import { RequestMethod } from "@/lib/types/api";
 import { ScreeningQuestionCategoryPutPayload } from "@/lib/types/api/screening-question-category";
 import { handleApiError } from "@/lib/utils";
@@ -67,6 +71,26 @@ export async function deactivateScreeningQuestionCategory(
       path: `/screening-question-categories/${screeningQuestionCategoryId}/deactivate`,
       method: RequestMethod.PATCH,
     });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function getScreeningQuestionCategoriesClient(
+  query: BaseApiQueryParams & { status?: string },
+): Promise<ApiPaginationResponse<ScreeningQuestionCategoryData>> {
+  try {
+    const response = await api({
+      path: "/screening-question-categories",
+      query,
+    });
+
+    return {
+      ...response,
+      data: response.data
+        ? screeningQuestionCategoryApiDataSchema.parse(response.data)
+        : [],
+    };
   } catch (e) {
     return handleApiError(e);
   }

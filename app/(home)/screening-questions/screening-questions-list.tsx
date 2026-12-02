@@ -15,7 +15,7 @@ import {
   TableHeader,
 } from "@/components/common";
 import { SwitchInput } from "@/components/common/switch-input";
-import { ScreeningQuestionModal } from "@/app/(home)/template-management/screening-questions/screening-question-modal";
+import { ScreeningQuestionModal } from "@/app/(home)/screening-questions/screening-question-modal";
 
 import {
   activateScreeningQuestion,

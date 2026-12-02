@@ -1,5 +1,6 @@
 import {
   jobProfileScreeningQuestionApiDataSchema,
+  jobProfileScreeningQuestionApiSchema,
   JobProfileScreeningQuestionData,
   JobProfileScreeningQuestionQueryParams,
 } from "@/lib/schemas/jobs-and-applications/job-profile-screening-question";
@@ -33,13 +34,22 @@ export async function getJobProfileScreeningQuestionsClient(
 
 export async function createJobProfileScreeningQuestion(
   payload: JobProfileScreeningQuestionPayload,
-): Promise<ApiResponse> {
+): Promise<ApiResponse<{ jobProfileScreeningQuestionId: string }>> {
   try {
-    return await api({
+    const response = await api({
       path: "/job-profile-screening-questions",
       method: RequestMethod.POST,
       body: payload,
     });
+
+    return {
+      ...response,
+      data: response.data
+        ? jobProfileScreeningQuestionApiSchema
+            .pick({ jobProfileScreeningQuestionId: true })
+            .parse(response.data)
+        : undefined,
+    };
   } catch (e) {
     return handleApiError(e);
   }
@@ -67,6 +77,32 @@ export async function deleteJobProfileScreeningQuestion(
     return await api({
       path: `/job-profile-screening-questions/${jobProfileScreeningQuestionId}`,
       method: RequestMethod.DELETE,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function activateJobProfileScreeningQuestion(
+  jobProfileScreeningQuestionId: string,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/job-profile-screening-questions/${jobProfileScreeningQuestionId}/activate`,
+      method: RequestMethod.PATCH,
+    });
+  } catch (e) {
+    return handleApiError(e);
+  }
+}
+
+export async function deactivateJobProfileScreeningQuestion(
+  jobProfileScreeningQuestionId: string,
+): Promise<ApiResponse> {
+  try {
+    return await api({
+      path: `/job-profile-screening-questions/${jobProfileScreeningQuestionId}/deactivate`,
+      method: RequestMethod.PATCH,
     });
   } catch (e) {
     return handleApiError(e);

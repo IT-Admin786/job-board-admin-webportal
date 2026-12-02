@@ -1,8 +1,6 @@
 import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import type {
-  ApiScreeningQuestion,
-  ApiScreeningQuestionOption,
   JobScreeningQuestion,
   ScreeningQuestionWithOptions,
 } from "@/lib/schemas/jobs-and-applications";
@@ -72,19 +70,6 @@ export function getJobScreeningIdealAnswerLabel({
     default:
       return getJobScreeningYesNoAnswerLabel(idealAnswer) ?? "-";
   }
-}
-
-export function attachScreeningQuestionOptions(
-  screeningQuestions: ApiScreeningQuestion[],
-  options: ApiScreeningQuestionOption[],
-): ScreeningQuestionWithOptions[] {
-  return screeningQuestions.map((screeningQuestion) => ({
-    ...screeningQuestion,
-    options: options.filter(
-      (option) =>
-        option.screeningQuestionId === screeningQuestion.screeningQuestionId,
-    ),
-  }));
 }
 
 export function getJobScreeningQuestionFromScreeningQuestion({

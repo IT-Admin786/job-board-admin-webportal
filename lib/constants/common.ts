@@ -2,6 +2,7 @@ import {
   BriefcaseBusiness,
   LayoutTemplate,
   LockKeyhole,
+  MessageCircleQuestion,
   School,
   Settings,
   SquarePen,
@@ -60,7 +61,10 @@ export const PATH_LABELS = {
   BLOG_COMMENT_DETAIL: "Comment Detail",
   TAGS: "Tags",
   JOB_PROFILES: "Job Profiles",
+  JOB_PROFILE_QUESTIONS: "Questions",
+  SCREENING_QUESTION_MANAGEMENT: "Screening Questions",
   SCREENING_QUESTION_CATEGORIES: "Question Categories",
+  SCREENING_QUESTIONS: "Screening Questions",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
   JOB_PROFILE_TEMPLATE_CREATE: "Job Profile Template Create",
@@ -71,8 +75,6 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATES: "Email Templates",
   EMAIL_TEMPLATE_CREATE: "Email Template Create",
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
-  SCREENING_QUESTIONS: "Screening Questions",
-  SCREENING_QUESTION_GROUPS: "Screening Question Groups",
 } as const;
 
 export const PATHS = {
@@ -114,9 +116,13 @@ export const PATHS = {
     JOB_CREATE: "/jobs/create",
     JOB_UPDATE: "/jobs/:id/update",
     JOB_PROFILES: "/job-profiles",
-    SCREENING_QUESTION_CATEGORIES: "/screening-question-categories",
+    JOB_PROFILE_QUESTIONS: "/job-profiles/:id/questions",
     JOB_APPLICATIONS: "/job-applications",
     JOB_APPLICATION_DETAIL: "/job-applications/:id",
+  },
+  SCREENING_QUESTION_MANAGEMENT: {
+    SCREENING_QUESTION_CATEGORIES: "/screening-question-categories",
+    SCREENING_QUESTIONS: "/screening-questions",
   },
   SYSTEM_CONFIG: "/system-config",
   BLOG_MANAGEMENT: {
@@ -141,8 +147,6 @@ export const PATHS = {
     EMAIL_TEMPLATES: "/template-management/email-template",
     EMAIL_TEMPLATE_CREATE: "/template-management/email-template/create",
     EMAIL_TEMPLATE_UPDATE: "/template-management/email-template/:id/update",
-    SCREENING_QUESTIONS: "/template-management/screening-questions",
-    SCREENING_QUESTION_GROUPS: "/template-management/screening-question-groups",
   },
 } satisfies PathTree;
 
@@ -150,6 +154,7 @@ export const PATH_ICONS = {
   AUTH: LockKeyhole,
   SYSTEM_CONFIG: Settings,
   JOBS_AND_APPLICATIONS: BriefcaseBusiness,
+  SCREENING_QUESTION_MANAGEMENT: MessageCircleQuestion,
   DISTRICT_AND_SCHOOL: School,
   TEMPLATE_MANAGEMENT: LayoutTemplate,
   BLOG_MANAGEMENT: SquarePen,
@@ -164,6 +169,7 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_CREATE",
   "JOB_UPDATE",
   "JOB_APPLICATION_DETAIL",
+  "JOB_PROFILE_QUESTIONS",
   "SCHOOL_CREATE",
   "SCHOOL_UPDATE",
   "STAFF_CREATE",
