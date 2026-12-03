@@ -2,6 +2,7 @@ import {
   BriefcaseBusiness,
   LayoutTemplate,
   LockKeyhole,
+  MessageCircleQuestion,
   School,
   Settings,
   SquarePen,
@@ -60,8 +61,10 @@ export const PATH_LABELS = {
   BLOG_COMMENT_DETAIL: "Comment Detail",
   TAGS: "Tags",
   JOB_PROFILES: "Job Profiles",
-  JOB_SCREENING_QUESTION_TYPES: "Question Types",
-  JOB_SCREENING_QUESTION_TYPE_OPTIONS: "Question Type Options",
+  JOB_PROFILE_QUESTIONS: "Questions",
+  SCREENING_QUESTION_MANAGEMENT: "Screening Questions",
+  SCREENING_QUESTION_CATEGORIES: "Question Categories",
+  SCREENING_QUESTIONS: "Screening Questions",
   TEMPLATE_MANAGEMENT: "Template Manager",
   JOB_PROFILE_TEMPLATES: "Job Profile Templates",
   JOB_PROFILE_TEMPLATE_CREATE: "Job Profile Template Create",
@@ -72,11 +75,6 @@ export const PATH_LABELS = {
   EMAIL_TEMPLATES: "Email Templates",
   EMAIL_TEMPLATE_CREATE: "Email Template Create",
   EMAIL_TEMPLATE_UPDATE: "Email Template Update",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUPS: "Screening Question Groups",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
-    "Screening Question Group Create",
-  JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
-    "Screening Question Group Update",
 } as const;
 
 export const PATHS = {
@@ -118,10 +116,13 @@ export const PATHS = {
     JOB_CREATE: "/jobs/create",
     JOB_UPDATE: "/jobs/:id/update",
     JOB_PROFILES: "/job-profiles",
-    JOB_SCREENING_QUESTION_TYPES: "/job-screening-question-types",
-    JOB_SCREENING_QUESTION_TYPE_OPTIONS: "/job-screening-question-type-options",
+    JOB_PROFILE_QUESTIONS: "/job-profiles/:id/questions",
     JOB_APPLICATIONS: "/job-applications",
     JOB_APPLICATION_DETAIL: "/job-applications/:id",
+  },
+  SCREENING_QUESTION_MANAGEMENT: {
+    SCREENING_QUESTION_CATEGORIES: "/screening-question-categories",
+    SCREENING_QUESTIONS: "/screening-questions",
   },
   SYSTEM_CONFIG: "/system-config",
   BLOG_MANAGEMENT: {
@@ -146,12 +147,6 @@ export const PATHS = {
     EMAIL_TEMPLATES: "/template-management/email-template",
     EMAIL_TEMPLATE_CREATE: "/template-management/email-template/create",
     EMAIL_TEMPLATE_UPDATE: "/template-management/email-template/:id/update",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUPS:
-      "/template-management/job-screening-question-template-groups",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE:
-      "/template-management/job-screening-question-template-groups/create",
-    JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE:
-      "/template-management/job-screening-question-template-groups/:id/update",
   },
 } satisfies PathTree;
 
@@ -159,6 +154,7 @@ export const PATH_ICONS = {
   AUTH: LockKeyhole,
   SYSTEM_CONFIG: Settings,
   JOBS_AND_APPLICATIONS: BriefcaseBusiness,
+  SCREENING_QUESTION_MANAGEMENT: MessageCircleQuestion,
   DISTRICT_AND_SCHOOL: School,
   TEMPLATE_MANAGEMENT: LayoutTemplate,
   BLOG_MANAGEMENT: SquarePen,
@@ -173,6 +169,7 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_CREATE",
   "JOB_UPDATE",
   "JOB_APPLICATION_DETAIL",
+  "JOB_PROFILE_QUESTIONS",
   "SCHOOL_CREATE",
   "SCHOOL_UPDATE",
   "STAFF_CREATE",
@@ -183,8 +180,6 @@ export const SIDEBAR_EXCLUDED_PATHS: PathLabelKey[] = [
   "JOB_BENEFIT_TEMPLATE_UPDATE",
   "EMAIL_TEMPLATE_CREATE",
   "EMAIL_TEMPLATE_UPDATE",
-  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_CREATE",
-  "JOB_SCREENING_QUESTION_TEMPLATE_GROUP_UPDATE",
   "BLOG_CREATE",
   "BLOG_UPDATE",
   "BLOG_COMMENTS",
@@ -206,6 +201,11 @@ export const DEFAULT_API_ERROR_MESSAGE = "Something went wrong";
 export const UNAUTHORIZED_STATUS_CODE = 401;
 
 export const DEFAULT_PAGE_LIMIT = 10;
+
+export const MAX_PAGE_REQUESTS = 20;
+
+export const PAGE_REQUEST_LIMIT_MESSAGE =
+  "There are too many records to load at once. Please contact support.";
 
 export const BLOG_EXCERPT_MAX_LENGTH = 240;
 

@@ -4,18 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 
-import { Modal, ModalHeader, SelectWithLabel } from "@/components/common";
+import { Modal, ModalHeader } from "@/components/common";
 import { SwitchInput } from "@/components/common/switch-input";
 import { TextareaWithLabel } from "@/components/common/textarea-with-label";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { JobScreeningIdealAnswerInput } from "@/app/(home)/jobs/job-screening-ideal-answer-input";
 import { JobScreeningOptionsField } from "@/app/(home)/jobs/job-screening-options-field";
+import { JobScreeningResponseTypeSelect } from "@/app/(home)/jobs/job-screening-response-type-select";
 
 import {
-  JOB_SCREENING_MIN_OPTIONS,
   JOB_SCREENING_OPTION_RESPONSE_TYPES,
-  JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS,
   JOB_SCREENING_QUESTION_MAX_LENGTH,
 } from "@/lib/constants/jobs-and-applications";
 import {
@@ -23,18 +22,14 @@ import {
   jobScreeningQuestionSchema,
 } from "@/lib/schemas/jobs-and-applications";
 import { ModalPropsWithoutChildren } from "@/lib/types";
-import {
-  JobScreeningQuestionInputTypeEnum,
-  JobScreeningYesNoAnswerEnum,
-} from "@/lib/types/jobs-and-applications";
 import { cn } from "@/lib/utils";
 
-type JobScreeningQuestionModalProps = ModalPropsWithoutChildren & {
+interface JobScreeningQuestionModalProps extends ModalPropsWithoutChildren {
   defaultValues: JobScreeningQuestion;
   isEdit: boolean;
   isSaving: boolean;
   onSave: (question: JobScreeningQuestion) => Promise<void>;
-};
+}
 
 export function JobScreeningQuestionModal({
   defaultValues,
@@ -61,7 +56,7 @@ export function JobScreeningQuestionModal({
   const operation = isEdit ? "Update" : "Add";
   const hasOptions =
     JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(questionInputType);
-  const isCustom = !defaultValues.jobScreeningQuestionTypeId;
+  const isCustom = !defaultValues.screeningQuestionId;
 
   useEffect(() => {
     if (props.isOpen) {
@@ -98,67 +93,7 @@ export function JobScreeningQuestionModal({
                 )}
               />
 
-              {isCustom && (
-                <Controller
-                  name="questionInputType"
-                  control={control}
-                  render={({ field, fieldState }) => (
-                    <SelectWithLabel
-                      label="Response Type"
-                      placeholder="Select response type"
-                      emptyText="No Response Types Found"
-                      comboboxProps={{
-                        autoComplete: "off",
-                        items: JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS,
-                        onValueChange: (option) => {
-                          if (!option) return;
-                          const wasOptionType =
-                            JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
-                              field.value,
-                            );
-                          const isOptionType =
-                            JOB_SCREENING_OPTION_RESPONSE_TYPES.includes(
-                              option.value,
-                            );
-                          field.onChange(option.value);
-                          setValue("minValue", null);
-                          setValue("maxValue", null);
-                          if (!(wasOptionType && isOptionType)) {
-                            setValue(
-                              "idealAnswers",
-                              option.value ===
-                                JobScreeningQuestionInputTypeEnum.BOOLEAN
-                                ? [
-                                    {
-                                      idealAnswer:
-                                        JobScreeningYesNoAnswerEnum.YES,
-                                    },
-                                  ]
-                                : [],
-                            );
-                          }
-                          if (!isOptionType) {
-                            setValue("options", []);
-                          } else if (!wasOptionType) {
-                            setValue(
-                              "options",
-                              Array.from(
-                                { length: JOB_SCREENING_MIN_OPTIONS },
-                                () => ({ value: "", label: "" }),
-                              ),
-                            );
-                          }
-                        },
-                        value:
-                          JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS.find(
-                            (option) => option.value === field.value,
-                          ) || null,
-                      }}
-                      error={fieldState.error?.message}
-                    />
-                  )}
-                />
-              )}
+              {isCustom && <JobScreeningResponseTypeSelect />}
 
               <JobScreeningIdealAnswerInput
                 key={questionInputType}

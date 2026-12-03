@@ -137,10 +137,8 @@ export const JOB_SCREENING_OPTION_RESPONSE_TYPES = [
 ];
 
 export const JOB_SCREENING_QUESTIONS_FETCH_LIMIT = "100";
+export const SCREENING_QUESTION_OPTIONS_FETCH_LIMIT = "1000";
 export const JOB_SCREENING_QUESTION_PLACEHOLDER_REGEX = /\{[^}]*\}/;
-
-export const JOB_SCREENING_QUESTION_TYPE_TEMPLATE_MAX_LENGTH = 255;
-export const JOB_SCREENING_QUESTION_TYPE_OPTION_MAX_LENGTH = 255;
 
 export const JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS = Object.fromEntries(
   Object.entries(JobScreeningQuestionInputTypeEnum).map(([key, value]) => [

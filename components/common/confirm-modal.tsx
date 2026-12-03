@@ -62,7 +62,7 @@ export const ConfirmModal = ({
   return (
     <Dialog
       open={isOpen}
-      onOpenChange={(open) => !open && onClose()}
+      onOpenChange={(open) => !open && !isLoading && onClose()}
       disablePointerDismissal={Boolean(isLoading)}
     >
       {trigger && <DialogTrigger render={trigger} />}

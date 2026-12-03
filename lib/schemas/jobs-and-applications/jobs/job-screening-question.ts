@@ -39,7 +39,7 @@ export type JobScreeningQuestionFormIdealAnswer = z.input<
 export const jobScreeningQuestionSchema = z
   .object({
     jobScreeningQuestionId: idSchema().nullish(),
-    jobScreeningQuestionTypeId: idSchema().nullish(),
+    screeningQuestionId: idSchema().nullish(),
     question: stringSchema()
       .min(1, "Question is required.")
       .max(
@@ -158,7 +158,7 @@ export const jobScreeningQuestionsSchema = z.object({
 export type JobScreeningQuestions = z.input<typeof jobScreeningQuestionsSchema>;
 
 export const jobScreeningCustomQuestionDefaultValues: JobScreeningQuestion = {
-  jobScreeningQuestionTypeId: null,
+  screeningQuestionId: null,
   question: "",
   questionInputType: JobScreeningQuestionInputTypeEnum.BOOLEAN,
   options: [],

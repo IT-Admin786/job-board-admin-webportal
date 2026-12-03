@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { ConfirmModal, ScreeningQuestionsSection } from "@/components/common";
 import { JobScreeningQuestionModal } from "@/app/(home)/jobs/job-screening-question-modal";
 import { useJobScreeningQuestionMutations } from "@/app/(home)/jobs/use-job-screening-question-mutations";
-import { useJobScreeningQuestionTypesData } from "@/app/(home)/jobs/use-job-screening-question-types-data";
 
 import { DEFAULT_API_ERROR_MESSAGE } from "@/lib/constants";
 import {
@@ -16,7 +15,8 @@ import {
   JobScreeningQuestions,
 } from "@/lib/schemas/jobs-and-applications";
 import { getApiMessage } from "@/lib/utils/common";
-import { getJobScreeningQuestionFromType } from "@/lib/utils/jobs-and-applications";
+import { getJobScreeningQuestionFromScreeningQuestion } from "@/lib/utils/jobs-and-applications";
+import { useScreeningQuestionLibrary } from "@/hooks/use-screening-question-library";
 
 interface ScreeningQuestionModalState {
   defaultValues: JobScreeningQuestion;
@@ -30,7 +30,7 @@ interface JobScreeningQuestionsStepProps {
 export function JobScreeningQuestionsStep({
   jobId,
 }: JobScreeningQuestionsStepProps) {
-  const { types, typeOptions, error } = useJobScreeningQuestionTypesData();
+  const { activeScreeningQuestions, error } = useScreeningQuestionLibrary();
   const { control, getValues } = useFormContext<JobScreeningQuestions>();
   const { fields, append, update, remove } = useFieldArray({
     control,
@@ -87,13 +87,14 @@ export function JobScreeningQuestionsStep({
       <ScreeningQuestionsSection
         title="Screening Questions"
         description="Help identify the most qualified applicants by asking targeted questions. Applicants must answer every deal breaker question."
-        types={types}
+        screeningQuestions={activeScreeningQuestions}
         questions={fields}
         error={error}
         getQuestionKey={(question) => question.id}
-        onAddFromType={(type) =>
+        onAddFromLibrary={(screeningQuestion) =>
           openModal({
-            defaultValues: getJobScreeningQuestionFromType(type, typeOptions),
+            defaultValues:
+              getJobScreeningQuestionFromScreeningQuestion(screeningQuestion),
           })
         }
         onAddCustom={() =>

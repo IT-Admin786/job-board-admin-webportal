@@ -1,7 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash } from "lucide-react";
+import { ListChecks, Pencil, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -25,10 +25,12 @@ import {
 import { ApiJobProfile } from "@/lib/schemas/jobs-and-applications/job-profile";
 import { ActionOption } from "@/lib/types/common";
 import { getApiMessage } from "@/lib/utils/common";
+import { getJobProfileQuestionsPath } from "@/lib/utils/jobs-and-applications";
 import { useQueryParams } from "@/hooks/use-search-params";
 import { useTable } from "@/hooks/use-table";
 
 function getJobProfileColumns(
+  onViewQuestions: (jobProfile: ApiJobProfile) => void,
   onEdit: (jobProfile: ApiJobProfile) => void,
   onDelete: (jobProfile: ApiJobProfile) => void,
   onToggleStatus: (jobProfile: ApiJobProfile) => void,
@@ -67,6 +69,11 @@ function getJobProfileColumns(
       cell: ({ row }) => {
         const jobProfile = row.original;
         const actions: ActionOption[] = [
+          {
+            label: "Questions",
+            icon: ListChecks,
+            onClick: () => onViewQuestions(jobProfile),
+          },
           {
             label: "Edit",
             icon: Pencil,
@@ -174,7 +181,12 @@ export function JobProfileList({ response }: JobProfileListProps) {
     setIsStatusLoading(false);
   };
 
-  const columns = getJobProfileColumns(onEdit, onDelete, onToggleStatus);
+  const columns = getJobProfileColumns(
+    ({ jobProfileId }) => router.push(getJobProfileQuestionsPath(jobProfileId)),
+    onEdit,
+    onDelete,
+    onToggleStatus,
+  );
 
   const table = useTable<ApiJobProfile>(response?.data || [], columns);
 

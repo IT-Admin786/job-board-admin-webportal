@@ -1,3 +1,7 @@
+"use client";
+
+import { useId } from "react";
+
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -13,10 +17,14 @@ const InputWithLabel = ({
   orientation,
   error,
 }: InputFieldProps) => {
+  const generatedId = useId();
+  const inputId = inputProps.id ?? labelProps?.htmlFor ?? generatedId;
+
   return (
     <Field orientation={orientation} className={containerClassName}>
       <FieldLabel
         {...labelProps}
+        htmlFor={inputId}
         required={required}
         className={cn("whitespace-nowrap", labelProps?.className)}
       >
@@ -30,6 +38,7 @@ const InputWithLabel = ({
           value={inputValue === null ? "" : inputValue}
           aria-invalid={Boolean(error)}
           {...inputProps}
+          id={inputId}
         />
       </div>
     </Field>
