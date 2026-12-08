@@ -66,16 +66,6 @@ export const jobScreeningQuestionSchema = z
   })
   .superRefine((val, ctx) => {
     if (
-      val.questionInputType === JobScreeningQuestionInputTypeEnum.DATE &&
-      !val.idealAnswers?.[0]?.idealAnswer
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Ideal date is required.",
-        path: ["idealAnswers"],
-      });
-    }
-    if (
       val.questionInputType === JobScreeningQuestionInputTypeEnum.BOOLEAN &&
       !val.idealAnswers?.[0]?.idealAnswer
     ) {

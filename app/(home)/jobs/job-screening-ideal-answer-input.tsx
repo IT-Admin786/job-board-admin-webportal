@@ -4,15 +4,13 @@ import { useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
 import { SelectWithLabel } from "@/components/common";
-import { DatePicker } from "@/components/common/date-picker";
 import InputWithLabel from "@/components/common/input-with-label";
 import { SwitchInput } from "@/components/common/switch-input";
 
-import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import { JobScreeningQuestion } from "@/lib/schemas/jobs-and-applications";
 import { JobScreeningQuestionInputTypeEnum } from "@/lib/types/jobs-and-applications";
-import { cn, safeDateFormat } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { onlyPositiveInteger } from "@/lib/utils/validation/number-validation";
 
 interface JobScreeningIdealAnswerInputProps {
@@ -125,38 +123,6 @@ export function JobScreeningIdealAnswerInput({
               required
             />
           )}
-        />
-      );
-    case JobScreeningQuestionInputTypeEnum.DATE:
-      return (
-        <Controller
-          name="idealAnswers"
-          control={control}
-          render={({ field, fieldState }) => {
-            const idealAnswer = field.value?.[0]?.idealAnswer;
-            const selectedDate = idealAnswer
-              ? new Date(idealAnswer)
-              : undefined;
-            return (
-              <DatePicker
-                fieldClassName="mx-0"
-                label="Latest Ideal Date"
-                placeholder="Applicants match on or before this date"
-                selected={selectedDate}
-                defaultMonth={selectedDate}
-                onSelect={(date) => {
-                  const value = safeDateFormat(
-                    date,
-                    DateFormat.DATE_IN_Y_M_D,
-                    null,
-                  );
-                  field.onChange(value ? [{ idealAnswer: value }] : []);
-                }}
-                required
-                error={fieldState.error?.message}
-              />
-            );
-          }}
         />
       );
     default:

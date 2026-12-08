@@ -1,4 +1,3 @@
-import { DateFormat } from "@/lib/constants";
 import { JOB_SCREENING_YES_NO_ANSWER_OPTIONS } from "@/lib/constants/jobs-and-applications";
 import type {
   JobScreeningQuestion,
@@ -8,7 +7,6 @@ import {
   JobScreeningQuestionInputTypeEnum,
   JobScreeningYesNoAnswerEnum,
 } from "@/lib/types/jobs-and-applications";
-import { safeDateFormat } from "@/lib/utils/common";
 
 const BOOLEAN_TO_YES_NO_ANSWER: Record<string, JobScreeningYesNoAnswerEnum> = {
   true: JobScreeningYesNoAnswerEnum.YES,
@@ -65,8 +63,6 @@ export function getJobScreeningIdealAnswerLabel({
           .map((option) => option.label)
           .join(", ") || "-"
       );
-    case JobScreeningQuestionInputTypeEnum.DATE:
-      return `On or before ${safeDateFormat(idealAnswer, DateFormat.DATE)}`;
     default:
       return getJobScreeningYesNoAnswerLabel(idealAnswer) ?? "-";
   }
