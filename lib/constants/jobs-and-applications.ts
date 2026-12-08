@@ -151,8 +151,15 @@ type JobScreeningQuestionInputTypeOption = {
   value: JobScreeningQuestionInputTypeEnum;
   label: string;
 };
+const SELECTABLE_JOB_SCREENING_QUESTION_INPUT_TYPES = [
+  JobScreeningQuestionInputTypeEnum.BOOLEAN,
+  JobScreeningQuestionInputTypeEnum.NUMERIC,
+  JobScreeningQuestionInputTypeEnum.RADIO,
+  JobScreeningQuestionInputTypeEnum.CHECKBOX,
+];
+
 export const JOB_SCREENING_QUESTION_INPUT_TYPE_OPTIONS: JobScreeningQuestionInputTypeOption[] =
-  Object.values(JobScreeningQuestionInputTypeEnum).map((value) => ({
+  SELECTABLE_JOB_SCREENING_QUESTION_INPUT_TYPES.map((value) => ({
     value,
     label: JOB_SCREENING_QUESTION_INPUT_TYPE_LABELS[value],
   }));
