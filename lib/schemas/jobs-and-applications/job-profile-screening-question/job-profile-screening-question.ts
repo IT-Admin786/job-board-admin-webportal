@@ -41,7 +41,6 @@ export const jobProfileScreeningQuestionSchema = z
 
       switch (questionInputType) {
         case JobScreeningQuestionInputTypeEnum.BOOLEAN:
-        case JobScreeningQuestionInputTypeEnum.DATE:
           if (isIdealAnswerMissing) {
             ctx.addIssue({
               code: "custom",
